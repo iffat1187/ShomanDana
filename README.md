@@ -4,9 +4,24 @@
 
 Shoman Dana ("equal wings") helps families of underserved children in Bangladesh find a suitable school, support service or exam scribe, send a request with their consent, and get another option if the first one is full. It keeps following the request until the family says the help has really started.
 
-> **Status: planning.** This repository contains only this README so far. Everything below describes what we plan to build. No app, database or live demo exists yet.
+> **Status: in development.** The planning documents are complete and the app is being built. [FEATURES.md](docs/FEATURES.md) shows what works today, with evidence for each feature.
 
 SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/goals/goal10), target 10.2.
+
+## Documents
+
+| Document | Use it for |
+| --- | --- |
+| [CLAUDE.md](CLAUDE.md) | Project instructions and the latest handoff |
+| [Product requirements](docs/PRD.md) | Scope, journeys and all 90 features |
+| [Feature tracker](docs/FEATURES.md) | Priority, status and evidence for each feature |
+| [Roles](docs/ROLES.md) | Who may see and do what |
+| [Architecture](docs/ARCHITECTURE.md) | System boundaries and API contracts |
+| [Database](docs/DATABASE.md) | Records, keys and constraints |
+| [Algorithms](docs/ALGORITHMS.md) | Matching, second referral, agreement, travel and impact rules |
+| [UI design](docs/UI_DESIGN.md) | Pages, layout and accessibility |
+| [Demo data and tests](docs/DEMO_DATA.md) | Fictional scenario and checks T01 to T21 |
+| [Original Bangla plan](docs/ShishuSetu-Shoman-Dana-5h-Plan-BN.md) | The first full plan |
 
 ## The problem
 
@@ -103,4 +118,4 @@ After the first version: social worker and verifier roles, verified real institu
 
 ## Use of AI
 
-Claude, an AI assistant by Anthropic, helped with research, planning and this README. The first version of the app will not include AI features. We will list all AI help and libraries used here and in `/docs`.
+OpenAI Codex helped organize the planning documents. Claude, an AI assistant by Anthropic, helped with research, planning, this README and the application code. The first version of the app will not include AI features. We will list all AI help and libraries used here and in `/docs`.

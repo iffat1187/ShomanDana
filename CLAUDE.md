@@ -1,0 +1,45 @@
+# Shoman Dana | Project instructions
+
+**Current phase: implementation.** The project owner authorized the build on 31 Dec 2026, 11:23 Asia/Dhaka. New features stop at 4 PM and development ends at 5 PM. Keep these documents and update them in place. Work on a branch and open pull requests. Merging to main and going live are the owner's decisions.
+
+## What the product does
+
+সমান ডানা helps a family find an inclusive service, authorize a referral to a particular provider, recover from refusal and confirm whether the child actually started receiving support. One domain only: Domain B, SDG 10, Target 10.2. PorikkhaSetu is the exam workspace. Nirbhul checks two participants independently against the current office reference.
+
+## Read in this order
+
+1. [README](README.md) for the five-hour board, open decisions and release limits.
+2. [PRD](docs/PRD.md) for the working requirements and full 90-feature register.
+3. [Feature tracker](docs/FEATURES.md) for IDs, priorities, dependencies and evidence.
+4. [Roles](docs/ROLES.md) and [architecture](docs/ARCHITECTURE.md) for boundaries and API contracts.
+5. [Database](docs/DATABASE.md) and [algorithms](docs/ALGORITHMS.md) for state, integrity and timing rules.
+6. [UI design](docs/UI_DESIGN.md) and [synthetic scenarios](docs/DEMO_DATA.md) for pages and acceptance tests.
+
+## Working agreement
+
+- Preserve the user's edits. Inspect current files before changing anything. Follow the approved product scope and later user corrections. Resolve conflicts explicitly. Do not rebuild the planning set each session.
+- Prefer one Next.js App Router and TypeScript project, Tailwind, Zod, PostgreSQL and Supabase Auth if available. This is proposed. No package manager, environment, dependency version, runtime command or deployment exists yet.
+- Never invent commands, credentials, passed tests or release commits. Document actual setup and checks only when available. Keep secrets out of the repo and public documentation.
+- With build authorization, prioritize the 22 P0 rows. Start with guest discovery and a persisted family-to-A request, then branch response, a new permission for B, family confirmation and school-mediated scribe intake. Use one implementation per shared concept.
+- One codebase and three suggested work lanes. A owns family UI, B server/data, C staff UI and release. Work solo in dependency order if necessary. Protect the 5 PM development cutoff and the video hour.
+- Do not deploy, submit, use a real provider, spend money, publish credentials or erase data merely because release preparation is listed in a document.
+
+## Hard boundaries
+
+- Search needs no diagnosis, phone or child profile. All initial records are fictional. Label simulation visibly in Bangla. Never present health navigation as diagnosis.
+- Derive authority from the verified server session and the exact record. Enforce role, ownership, branch, purpose and consent on each operation. Reject stale or unauthorized replies.
+- One case per goal, at most one active referral, one fresh recipient-specific grant per attempt. The previous school cannot see the next attempt. Staff receive only the authorized snapshot.
+- Consent must be explicit, revocable and time-limited. No public child records, personal contacts, child-volunteer DMs, or private data in AI prompts, analytics and logs.
+- Do not equate an offer with confirmed service, an invitation with approval, an agreement with attendance or a fixture with a working integration.
+- Use Bangla first, accessible labels, keyboard order, visible focus, clear status text and responsive mobile layouts. No dead controls or fake counters.
+
+## Definition of done and resumption
+
+For a completed working feature, record its reproducible behavior, allowed and denied actor checks, persistence where relevant and actual verification evidence in FEATURES.md. Keep partially finished items visible with limitations. Label simulated third-party behavior. After an authorized milestone refresh the handoff below with what changed, the last actual checks, remaining failures and the next dependency.
+
+### Handoff
+
+- Confirmed work: planning documents only. All 90 product features planned. No application tests run.
+- Unverified: hosting, environment, accounts, credentials, team availability and final release.
+- Current blocker for coding: no build instruction in the documentation phase.
+- Next step if authorized: inspect the project, confirm available storage and authentication, then implement the first discovery-to-reply journey. Preserve the existing Markdown.
