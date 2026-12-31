@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowRight, CalendarCheck, Check, HelpCircle, MapPin, Wallet, X } from "lucide-react";
 import { showDay, taka } from "@/domain/format";
 import type { Match, ServiceFacts } from "@/domain/match";
@@ -26,7 +27,7 @@ export function Reasons({ result }: { result: Match["result"] }) {
   );
 }
 
-export function ResultCard({ match, href, action = "বিস্তারিত দেখুন" }: { match: Match; href: string; action?: string }) {
+export function ResultCard({ match, href, action = "বিস্তারিত দেখুন", onLeave, children }: { match: Match; href: string; action?: string; onLeave?: () => void; children?: ReactNode }) {
   const { service: s, result } = match;
   const Scene = KIND_SCENES[s.kind];
   return (
@@ -37,16 +38,19 @@ export function ResultCard({ match, href, action = "বিস্তারিত 
         <Badge tone={GROUPS[result.group].tone}>{GROUPS[result.group].label}</Badge>
         <span className="text-[.93rem] text-soft">{KINDS[s.kind].label}</span>
       </div>
-      <div><h3 className="text-[1.2rem]">{s.title}</h3><p className="text-soft">{s.orgName}</p></div>
+      <div><h3 id={`service-${s.id}`} tabIndex={-1} className="text-[1.2rem]">{s.title}</h3><p className="text-soft">{s.orgName}</p></div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 font-medium">
         <li className="flex items-center gap-1.5"><Wallet aria-hidden className="size-4 text-teal" />{fee(s)}</li>
         <li className="flex items-center gap-1.5"><MapPin aria-hidden className="size-4 text-teal" />{AREAS[s.area]}</li>
         {s.check && <li className="flex items-center gap-1.5"><CalendarCheck aria-hidden className="size-4 text-teal" />যাচাই {showDay(s.check.checkedAt)}</li>}
       </ul>
       <Reasons result={result} />
-      <Link href={href} className={`btn ${result.group === "now" ? "btn-main" : "btn-line"} justify-self-start`}>
-        {action}<span className="sr-only">: {s.title}</span><ArrowRight aria-hidden className="size-4" />
-      </Link>
+      <div className="flex flex-wrap items-start gap-2">
+        <Link href={href} onClick={onLeave} className={`btn ${result.group === "now" ? "btn-main" : "btn-line"}`}>
+          {action}<span className="sr-only">: {s.title}</span><ArrowRight aria-hidden className="size-4" />
+        </Link>
+        {children}
+      </div>
       </div>
     </article>
   );

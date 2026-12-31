@@ -83,7 +83,7 @@ export async function send(_: FormState, data: FormData): Promise<FormState> {
       requestId: r.requestId(), serviceId: r.id("serviceId"), caseId, need, scribeId: r.optionalId("scribeId"),
       consent: r.on("consent"), fields: r.many("fields", SHARED_FIELDS),
     }, new Date());
-    redirect(`/cases/${receipt.caseId}?sent=1`);
+    redirect(`/cases/${receipt.caseId}?sent=${r.on("aid") ? "aid" : "1"}`);
   });
 }
 

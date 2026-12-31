@@ -79,7 +79,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
           <Reasons result={{ ...verdict, fits: open ? ["প্রতিষ্ঠান ও সেবার প্রমাণ যাচাই করা", "আসনের তথ্য সাম্প্রতিক"] : [] }} />
           {!open && <Notice tone="warn"><p>এই অবস্থায় অনুরোধ পাঠানো বন্ধ।</p></Notice>}
           {open && (!actor || actor.role === "family") && (
-            <RequestLink service={{ id: s.id, kind: s.kind, languages: s.languages, feeBdt: s.feeBdt, feePeriod: s.feePeriod }} />
+            <RequestLink service={s} />
           )}
           {open && s.kind === "scribe" && <Link href="/scribes" className="btn btn-line">আগে শ্রুতিলেখক দেখুন</Link>}
           <Link href="/#find" className="link">অন্য সেবা দেখুন</Link>

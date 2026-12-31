@@ -115,6 +115,12 @@ export function assess(s: ServiceFacts, c: Criteria, now: Date): Assessment {
   return { group: blocks.length ? "blocked" : asks.length ? "ask" : "now", fits, asks, blocks, budgetGap };
 }
 
+/** The missing amount when the fee is the only thing in the way. Zero when anything else is unknown or closed. */
+export function costGap(r: Assessment): number {
+  return r.budgetGap > 0 && r.blocks.length === 1 && !r.asks.length ? r.budgetGap : 0;
+}
+export const costGapText = (gap: number, period: Period) => `${period === "month" ? "প্রতি মাসে" : "একবারে"} আরও ${taka(gap)} লাগবে`;
+
 export type Match = { service: ServiceFacts; result: Assessment };
 
 const ORDER: Record<Group, number> = { now: 0, ask: 1, blocked: 2 };

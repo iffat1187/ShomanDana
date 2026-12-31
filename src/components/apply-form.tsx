@@ -5,28 +5,32 @@ import { parseWhole, showDay, taka, toBangla } from "@/domain/format";
 import { AREAS, LANGUAGES, NEEDS, PERIODS, SHARED_FIELDS, STUDENT_LEVELS, ageBand, type Need } from "@/domain/options";
 import { sharedFields } from "@/domain/shared";
 import { send } from "@/server/actions/family";
+import { AID_TERMS, readAid, saveAid } from "./aid";
 import { draftProblem, readDraft, saveDraft, type Draft, type RequestService } from "./draft";
 import { Choices, SelectField, TextField } from "./fields";
 import { ActionForm } from "./form";
+import { Notice } from "./ui";
 
 type Props = {
   service: RequestService & { org: string; branch: string; minAge: number; maxAge: number };
   unavailable?: string;
   scribe?: { id: string; code: string }; tomorrow: string; until: string; existing: (Draft & { caseId: string }) | null;
+  aidFor?: { id: string; title: string };
 };
 
-export function ApplyForm({ service, unavailable, scribe, tomorrow, until, existing }: Props) {
+export function ApplyForm({ service, unavailable, scribe, tomorrow, until, existing, aidFor }: Props) {
   const exam = service.kind === "scribe";
   const [d, setD] = useState<Draft>(existing ?? { age: "", area: "savar", needs: [], budget: "", period: "month", examOn: "", language: exam ? "bn" : "", level: "" });
   const [agreed, setAgreed] = useState(false);
   useEffect(() => {
     if (existing) return;
-    const saved = Object.fromEntries(Object.entries(readDraft()).filter(([, v]) => v));
+    const aid = aidFor && readAid(aidFor.id);
+    const saved = Object.fromEntries(Object.entries(aidFor ? { age: aid?.age, area: aid?.area, needs: aid?.needs } : readDraft()).filter(([, v]) => v));
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setD((old) => ({ ...old, ...saved }));
-  }, [existing]);
+  }, [existing, aidFor]);
   // Any change to what will be shared needs a fresh look and a fresh tick.
-  const set = (change: Draft) => { setD((old) => ({ ...old, ...change })); setAgreed(false); if (!existing) saveDraft(change); };
+  const set = (change: Draft) => { setD((old) => ({ ...old, ...change })); setAgreed(false); if (existing) return; if (aidFor) saveAid(aidFor.id, change); else saveDraft(change); };
   const problem = unavailable ?? draftProblem(service, d);
   const age = parseWhole(d.age ?? "");
   const fields = sharedFields(service.kind, Boolean(scribe));
@@ -41,7 +45,7 @@ export function ApplyForm({ service, unavailable, scribe, tomorrow, until, exist
   return (
     <ActionForm action={send} disabled={!agreed || Boolean(problem)} submit={<><Send aria-hidden className="size-5" />সম্মতি দিয়ে পাঠান</>}
       className="grid items-start gap-6 lg:grid-cols-2 lg:[&>div:last-child]:col-start-2"
-      hidden={{ serviceId: service.id, ...(existing && { caseId: existing.caseId }), ...(scribe && { scribeId: scribe.id }), ...(exam && { exam: "yes" }) }}>
+      hidden={{ serviceId: service.id, ...(existing && { caseId: existing.caseId }), ...(scribe && { scribeId: scribe.id }), ...(exam && { exam: "yes" }), ...(aidFor && { aid: "yes" }) }}>
       <section className="card grid gap-4" aria-labelledby="mine">
         <h2 id="mine">আপনার প্রয়োজন</h2>
         {existing ? <p className="text-soft">একই অনুরোধ চলছে, তাই প্রয়োজনের তথ্য আগেরটাই থাকছে। নতুন প্রতিষ্ঠানের জন্য নতুন করে সম্মতি লাগবে।</p> : (
@@ -57,6 +61,8 @@ export function ApplyForm({ service, unavailable, scribe, tomorrow, until, exist
                 <SelectField label="শিক্ষার্থীর শ্রেণি" name="level" empty="বেছে নিন" options={STUDENT_LEVELS} value={d.level ?? ""} onChange={(e) => set({ level: e.target.value as Draft["level"] })} />
                 <SelectField label="লেখার ভাষা" name="language" empty="বেছে নিন" options={LANGUAGES} value={d.language ?? ""} onChange={(e) => set({ language: e.target.value as Draft["language"] })} />
               </div>
+            ) : aidFor ? (
+              <Notice><p>“{aidFor.title}” বাছার পর এই খোঁজ শুরু হয়েছে। স্কুলের বাজেট এখানে যোগ হয়নি আর প্রতিষ্ঠানের কাছেও যাবে না।</p><p className="font-semibold">{AID_TERMS}</p></Notice>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField label="সর্বোচ্চ খরচ, টাকায়" name="budget" inputMode="numeric" value={d.budget ?? ""} onChange={(e) => set({ budget: e.target.value })} hint="ইচ্ছা হলে লিখুন" />
