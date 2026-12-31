@@ -8,7 +8,7 @@ import { markRead } from "../updates";
 
 type Form = FormState;
 
-export const read = async (_: Form, data: FormData) => change(["candidate", "scribe", "officer", "centre"], data, async (db, actor, r, now) => {
+export const read = async (_: Form, data: FormData) => change(["family", "candidate", "scribe", "officer", "centre"], data, async (db, actor, r, now) => {
   const id = r.on("all") ? null : String(r.whole("id", 1, Number.MAX_SAFE_INTEGER, "পেজটি নতুন করে খুলুন"));
   r.check();
   await markRead(db, actor, id, now);

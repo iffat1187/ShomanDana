@@ -3,6 +3,10 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { cookies } from "next/headers";
 import { HeroScene, KIND_SCENES, Stitch } from "@/components/art/scenes";
 import { Finder } from "@/components/finder";
+import { toBangla } from "@/domain/format";
+import { currentActor } from "@/server/auth";
+import { getDb } from "@/server/db";
+import { getPrefs, viewer } from "@/server/family";
 
 const STEPS = [
   ["খুঁজুন", "বয়স, এলাকা আর দরকারি সুবিধা বলুন। কেন মিলল আর কী জানা নেই, দুটোই দেখবেন।"],
@@ -13,17 +17,19 @@ const STEPS = [
 
 export default async function Home() {
   const lang = (await cookies()).get("sd_lang")?.value === "en" ? "en" : "bn";
+  const actor = await currentActor(), db = await getDb();
+  const prefs = actor?.role === "family" ? await getPrefs(db, actor) : null;
   return (
     <>
       <section className="relative isolate overflow-hidden bg-(--a-sky)">
         <HeroScene className="absolute bottom-0 -z-10 h-[37rem] max-md:left-[calc(50%-52.4rem)] max-md:w-[83.25rem] md:inset-0 md:h-full md:w-full" />
         <div className="wrap min-h-[37rem] pt-9 md:min-h-[38rem] md:pt-14">
           <h1 className="max-w-[15ch] !text-[clamp(2.2rem,1.4rem+3.6vw,4rem)] !leading-[1.22] !font-extrabold">না শুনলে খোঁজা যেন থেমে না যায়</h1>
-          <p className="mt-3 max-w-[34rem] text-[1.1rem] font-medium">স্কুল, থেরাপি, আবার পড়ায় ফেরা বা পরীক্ষার শ্রুতিলেখক। একটি প্রতিষ্ঠান না পারলে পরেরটি বেছে নিন, সেবা শুরু না হওয়া পর্যন্ত।</p>
+          <p className="mt-3 max-w-[34rem] text-[1.1rem] font-medium"><strong>প্রতি শিশুর শিক্ষা, সেবা ও সুযোগ এক ঠিকানায়।</strong> স্কুল, থেরাপি, আবার পড়ায় ফেরা বা পরীক্ষার শ্রুতিলেখক। একটি প্রতিষ্ঠান না পারলে পরেরটি বেছে নিন, সেবা শুরু না হওয়া পর্যন্ত।</p>
           <p className="mt-5"><a href="#find" className="btn btn-main">খোঁজা শুরু করুন<ArrowDown aria-hidden className="size-5" /></a></p>
         </div>
       </section>
-      <div id="find" className="wrap mt-10 scroll-mt-4"><Finder lang={lang} /></div>
+      <div id="find" className="wrap mt-10 scroll-mt-4"><Finder lang={lang} viewer={await viewer(db, actor)} prefs={prefs ? { kind: prefs.goal, area: prefs.area, needs: prefs.needs, budget: prefs.budget === null ? "" : toBangla(prefs.budget), period: prefs.period } : undefined} /></div>
       <Stitch className="mx-auto mt-16" />
 
       <section className="wrap mt-8" aria-labelledby="how">

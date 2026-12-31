@@ -5,6 +5,7 @@ import { ageBand } from "@/domain/options";
 import type { CostLine } from "@/domain/plan";
 import type { Db, Queryable } from "./db";
 import { Refusal, changed, notFound } from "./errors";
+import { withOpening } from "./openings";
 import { closeLapsed } from "./requests";
 import type { Actor } from "./sessions";
 
@@ -123,17 +124,20 @@ export async function reviewEvidence(db: Db, actor: Actor, serviceId: string, in
     const [s] = await q.query<{ branch_id: string }>("select branch_id from services where id = $1 for update", [serviceId]);
     if (!s) throw notFound();
     if (s.branch_id === (await affiliation(q, actor))) throw new Refusal(403, OWN);
-    await q.query(
+    await withOpening(q, serviceId, now, () => q.query(
       `insert into service_checks(id, service_id, status, evidence_ref, scope, checked_at, valid_until, reviewed_by, note)
        values ($1,$2,$3,'ডেমো প্রমাণপত্র','শুধু এই সেবা',$4,$5,$6,$7) on conflict (id) do nothing`,
-      [input.id, serviceId, input.status, now, addDays(dhakaDay(now), input.days), actor.id, input.note]);
+      [input.id, serviceId, input.status, now, addDays(dhakaDay(now), input.days), actor.id, input.note]));
   });
 }
 
 export async function setCapacity(db: Db, actor: Actor, serviceId: string, capacity: Capacity, now: Date) {
   if (actor.role !== "staff" || !actor.branchId) throw notFound();
-  const done = await db.query("update services set capacity = $3, capacity_at = $4, updated_at = $4 where id = $1 and branch_id = $2 returning id", [serviceId, actor.branchId, capacity, now]);
-  if (!done.length) throw notFound();
+  await db.tx(async (q) => {
+    const [own] = await q.query("select id from services where id = $1 and branch_id = $2 for update", [serviceId, actor.branchId]);
+    if (!own) throw notFound();
+    await withOpening(q, serviceId, now, () => q.query("update services set capacity = $2, capacity_at = $3, updated_at = $3 where id = $1", [serviceId, capacity, now]));
+  });
 }
 
 // ---- Private reports (S26, S27) ----

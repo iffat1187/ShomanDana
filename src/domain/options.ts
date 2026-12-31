@@ -124,3 +124,10 @@ export function ageBand(age: number): string {
   if (age <= 14) return "১১–১৪ বছর";
   return "১৫–১৭ বছর";
 }
+
+/** Broad ranges a family may keep. Too wide to prove that a service accepts the child's exact age. */
+export const AGE_BANDS = {
+  "0-5": { label: "০–৫ বছর", min: 0, max: 5 }, "6-10": { label: "৬–১০ বছর", min: 6, max: 10 },
+  "11-14": { label: "১১–১৪ বছর", min: 11, max: 14 }, "15-17": { label: "১৫–১৭ বছর", min: 15, max: 17 },
+} as const;
+export type AgeBand = keyof typeof AGE_BANDS;

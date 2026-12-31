@@ -3,7 +3,9 @@ import Link from "next/link";
 import { LogIn, LogOut, Menu } from "lucide-react";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
+import { CompareTray } from "@/components/compare";
 import { NavLink } from "@/components/nav-link";
+import { TabGuard } from "@/components/tab";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WingMark } from "@/components/wings";
 import { toBangla } from "@/domain/format";
@@ -16,7 +18,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "সমান ডানা", template: "%s | সমান ডানা" },
-  description: "শিশুর জন্য উপযুক্ত স্কুল, থেরাপি বা শ্রুতিলেখক খুঁজুন, নিজের সম্মতিতে অনুরোধ পাঠান, আর সেবা সত্যিই শুরু হওয়া পর্যন্ত খোঁজ রাখুন।",
+  description: "প্রতি শিশুর শিক্ষা, সেবা ও সুযোগ এক ঠিকানায়। শিশুর জন্য উপযুক্ত স্কুল, থেরাপি বা শ্রুতিলেখক খুঁজুন, নিজের সম্মতিতে অনুরোধ পাঠান, আর সেবা সত্যিই শুরু হওয়া পর্যন্ত খোঁজ রাখুন।",
 };
 export const viewport: Viewport = { themeColor: "#075e54" };
 
@@ -25,8 +27,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const jar = await cookies();
   const dark = jar.get("sd_theme")?.value === "dark";
   const items = actor ? ROLE_NAV[actor.role] : PUBLIC_NAV;
-  const unread = actor && items.some(([href]) => href === "/updates") ? await countUnread(await getDb(), actor) : 0;
-  const links = items.map(([href, label]) => <NavLink key={href} href={href}>{href === "/updates" && unread ? `${label} (${toBangla(unread)})` : label}</NavLink>);
+  // A family's news is on its own first page. Other roles have an updates page.
+  const news = actor?.role === "family" ? "/cases" : "/updates";
+  const unread = actor && items.some(([href]) => href === news) ? await countUnread(await getDb(), actor) : 0;
+  const links = items.map(([href, label]) => <NavLink key={href} href={href}>{href === news && unread ? `${label} (${toBangla(unread)})` : label}</NavLink>);
   // Families report to a safety officer. Candidates have their own help page.
   const problem = !actor || actor.role === "family" ? "/report" : actor.role === "candidate" ? "/help" : null;
   const account = actor ? (
@@ -38,6 +42,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="bn" data-text={jar.get("sd_text")?.value} data-contrast={jar.get("sd_contrast")?.value} data-theme={dark ? "dark" : "light"}>
       <body className="flex min-h-dvh flex-col">
+        <TabGuard who={actor?.id ?? ""} />
         <a href="#main" className="btn btn-main fixed start-3 top-3 z-50 -translate-y-24 focus:translate-y-0">মূল লেখায় যান</a>
         <aside aria-label="নমুনা তথ্যের নোটিশ" className="bg-amber px-4 py-1.5 text-center text-[.93rem] font-semibold text-[#132f43]">কাল্পনিক তথ্য • বাস্তব প্রতিষ্ঠানে পাঠানো হচ্ছে না</aside>
         <header className="no-print relative border-b border-line bg-card">
@@ -53,6 +58,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+        {(!actor || actor.role === "family") && <CompareTray />}
         <footer className="no-print mt-14 border-t border-line bg-card">
           <div className="wrap flex flex-wrap justify-between gap-x-10 gap-y-3 py-7 text-[.95rem] text-soft">
             <p className="max-w-xl">সমান ডানা একটি হ্যাকাথন প্রোটোটাইপ। এখানকার প্রতিষ্ঠান, মানুষ ও খরচ সবই কাল্পনিক। এটি চিকিৎসা বা আইনি পরামর্শ দেয় না।</p>

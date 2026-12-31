@@ -46,6 +46,7 @@ Design only. No SQL or live database. Use UUID primary keys named id and a creat
 | E21–E30 | sessions(booking, paper_revision, round, state), answers(session, participant, values, confirmed_at) | One answer per participant per round. Hide pending answers from the counterpart. |
 | E31–E40, E54–E55 | checkins(entry, booking, verified_by, arrived_at), help_cases(entry, type, owner, next_update, state) | One active help issue of the same type per entry. Attendance requires verification. |
 | E41–E53, E56–E60 | journeys(from_entry, to_entry, travel, delay, rest), expenses(journey, category, amount), notices(paper, revision), updates(recipient, read_at), results(entry, source, status), preferences(profile, locale, display) | Cost once per source. Recalculate affected records only. Restrict private results to owner. |
+| H2, H4 | family_prefs(profile, age band, area, needs, goal, budget, period), saved_services(profile, service, alert), service_alerts(profile, service, opening), services.opening | One saved row per family and service. One message per family, service and opening. |
 
 ## Retention and correction decisions
 

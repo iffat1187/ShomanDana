@@ -25,28 +25,29 @@ Use two browser windows, reset the demo from `/admin` first, and set text size t
 | Time | Show | Say |
 | --- | --- | --- |
 | 0:00 | Home page | A list of schools does not tell a family what to do after a "no". |
-| 0:15 | Search: school, age ৮, Savar, picture communication, ৫০০ taka | No name, phone or diagnosis is asked for. Each result says why it fits. |
+| 0:15 | Search: school, age ৮, Savar, picture communication, ৪০০ taka. Open the fee search on School B, go back, then use ৫০০ taka | No name, phone or diagnosis is asked for. When only ৫০ taka is missing, it says so and looks for fee help. |
 | 0:35 | `family1` consents and sends to School A | The family sees exactly what is shared. |
 | 0:50 | `school-a` declines: seats full | The school sees an age range, not a name or budget. |
 | 1:05 | `family1` picks School B with new consent, `school-b` offers a visit | School A cannot see this. An offered visit is not success. |
 | 1:25 | `family1` confirms the service started | Only now is it counted. |
 | 1:35 | `candidate2`, then `scribe3`: both enter 2:00 PM | They agree with each other, and both are wrong. Only the time reopens. |
 | 2:05 | `centre-n` | On exam day, the person whose help is missing comes first. |
-| 2:20 | `/admin` service gaps | Shows where children are turned away, never a small group that could reveal one child. |
+| 2:20 | `/admin` area and service table | Shows where a start is not yet confirmed, never a small group that could reveal one child. |
 | 2:35 | `/docs` | What works, what is simulated, and what is only planned. |
 
 ## Checks
 
 | Check | Command | Last result, 31 December 2026 |
 | --- | --- | --- |
-| Rules, permissions, database | `npm test` | 93 passed on PGlite and on PostgreSQL 16 |
-| Real browser journeys | `npm run build && npm run e2e` | 31 passed on PGlite and on PostgreSQL 16 |
+| Rules, permissions, database | `npm test` | 114 passed on PGlite and on PostgreSQL 16 |
+| Real browser journeys | `npm run build && npm run e2e` | 50 passed on PGlite. The 31 from before Google sign-in and H1 to H6 also passed on PostgreSQL 16. |
 | Types, lint, production build | `npm run typecheck`, `npm run lint`, `npm run build` | Passed |
-| Every reachable page for 11 roles and a guest, light on a computer and dark at 360px | axe-core 524 page views, run by hand | No broken link, console error, contrast failure or sideways scroll. Three small markup issues found and fixed. |
+| Every reachable page for 11 roles and a guest, light on a computer and dark at 360px | axe-core 524 page views, run by hand | No broken link, console error, contrast failure or sideways scroll. Three small markup issues found and fixed. This was before H1 to H6, whose pages have their own browser test. |
+| Upgrade of an existing database | version 6 data on PostgreSQL 16, then `npm run db:setup` | Migration 0009 applied, earlier rows kept, a second run changed nothing |
 
 To run the tests on PostgreSQL, set `TEST_DATABASE_URL` to an **empty, disposable** database and use `npx vitest run --no-file-parallelism`. The tests erase it.
 
-**Not checked:** a person using a screen reader, Safari, and real institutions, families or exam offices.
+**Not checked:** a real microphone on `/guide`, a full sign-in with a real Google account, a person using a screen reader, Safari, and real institutions, families or exam offices.
 
 ## Going live
 

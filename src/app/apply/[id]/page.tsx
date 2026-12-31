@@ -12,7 +12,7 @@ import { getCase } from "@/server/requests";
 
 export const metadata: Metadata = { title: "কী তথ্য যাবে?" };
 
-export default async function Apply({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ case?: string; scribe?: string }> }) {
+export default async function Apply({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ case?: string; scribe?: string; for?: string }> }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   const query = new URLSearchParams(Object.entries(q).filter(([, v]) => isId(v)) as [string, string][]).toString();
   const actor = await pageActor(`/apply/${id}${query ? `?${query}` : ""}`, "family");
@@ -24,6 +24,8 @@ export default async function Apply({ params, searchParams }: { params: Promise<
   const availability = serviceAvailability(service, now);
   const current = isId(q.case) ? await orMissing(getCase(db, actor, q.case, now)) : null;
   const scribe = isId(q.scribe) && service.kind === "scribe" ? (await listScribes(db, service.branchId)).find((s) => s.id === q.scribe) : undefined;
+  // Set when a family asks about fee help for a school it could not afford.
+  const school = !current && service.kind === "fee_help" && isId(q.for) ? await getService(db, q.for) : null;
   return (
     <div className="wrap py-9">
       <PageHead title="কী তথ্য যাবে?">{service.orgName}, {service.title}</PageHead>
@@ -32,6 +34,7 @@ export default async function Apply({ params, searchParams }: { params: Promise<
           languages: service.languages, feeBdt: service.feeBdt, feePeriod: service.feePeriod }}
         unavailable={availability.blocks[0] ?? availability.asks[0]}
         scribe={scribe && { id: scribe.id, code: scribe.code }} tomorrow={addDays(dhakaDay(now), 1)} until={addDays(dhakaDay(now), 30)}
+        aidFor={school ? { id: school.id, title: school.title } : undefined}
         existing={current && {
           caseId: current.id, age: toBangla(current.age), area: current.area, needs: current.needs, budget: current.budget === null ? "" : toBangla(current.budget),
           period: current.period, examOn: current.examOn ?? "", language: current.language ?? "", level: current.level ?? "",

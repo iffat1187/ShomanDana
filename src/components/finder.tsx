@@ -1,15 +1,21 @@
 "use client";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { LoaderCircle, Search } from "lucide-react";
 import { EN_AREAS, EN_KINDS, EN_NEEDS, EN_PERIODS } from "@/domain/english";
 import { toBangla } from "@/domain/format";
+import { costGap } from "@/domain/match";
 import { AREAS, KINDS, NEEDS, PERIODS, keysOf, type Need } from "@/domain/options";
 import { searchServices, type SearchResult } from "@/server/actions/family";
+import type { Viewer } from "@/server/family";
 import { keep } from "./theme-toggle";
-import { readDraft, saveDraft, type Draft } from "./draft";
+import { CostGap } from "./aid";
+import { CompareButton } from "./compare";
+import { readDraft, saveDraft, searchForm, type Draft } from "./draft";
 import { Choices, SelectField, TextField } from "./fields";
 import { KIND_SCENES } from "./art/scenes";
 import { ResultCard } from "./result-card";
+import { SaveButton } from "./save-button";
+import { dropTab, readTab, writeTab, type Back } from "./tab";
 import { Notice } from "./ui";
 
 const TEXT = {
@@ -21,10 +27,14 @@ const TEXT = {
     find: "Find services", next: "Next question", skip: "Skip this", back: "Previous question", step: "Question", guided: "Ask me one at a time", all: "Show all questions" },
 };
 
-export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
+const BLANK: Draft = { kind: "", age: "", area: "", needs: [], budget: "", period: "month" };
+
+const NOBODY: Viewer = { who: null, saved: {} };
+
+export function Finder({ lang: initial = "bn", viewer = NOBODY, prefs }: { lang?: "bn" | "en"; viewer?: Viewer; prefs?: Draft }) {
   const [lang, setLang] = useState(initial);
   const [step, setStep] = useState<number | null>(null);
-  const [d, setD] = useState<Draft>({ kind: "", age: "", area: "", needs: [], budget: "", period: "month" });
+  const [d, setD] = useState<Draft>(BLANK);
   const [response, setResponse] = useState<{ draft: Draft; result: SearchResult } | null>(null);
   // Ignore late responses when any answer changed during the search.
   const result = response?.draft === d ? response.result : null;
@@ -33,25 +43,35 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
   const t = TEXT[lang];
   const show = (n: number) => step === null || step === n;
 
-  // The saved answers live in the browser, so they are read after the page loads.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { const saved = readDraft(); if (Object.keys(saved).length) setD((old) => ({ ...old, ...saved })); }, []);
+  const target = useRef("");
 
-  useEffect(() => { if (result) heading.current?.focus(); }, [result]);
+  const search = (widen = false, answers = d) => {
+    saveDraft(answers); writeTab("wide", widen);
+    start(async () => {
+      try { setResponse({ draft: answers, result: await searchServices(searchForm(answers, widen)) }); }
+      catch { setResponse({ draft: answers, result: { error: "সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।" } }); }
+    });
+  };
+  // The saved answers live in the browser, so they are read after the page loads.
+  // Someone coming back from a result gets the same search again, checked afresh.
+  const restore = useEffectEvent(() => {
+    const saved = { ...BLANK, ...prefs, ...readDraft() }, back = readTab<Back>("back");
+    setD(saved);
+    if (back) { dropTab("back"); target.current = back.id; search(back.widened, saved); }
+  });
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => restore(), []);
+
+  useEffect(() => {
+    if (!result) return;
+    const card = target.current && document.getElementById(`service-${target.current}`);
+    target.current = "";
+    (card || heading.current)?.focus();
+  }, [result]);
+  const leave = (id: string) => writeTab("back", { id, widened: result?.widened } satisfies Back);
   const set = (change: Draft) => {
     setD((old) => ({ ...old, ...change }));
     saveDraft(change);
-  };
-  const search = (widen = false) => {
-    const data = new FormData();
-    for (const k of ["kind", "age", "area", "budget", "period"] as const) data.set(k, d[k] ?? "");
-    d.needs?.forEach((n) => data.append("needs", n));
-    if (widen) data.set("widen", "yes");
-    saveDraft(d);
-    start(async () => {
-      try { setResponse({ draft: d, result: await searchServices(data) }); }
-      catch { setResponse({ draft: d, result: { error: "সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।" } }); }
-    });
   };
   const ready = result?.matches?.filter((m) => m.result.group === "now").length ?? 0;
 
@@ -132,7 +152,13 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
         <h2 id="results" ref={heading} tabIndex={-1} aria-live="polite">
           {result?.matches?.length ? `${toBangla(result.matches.length)}টি সেবা মিলেছে, ${toBangla(ready)}টিতে এখন অনুরোধ করা যায়` : "মিল পাওয়া যায়নি"}
         </h2>
-        {result?.matches?.map((m) => <ResultCard key={m.service.id} match={m} href={`/services/${m.service.id}`} />)}
+        {result?.matches?.map((m) => (
+          <ResultCard key={m.service.id} match={m} href={`/services/${m.service.id}`} onLeave={() => leave(m.service.id)}>
+            {costGap(m.result) > 0 && <CostGap service={m.service} gap={costGap(m.result)} draft={d} widened={result.widened} lang={lang} />}
+            {viewer.who && <CompareButton service={m.service} lang={lang} />}
+            {viewer.who && <SaveButton service={m.service} guest={viewer.who === "guest"} start={viewer.saved[m.service.id]} lang={lang} />}
+          </ResultCard>
+        ))}
         {result?.matches && !result.widened && d.area && ready === 0 && (
           <Notice tone="warn" title="অন্য এলাকায় খুঁজবেন?">
             <p>আপনার বাছা সব সুবিধা আগের মতোই থাকবে, শুধু এলাকা বাড়বে।</p>
@@ -146,7 +172,8 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
         )}
       </section>}
     </div>
-    {!searched && <p className="-mt-4 text-soft">খুঁজতে অ্যাকাউন্ট, ফোন বা রোগের সনদ লাগে না। আপনার লেখা কোথাও জমা হয় না।</p>}
+    {!searched && prefs && <p className="-mt-4 text-soft">আপনার রাখা পছন্দ আগে থেকে বসানো আছে। এখানে বদলালে শুধু এই খোঁজ বদলাবে।</p>}
+    {!searched && !prefs && <p className="-mt-4 text-soft">খুঁজতে অ্যাকাউন্ট, ফোন বা রোগের সনদ লাগে না। আপনার লেখা কোথাও জমা হয় না।</p>}
     </form>
   );
 }

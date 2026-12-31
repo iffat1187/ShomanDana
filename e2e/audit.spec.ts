@@ -60,7 +60,7 @@ test("S09 changing the budget clears results and the new limit survives details 
   const find = page.getByRole("button", { name: "সেবা খুঁজুন" });
   await budget.fill("৫০০");
   await find.click();
-  const school = page.getByRole("link", { name: /ছবি দিয়ে শেখার ছোট ক্লাস/ });
+  const school = page.getByRole("link", { name: /^বিস্তারিত দেখুন.*ছবি দিয়ে শেখার ছোট ক্লাস/ });
   await expect(school).toBeVisible();
   const url = await school.getAttribute("href");
   await budget.fill("৪০০");

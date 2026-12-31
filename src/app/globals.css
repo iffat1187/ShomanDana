@@ -44,6 +44,7 @@ html[data-contrast="high"] { --color-paper: #fff; --color-card: #fff; --color-in
 html[data-contrast="high"][data-theme="dark"] { --color-paper: #000; --color-card: #0a1414; --color-ink: #fff; --color-soft: #e5efec; --color-teal: #b8f5e0; --color-fill: #b8f5e0; --color-line: #9db8b2; --color-edge: #d0e2dd; }
 
 @layer base {
+  html:has(.tray) { scroll-padding-bottom: 10rem; }
   /* A wide table scrolls inside its own box and never widens the page. */
   .grid > * { min-width: 0; }
   html { font-size: 106.25%; scroll-padding-top: 1rem; }

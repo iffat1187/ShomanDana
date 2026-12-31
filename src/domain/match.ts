@@ -59,6 +59,9 @@ export function standingBlocks(s: ServiceFacts, now: Date): string[] {
   return blocks;
 }
 
+/** Checked, authorized and with a recently confirmed free seat. */
+export const openNow = (s: ServiceFacts, now: Date) => !standingBlocks(s, now).length && currentCapacity(s, now) === "open";
+
 function capacityBlock(s: ServiceFacts, now: Date): string | null {
   switch (currentCapacity(s, now)) {
     case "open": return null;
@@ -114,6 +117,12 @@ export function assess(s: ServiceFacts, c: Criteria, now: Date): Assessment {
   if (c.area && c.area !== s.area) fits.push(`${AREAS[s.area]} এলাকায়`);
   return { group: blocks.length ? "blocked" : asks.length ? "ask" : "now", fits, asks, blocks, budgetGap };
 }
+
+/** The missing amount when the fee is the only thing in the way. Zero when anything else is unknown or closed. */
+export function costGap(r: Assessment): number {
+  return r.budgetGap > 0 && r.blocks.length === 1 && !r.asks.length ? r.budgetGap : 0;
+}
+export const costGapText = (gap: number, period: Period) => `${period === "month" ? "প্রতি মাসে" : "একবারে"} আরও ${taka(gap)} লাগবে`;
 
 export type Match = { service: ServiceFacts; result: Assessment };
 

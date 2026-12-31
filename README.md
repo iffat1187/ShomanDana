@@ -12,6 +12,7 @@ SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/
 
 | Document | Use it for |
 | --- | --- |
+| [Enhancements](docs/ENHANCEMENTS.md) | Six later additions, H1 to H6, with rules and tests |
 | [CLAUDE.md](CLAUDE.md) | Project instructions and the latest handoff |
 | [Product requirements](docs/PRD.md) | Scope, journeys and all 90 features |
 | [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Seven phases, with every feature placed in one |
@@ -102,15 +103,17 @@ A request sent here is not approval by the exam authority. The app says so clear
 | `/services/:id` | Service details, source and date checked |
 | `/login` | Demo accounts, and Google when it is set up |
 | `/apply/:id` | Review and consent |
-| `/cases`, `/cases/:id` | The family's requests, timeline, next option and outcome |
+| `/cases`, `/cases/:id` | The family's own page: what to do now, requests, saved services, seat news and matches. Each request has its timeline, next option and outcome. |
+| `/aid/:id` | A separate search for fee help when only the cost is in the way |
+| `/compare` | Two or three services of one kind side by side |
 | `/plan` | A family's goals, tasks, visit questions and total cost |
 | `/report` | Private safety report from a family |
 | `/inbox` | Requests sent to the staff member's own branch, and its seats |
 | `/work` | Cases a family has let a worker follow, and search for a child without a phone |
 | `/review` | Corrections and evidence for the verifier |
 | `/safety` | Reports assigned to that safety officer |
-| `/admin` | Totals, service gaps, accounts and demo reset |
-| `/guide` | Questions answered from checked records by fixed rules, not AI |
+| `/admin` | Totals, an area and service table of unconfirmed starts, accounts and demo reset |
+| `/guide` | Questions answered from checked records by fixed rules, not AI. The question can be typed or spoken. |
 | `/resources` | Easy-read, picture, braille and listening materials |
 | `/settings` | Text size, contrast, colours and language |
 | `/exams`, `/exams/[id]` | Exam notices, shortlist, superseded deadlines and an eligibility check |
