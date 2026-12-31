@@ -140,6 +140,8 @@ html[data-contrast="high"][data-theme="dark"] { --color-paper: #000; --color-car
   @media (max-width: 900px) { .dusk > .scenery { background-size: cover; } .dusk > .scenery::before { background: linear-gradient(#06211ff0 40%, transparent); } }
   body:has(.dusk) .shore { display: none; }
   .site-foot { background: #0b3b39; color: #e3efe4; } html[data-theme="dark"] .site-foot { background: #10201f; }
+  .site-foot a { display: inline-flex; align-items: center; justify-self: start; min-height: 2.75rem; text-decoration: underline transparent; text-underline-offset: .25em; } .site-foot a:hover { text-decoration-color: currentColor; }
+  .foot-end { border-top: 1px solid #ffffff2e; }
   .site-foot .link { color: #a9e6d0; }
 
   .six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.4rem; }
