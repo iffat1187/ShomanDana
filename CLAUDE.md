@@ -44,6 +44,7 @@ For a completed working feature, record its reproducible behavior, allowed and d
 - Phase 3 is built on `phase-3`: exam notices, applications, timetable, travel and the exam office, in `src/server/exams.ts` and `src/domain/exam.ts`. Approved extra minutes are read from the office decision and added only in `finishOf`.
 - Phase 4 is built on `phase-4`: scribe login, invitations per paper, office approval, withdrawal, handover and gaps, in `src/server/scribes.ts` and `src/domain/pairing.ts`. A corrected notice or new extra time calls `reopenBookings`, so old answers never count for a new time. Actions share `src/server/change.ts`. `tell` in `src/server/updates.ts` stores messages.
 - Phase 5 (Nirbhul) is built on `phase-5` in `src/server/agreements.ts` and `src/domain/agreement.ts`. `getAgreement` reduces the other person's waiting answer to yes or no before it reaches a page. `endAgreements` runs whenever the paper, length or person changes.
+- Phase 6 is built on `phase-6`: readiness, centre desk, help, updates and service records in `src/server/day.ts`, results and next steps in `src/server/after.ts`. `centreDesk` strips names, reasons and private notes. Exam X6 is always on the day of the last reset so arrival can be tried.
 - Decisions that differ from the proposals above: own session cookies and Neon instead of Supabase, forms use Next.js server actions instead of the listed API paths, Learning D has a staff login, only the Admin (and a nightly job) can reset the demo.
 - Raise `SAMPLE_VERSION` in `src/server/seed.ts` when sample data changes, so existing local databases update themselves.
-- Next: phase 6.
+- Next: phase 7, release: all tests on real PostgreSQL, then Neon and Vercel only after the owner says yes.

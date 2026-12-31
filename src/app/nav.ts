@@ -13,8 +13,9 @@ export const ROLE_NAV: Record<Role, Links> = {
   worker: [["/work", "আমার কাজ"], ["/", "সেবা খুঁজুন"], ...HELP, ...DOCS],
   verifier: [["/review", "যাচাই"], ["/", "সেবা খুঁজুন"], ...DOCS],
   safety: [["/safety", "অভিযোগ"], ...DOCS],
-  candidate: [["/exam-home", "আমার পরীক্ষা"], ["/calendar", "সময়সূচি"], ["/journey", "যাতায়াত"], ["/exams", "বিজ্ঞপ্তি"], ...HELP, ...DOCS],
-  scribe: [["/scribe/invites", "আমন্ত্রণ"], ["/scribe/calendar", "আমার সময়"], ["/scribe/profile", "প্রোফাইল"], ...HELP, ...DOCS],
-  officer: [["/office/review", "অফিসের কাজ"], ["/exams", "বিজ্ঞপ্তি"], ...DOCS],
+  candidate: [["/exam-home", "আমার পরীক্ষা"], ["/calendar", "সময়সূচি"], ["/updates", "আপডেট"], ["/results", "ফল ও পরের ধাপ"], ["/help", "সাহায্য"], ["/exams", "বিজ্ঞপ্তি"], ...DOCS],
+  scribe: [["/scribe/invites", "আমন্ত্রণ"], ["/scribe/calendar", "আমার সময়"], ["/scribe/profile", "প্রোফাইল"], ["/updates", "আপডেট"], ...HELP, ...DOCS],
+  officer: [["/office/review", "অফিসের কাজ"], ["/updates", "আপডেট"], ["/exams", "বিজ্ঞপ্তি"], ...DOCS],
+  centre: [["/centre", "আজকের তালিকা"], ["/updates", "আপডেট"], ...DOCS],
   admin: [["/admin", "পরিচালনা"], ["/", "সেবা খুঁজুন"], ...DOCS],
 };

@@ -10,7 +10,7 @@
 | Exam and shared | 2 | 49 | 9 | 60 |
 | All | 22 | 57 | 11 | 90 |
 
-- Owner A 36, B 29, C 25. Now: 76 working, 1 simulated, 0 in progress, 13 planned, 0 blocked.
+- Owner A 36, B 29, C 25. Now: 87 working, 2 simulated, 1 in progress, 0 planned, 0 blocked.
 - P0 is the five-hour target. P1 and P2 are staged extensions. E56 and E59 are shared foundations. The full admin reset panel E58 is later, while manually prepared sample logins and controlled test setup belong in P0.
 - Update a row only after observing evidence. Use `in progress` with gaps for partial work, `working` with a reproducible passing test, `simulated` for a substitute outside action and `blocked` with cause and owner. Working internal behavior on fixtures is possible. Never describe a simulated outside event as real.
 - Record evidence as a test ID, result and release or local build reference without credentials. Keep totals synchronized after edits. A hyphen in Needs means no feature prerequisite.
@@ -109,16 +109,16 @@
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E31 | Readiness | Candidate | `/entries/:id/day` | P1 | B | E19,E27 | A missing approval explains the risk and readiness does not imply arrival. | planned | Pending |
-| E32 | Seven-day queue | Officer | `/office/review` | P1 | C | E31 | This week's unresolved approvals, backups and centre dispatches are visible. | planned | Pending |
+| E31 | Readiness | Candidate | `/entries/:id/day` | P1 | B | E19,E27 | A missing approval explains the risk and readiness does not imply arrival. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
+| E32 | Seven-day queue | Officer | `/office/review` | P1 | C | E31 | This week's unresolved approvals, backups and centre dispatches are visible. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
 | E33 | Accommodations | Candidate | `/entries/:id/support` | P1 | A | E10 | Approval for seating does not imply approval for written instructions. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E34 | Centre access | Candidate | `/entries/:id/day` | P1 | C | E10 | An unverified path is labelled unknown next to verified gate directions. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
-| E35 | Rehearsal | Candidate | `/entries/:id/day` | P2 | A | E34 | The learner can rehearse a changed room with accessible directions. | planned | Pending |
+| E35 | Rehearsal | Candidate | `/entries/:id/day` | P2 | A | E34 | The learner can rehearse a changed room with accessible directions. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
 | E36 | Single withdrawal | Scribe | `/scribe/invites` | P1 | C | E14 | Withdrawal frees only one shift and alerts the relevant office. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
 | E37 | Standby handover | Officer | `/office/review` | P1 | B | E36,E19,E28 | An unapproved backup cannot become active after withdrawal. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
-| E38 | Meeting assistance | Candidate | `/help` | P1 | A | E31 | Repeated help requests for the same open issue return one case. | planned | Pending |
+| E38 | Meeting assistance | Candidate | `/help` | P1 | A | E31 | Repeated help requests for the same open issue return one case. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
 | E39 | No backup | Officer | `/office/review` | P1 | C | E38 | An unresolved gap names an officer and next update without cancelling the exam. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
-| E40 | Check-in | Centre | `/centre` | P1 | C | E31 | Verified attendance is recorded separately from the open help issue. | planned | Pending |
+| E40 | Check-in | Centre | `/centre` | P1 | C | E31 | Verified attendance is recorded separately from the open help issue. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
 
 ### 8. Journey and cost
 
@@ -130,8 +130,8 @@
 | E44 | Travel choices | Candidate | `/journey` | P1 | A | E43 | A second route can be compared without removing an exam. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E45 | Notice diff | Officer | `/office/review` | P1 | C | E02 | Changed fields show old and new values with the original source. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E46 | Recalculation | Candidate | `/calendar` | P1 | B | E41,E45 | A revised paper rechecks adjacent journeys without invalidating unrelated exams. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
-| E47 | In-app updates | Candidate | `/updates` | P1 | A | E14 | An invitation and a withdrawal have distinct read states. | planned | Pending |
-| E48 | Arrival notice | Candidate | `/updates` | P2 | C | E40 | A simulated notice needs consent and omits location and support details. | planned | Pending |
+| E47 | In-app updates | Candidate | `/updates` | P1 | A | E14 | An invitation and a withdrawal have distinct read states. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
+| E48 | Arrival notice | Candidate | `/updates` | P2 | C | E40 | A simulated notice needs consent and omits location and support details. | simulated | `tests/day.test.ts`, `e2e/phase6.spec.ts`. The message is shown inside the app and labelled as a sample. Nothing is sent |
 | E49 | Printable plan | Candidate | `/calendar/print` | P1 | A | E10 | The date, office and meeting point appear with a freshness warning. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E50 | Vetted travel | Candidate | `/journey` | P2 | C | E42 | Unreviewed lodging is excluded and no private route is published. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 
@@ -139,13 +139,13 @@
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E51 | Results | Candidate | `/results` | P1 | A | E02 | A private self-reported result is labelled separately from an authority link. | planned | Pending |
-| E52 | Review routes | Candidate | `/results` | P1 | C | E51 | A result challenge and a missed-support complaint open different processes. | planned | Pending |
-| E53 | Next step | Candidate | `/next` | P1 | A | E51 | A future interview reminder preserves the earlier term's history. | planned | Pending |
-| E54 | Service history | Scribe | `/scribe/profile` | P2 | C | E40 | An accepted assignment alone cannot generate service credit. | planned | Pending |
-| E55 | Shortage reporting | Officer | `/office/review` | P2 | C | E40 | Demand, confirmed coverage and attendance have separate privacy-safe totals. | planned | Pending |
+| E51 | Results | Candidate | `/results` | P1 | A | E02 | A private self-reported result is labelled separately from an authority link. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
+| E52 | Review routes | Candidate | `/results` | P1 | C | E51 | A result challenge and a missed-support complaint open different processes. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
+| E53 | Next step | Candidate | `/next` | P1 | A | E51 | A future interview reminder preserves the earlier term's history. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
+| E54 | Service history | Scribe | `/scribe/profile` | P2 | C | E40 | An accepted assignment alone cannot generate service credit. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
+| E55 | Shortage reporting | Officer | `/office/review` | P2 | C | E40 | Demand, confirmed coverage and attendance have separate privacy-safe totals. | working | `tests/day.test.ts`, `e2e/phase6.spec.ts` |
 | E56 | Accessible role access | Family | `/login` | P0 | B | - | Keyboard sign-in reaches an authorized workspace and a changed URL confers no access. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | E57 | Display preferences | Family | `/settings` | P1 | A | E56 | Larger text and language choices persist without clipping action labels. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | E58 | Isolated demo management | Admin | `/admin` | P1 | C | E56 | Reset touches only selected fictional data and requires explicit authorization. | working | tests/support, e2e/phase2: pass 31 Dec |
 | E59 | History and documentation | Staff | `/docs` | P0 | C | S27 | A tester can reproduce the core workflow with disclosed limits and audit events. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| E60 | Assisted input | Candidate | `/settings` | P2 | B | E57 | An extracted schedule remains a draft until explicitly reviewed by the user. | planned | Pending |
+| E60 | Assisted input | Candidate | `/settings` | P2 | B | E57 | An extracted schedule remains a draft until explicitly reviewed by the user. | in progress | `tests/day.test.ts`, `e2e/phase6.spec.ts` for pasted text, which stays a draft until checked. Photos, voice, offline reading, sign language and real notices are only planned, and `/settings` says so |

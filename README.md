@@ -117,7 +117,10 @@ A request sent here is not approval by the exam authority. The app says so clear
 | `/entries/[id]/support` | Supports, choice of main and standby scribe, practice and a private request to change |
 | `/scribe/invites`, `/scribe/calendar`, `/scribe/profile` | A scribe's invitations, duties, busy times and skills |
 | `/agreements/:id`, `/agreements/:id/receipt` | Nirbhul: candidate and scribe answer separately, the office notice settles it, both confirm |
-| `/office/review` | Exam office: applications, scribe matching and approval, and corrected notices |
+| `/office/review` | Exam office: applications, scribe matching, the next seven days, help requests, corrected notices and shortages |
+| `/centre` | Centre desk: today's list with missing help first, identity-checked arrival, the office's written note |
+| `/help`, `/updates` | One open case per problem with a named officer, and messages inside the app |
+| `/results`, `/next` | A private self-written result, two separate review routes, next steps and earlier terms |
 | `/docs` | Guide for judges, demo logins, tests and limits |
 
 The site is in Bangla first and designed for phones, keyboards and screen readers. The drawings were made for this project in code.

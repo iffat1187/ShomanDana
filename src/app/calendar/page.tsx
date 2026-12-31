@@ -49,7 +49,7 @@ export default async function Calendar() {
   const days = [...new Set(papers.map((p) => dhakaDay(p.reportAt)))];
   return (
     <div className="wrap max-w-5xl py-9">
-      <PageHead title="পরীক্ষার সময়সূচি" aside={papers.length > 0 && <Link href="/calendar/print" className="btn btn-line btn-small"><Printer aria-hidden className="size-4" />ছাপার জন্য</Link>}>অফিসের সর্বশেষ বিজ্ঞপ্তি ধরে হিসাব। অনুমোদিত বাড়তি সময় শেষের সময়ে একবারই যোগ হয়।</PageHead>
+      <PageHead title="পরীক্ষার সময়সূচি" aside={papers.length > 0 && <div className="flex flex-wrap gap-2"><Link href="/journey" className="btn btn-line btn-small">যাতায়াত</Link><Link href="/calendar/print" className="btn btn-line btn-small"><Printer aria-hidden className="size-4" />ছাপার জন্য</Link></div>}>অফিসের সর্বশেষ বিজ্ঞপ্তি ধরে হিসাব। অনুমোদিত বাড়তি সময় শেষের সময়ে একবারই যোগ হয়।</PageHead>
       {!papers.length && <Empty title="সামনে কোনো পরীক্ষা নেই"><Link href="/exams" className="link">পরীক্ষা খুঁজে আবেদন করুন</Link></Empty>}
       <div className="grid gap-9">{days.map((d) => (
         <section key={d} aria-labelledby={`d${d}`}><h2 id={`d${d}`} className="mb-3">{showDay(d)}</h2>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScribeDesk, needsOffice } from "@/components/scribe-desk";
+import { OfficeHelp, OfficeWeek, Shortage } from "@/components/office-week";
 import { SelectField, TextArea, TextField } from "@/components/fields";
 import { ActionForm } from "@/components/form";
 import { Badge, Empty, Notice, PageHead } from "@/components/ui";
@@ -10,13 +11,14 @@ import { LANGUAGES, keysOf } from "@/domain/options";
 import { answerQuestion, decideAdjustment, decideEntry, revise } from "@/server/actions/exams";
 import { officeAgreements } from "@/server/agreements";
 import { pageActor } from "@/server/auth";
+import { officeHelp, officeWeek, shortage } from "@/server/day";
 import { getDb } from "@/server/db";
 import { listCentres, officeQueue } from "@/server/exams";
 import { bookingHistory, scribeDesk } from "@/server/scribes";
 
 export const metadata: Metadata = { title: "পরীক্ষা অফিসের কাজ" };
 
-const TABS = { entries: "আবেদন ও সুবিধা", scribes: "শ্রুতিলেখক", notices: "বিজ্ঞপ্তি ও সংশোধন" } as const;
+const TABS = { entries: "আবেদন ও সুবিধা", scribes: "শ্রুতিলেখক", week: "সাত দিন", help: "সাহায্য", notices: "বিজ্ঞপ্তি ও সংশোধন", gap: "ঘাটতি" } as const;
 type Tab = keyof typeof TABS;
 
 export default async function Office({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
@@ -25,8 +27,8 @@ export default async function Office({ searchParams }: { searchParams: Promise<{
   const actor = await pageActor("/office/review", "officer");
   const db = await getDb();
   const now = new Date();
-  const [{ entries, questions, papers }, centres, cases] = await Promise.all([officeQueue(db, actor, now), listCentres(db), scribeDesk(db, actor, now)]);
-  const count: Record<Tab, number> = { entries: entries.length + questions.length, scribes: cases.filter(needsOffice).length, notices: 0 };
+  const [{ entries, questions, papers }, centres, cases, week, helps] = await Promise.all([officeQueue(db, actor, now), listCentres(db), scribeDesk(db, actor, now), officeWeek(db, actor, now), officeHelp(db, actor)]);
+  const count: Record<Tab, number> = { entries: entries.length + questions.length, scribes: cases.filter(needsOffice).length, week: week.filter((p) => p.missing.some((m) => m.office)).length, help: helps.length, notices: 0, gap: 0 };
   const places = Object.fromEntries(centres.map((c) => [c.id, c.name]));
   const show = (v: string | Date) => (v instanceof Date ? showDayTime(v) : v || "জানানো হয়নি");
   return (
@@ -55,6 +57,9 @@ export default async function Office({ searchParams }: { searchParams: Promise<{
           <ActionForm action={answerQuestion} submit="উত্তর পাঠান" hidden={{ id: q.id }}><SelectField id={`v${q.id}`} label="আবেদন করতে পারবে?" name="verdict" empty="বেছে নিন" options={{ yes: "পারবে", no: "পারবে না" }} /><TextArea id={`w${q.id}`} label="কারণ" name="answer" rows={2} /></ActionForm></article>
       ))}</div></section>}</>}
       {tab === "scribes" && <ScribeDesk cases={cases} agreements={await officeAgreements(db, actor, now)} history={await bookingHistory(db, actor)} />}
+      {tab === "week" && <OfficeWeek papers={week} />}
+      {tab === "help" && <OfficeHelp cases={helps} now={now} />}
+      {tab === "gap" && <Shortage {...await shortage(db, actor)} />}
       {tab === "notices" && <section aria-labelledby="papers"><h2 id="papers" className="mb-1">বিজ্ঞপ্তি ও সংশোধন</h2><p className="mb-4 text-soft">নতুন সংস্করণ দিলে পুরোনোটি থেকে যায়। শুধু ওই বিষয়ের পরীক্ষার্থীরা বদল দেখে।</p>
         <ul className="grid gap-4">{papers.map((p) => (
           <li key={p.id} className="card grid gap-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3>{p.subject}</h3><p className="text-soft">{p.exam}</p></div><Badge>সংস্করণ {toBangla(p.revision)}</Badge></div>
