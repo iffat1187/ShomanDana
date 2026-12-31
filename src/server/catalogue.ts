@@ -9,13 +9,14 @@ type ServiceRow = {
   languages: string[]; schedule: string; fee_bdt: number | null; fee_period: Period; capacity: ServiceFacts["capacity"];
   capacity_at: Date; public: boolean; identity_state: ServiceFacts["identityState"];
   mandate_state: ServiceFacts["mandateState"]; mandate_until: string;
+  entrance: string | null; route: string | null; toilet: string | null; access_checked_on: string | null;
   check_status: "verified" | "pending" | "suspended" | null; check_scope: string; checked_at: Date; valid_until: string;
 };
 
-export type Service = ServiceFacts & { branchId: string; contactHint: string; visitNote: string };
+export type Service = ServiceFacts & { branchId: string; contactHint: string; visitNote: string; entrance: string | null; route: string | null; toilet: string | null; accessCheckedOn: string | null };
 
 const SELECT = `
-  select s.*, b.label, b.area, b.contact_hint, b.visit_note, b.mandate_state, b.mandate_until,
+  select s.*, b.label, b.area, b.contact_hint, b.visit_note, b.entrance, b.route, b.toilet, b.access_checked_on, b.mandate_state, b.mandate_until,
          o.name as org, o.identity_state, c.status as check_status, c.scope as check_scope, c.checked_at, c.valid_until
   from services s
   join branches b on b.id = s.branch_id
@@ -27,7 +28,8 @@ const SELECT = `
 function toService(r: ServiceRow): Service {
   return {
     id: r.id, code: r.code, branchId: r.branch_id, kind: r.kind, title: r.title, summary: r.summary, branchLabel: r.label,
-    orgName: r.org, area: r.area, contactHint: r.contact_hint, visitNote: r.visit_note, minAge: r.min_age, maxAge: r.max_age,
+    orgName: r.org, area: r.area, contactHint: r.contact_hint, visitNote: r.visit_note,
+    entrance: r.entrance, route: r.route, toilet: r.toilet, accessCheckedOn: r.access_checked_on, minAge: r.min_age, maxAge: r.max_age,
     supports: r.supports, missing: r.missing, languages: r.languages, schedule: r.schedule, feeBdt: r.fee_bdt,
     feePeriod: r.fee_period, capacity: r.capacity, capacityAt: r.capacity_at, published: r.public,
     identityState: r.identity_state, mandateState: r.mandate_state, mandateUntil: r.mandate_until,

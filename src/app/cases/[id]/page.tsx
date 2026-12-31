@@ -10,15 +10,17 @@ import { Badge, Facts, Notice, PageHead } from "@/components/ui";
 import { showDay, showDayTime, taka, toBangla } from "@/domain/format";
 import { findServices } from "@/domain/match";
 import {
-  AREAS, CASE_STATES, DECLINE_REASONS, KINDS, LANGUAGES, NEEDS, PERIODS, REFERRAL_STATES, SHARED_FIELDS, STUDENT_LEVELS,
+  AREAS, CASE_STATES, DECLINE_REASONS, FOLLOWUPS, KINDS, LANGUAGES, NEEDS, PERIODS, REFERRAL_STATES, SHARED_FIELDS, STUDENT_LEVELS,
 } from "@/domain/options";
 import { findScribes } from "@/domain/scribe";
+import { allow, disallow } from "@/server/actions/support";
 import { outcome, revoke } from "@/server/actions/family";
 import { pageActor } from "@/server/auth";
 import { listScribes, listServices } from "@/server/catalogue";
 import { getDb } from "@/server/db";
 import { isId, orMissing } from "@/server/form";
 import { failedScribes, failedServices, getCase, type Attempt } from "@/server/requests";
+import { HELPER_DAYS, caseHelp } from "@/server/support";
 import { STATE_TONE } from "../page";
 
 export const metadata: Metadata = { title: "অনুরোধের অবস্থা" };
@@ -41,6 +43,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const db = await getDb();
   const now = new Date();
   const c = await orMissing(getCase(db, actor, id, now));
+  const { help, notes } = await caseHelp(db, actor, id, now);
   const last = c.attempts.at(-1)!;
   const late = c.state === "waiting" && last.dueAt < now;
   const active = c.state === "waiting" || c.state === "visit";
@@ -123,6 +126,20 @@ export default async function CasePage({ params, searchParams }: { params: Promi
                 </details>
               </>
             ) : <p>এখন কোনো প্রতিষ্ঠান আপনার তথ্য খুলতে পারে না।</p>}
+          </section>
+          <section className="card grid gap-3" aria-labelledby="helper"><h2 id="helper">সমাজকর্মীর সাহায্য</h2>
+            {help ? (
+              <>
+                <p><strong>{help.worker}</strong> {showDay(help.until)} পর্যন্ত এই অনুরোধের অবস্থা দেখতে ও খোঁজ রাখতে পারবেন। আপনার হয়ে সম্মতি দিতে পারবেন না।</p>
+                <ActionForm action={disallow} tone="line" small submit="সাহায্য বন্ধ করুন" hidden={{ caseId: c.id }} />
+              </>
+            ) : (
+              <details><summary className="btn btn-line btn-small w-fit">সাহায্য নিন</summary>
+                <div className="mt-3 grid gap-3"><p>একজন সমাজকর্মী {toBangla(HELPER_DAYS)} দিন বয়সের পরিসর, দরকারি সুবিধা ও অনুরোধের অবস্থা দেখবেন। যেকোনো সময় বন্ধ করা যায়।</p>
+                  <ActionForm action={allow} submit="অনুমতি দিন" confirm="এটুকু দেখাতে রাজি" hidden={{ caseId: c.id }} /></div>
+              </details>
+            )}
+            {notes.length > 0 && <ul className="grid gap-2 border-s-2 border-line ps-4">{notes.map((n) => <li key={n.id}><p>{FOLLOWUPS[n.kind]}{n.note && `: ${n.note}`}</p><p className="text-[.9rem] text-soft">{showDayTime(n.at)}</p></li>)}</ul>}
           </section>
         </div>
       </div>

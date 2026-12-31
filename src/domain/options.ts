@@ -87,6 +87,33 @@ export const SHARED_FIELDS = {
 } as const;
 export type SharedField = keyof typeof SHARED_FIELDS;
 
+export const FOLLOWUPS = {
+  called: "ফোনে কথা হয়েছে", visited: "সঙ্গে গিয়েছি", explained: "উত্তর বুঝিয়ে বলেছি", problem: "সমস্যা আছে",
+} as const;
+export type Followup = keyof typeof FOLLOWUPS;
+
+export const CORRECTION_FIELDS = {
+  fee: "খরচ", schedule: "সময়", access: "প্রবেশের সুবিধা", capacity: "আসন", other: "অন্য কিছু",
+} as const;
+export type CorrectionField = keyof typeof CORRECTION_FIELDS;
+export const CORRECTION_STATES = { open: "দেখা হচ্ছে", confirmed: "ঠিক পাওয়া গেছে", rejected: "ভুল পাওয়া যায়নি" } as const;
+
+export const INCIDENTS = {
+  unsafe: "শিশু নিরাপদ নয়", pressure: "টাকা বা চাপ দেওয়া হচ্ছে", privacy: "তথ্য ফাঁস হয়েছে", discrimination: "বৈষম্য করা হয়েছে", other: "অন্য কিছু",
+} as const;
+export type IncidentKind = keyof typeof INCIDENTS;
+export const INCIDENT_STATES = { open: "নতুন", acting: "কাজ চলছে", resolved: "শেষ হয়েছে" } as const;
+export type IncidentState = keyof typeof INCIDENT_STATES;
+
+export const TASK_OWNERS = { family: "আমরা", institution: "প্রতিষ্ঠান", worker: "সমাজকর্মী" } as const;
+export type TaskOwner = keyof typeof TASK_OWNERS;
+
+export const RESOURCE_FORMATS = { easy: "সহজ লেখা", picture: "ছবি", braille: "ব্রেইল", audio: "শোনার জন্য" } as const;
+export type ResourceFormat = keyof typeof RESOURCE_FORMATS;
+
+export const CAPACITIES = { open: "আসন আছে", waitlist: "অপেক্ষমাণ তালিকা", closed: "আসন নেই", unknown: "জানা নেই" } as const;
+export type Capacity = keyof typeof CAPACITIES;
+
 export function keysOf<T extends object>(o: T): [keyof T & string, ...(keyof T & string)[]] {
   return Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 }

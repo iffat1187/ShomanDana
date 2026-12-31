@@ -21,7 +21,8 @@ beforeAll(async () => {
   db = await freshDb();
   [f1, f2, sa, sb] = await Promise.all(["family1", "family2", "school-a", "school-b"].map((u) => actor(db, u))) as [Actor, Actor, Actor, Actor];
 });
-beforeEach(() => resetDemo(db, T0));
+// These tests count rows, so they start without the sample history.
+beforeEach(async () => { await resetDemo(db, T0); await db.query("delete from cases"); });
 afterAll(() => db.close());
 
 const count = async (table: string) => (await db.query<{ n: number }>(`select count(*)::int as n from ${table}`))[0]!.n;

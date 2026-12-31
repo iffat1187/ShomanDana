@@ -100,8 +100,15 @@ A request sent here is not approval by the exam authority. The app says so clear
 | `/login` | Demo accounts |
 | `/apply/:id` | Review and consent |
 | `/cases`, `/cases/:id` | The family's requests, timeline, next option and outcome |
-| `/inbox` | Requests sent to the staff member's own branch |
-| `/admin` | Totals and demo reset |
+| `/plan` | A family's goals, tasks, visit questions and total cost |
+| `/report` | Private safety report from a family |
+| `/inbox` | Requests sent to the staff member's own branch, and its seats |
+| `/work` | Cases a family has let a worker follow, and search for a child without a phone |
+| `/review` | Corrections and evidence for the verifier |
+| `/safety` | Reports assigned to that safety officer |
+| `/admin` | Totals, service gaps, accounts and demo reset |
+| `/guide` | Questions answered from checked records by fixed rules, not AI |
+| `/resources` | Easy-read, picture, braille and listening materials |
 | `/settings` | Text size, contrast, colours and language |
 | `/docs` | Guide for judges, demo logins, tests and limits |
 

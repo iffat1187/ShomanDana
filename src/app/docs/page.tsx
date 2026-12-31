@@ -14,6 +14,15 @@ const WALK: [string, string][] = [
   ["family1", "“সেবা শুরু হয়েছে” চাপুন। এই ধাপের আগে অনুরোধটি সফল হিসেবে গোনা হয় না।"],
 ];
 
+const MORE: [string, string][] = [
+  ["family2", "“পরিকল্পনা” খুলুন। স্কুল ও থেরাপির আলাদা কাজ আর খরচ আছে। নিশ্চিত না হওয়া সহায়তা মোট থেকে বাদ যায় না, অজানা দাম আলাদা লেখা থাকে।"],
+  ["family1", "নিজের একটি অনুরোধ খুলে “সাহায্য নিন” থেকে সমাজকর্মীকে অনুমতি দিন। worker দিয়ে ঢুকলে অনুরোধটি দেখা যাবে। অনুমতি বন্ধ করলে আর যাবে না।"],
+  ["verifier", "খরচের অভিযোগটির সিদ্ধান্ত দিন। সেবার পেজের দাম বদলাবে না, শুধু সতর্কতা আসবে। স্কুল ক-এর সঙ্গে সম্পর্ক থাকায় সেটির সিদ্ধান্ত বন্ধ।"],
+  ["safety1", "নিজের কাছে আসা অভিযোগে পদক্ষেপ লিখুন। safety2 দিয়ে ঢুকলে সেটি দেখা যাবে না।"],
+  ["rehab-c", "“চলাচলে সহায়তা”-র আসন খুলে দিন। খোঁজার ফলে সেটি সঙ্গে সঙ্গে “এখন আবেদন” হবে।"],
+  ["admin", "সেবার ঘাটতি, ৩০ দিনের হার ও অ্যাকাউন্ট দেখুন। পাঁচটির কম অনুরোধের দল দেখানো হয় না।"],
+];
+
 const STATUS: Record<string, [Tone, string]> = {
   working: ["good", "চলছে"], simulated: ["warn", "অনুকরণ"], "in progress": ["warn", "আংশিক"], planned: ["plain", "পরিকল্পনায়"], blocked: ["bad", "আটকে আছে"],
 };
@@ -27,7 +36,7 @@ export default async function Docs() {
     <div className="wrap max-w-5xl py-9">
       <PageHead title="যেভাবে পরীক্ষা করবেন">অ্যাকাউন্ট, ধাপে ধাপে পরীক্ষা, কোন ফিচার চলছে আর কী কী সীমা আছে।</PageHead>
       <nav aria-label="এই পেজে" className="mb-9 flex flex-wrap gap-x-6 gap-y-2">
-        {[["en", "In English"], ["accounts", "অ্যাকাউন্ট"], ["walk", "৫ ধাপের পরীক্ষা"], ["scribe", "শ্রুতিলেখক"], ["features", "সব ফিচার"], ["limits", "সীমা"], ["made", "যা দিয়ে তৈরি"]].map(([id, t]) => <a key={id} href={`#${id}`} className="link">{t}</a>)}
+        {[["en", "In English"], ["accounts", "অ্যাকাউন্ট"], ["walk", "৫ ধাপের পরীক্ষা"], ["scribe", "শ্রুতিলেখক"], ["more", "অন্য ভূমিকা"], ["features", "সব ফিচার"], ["limits", "সীমা"], ["made", "যা দিয়ে তৈরি"]].map(([id, t]) => <a key={id} href={`#${id}`} className="link">{t}</a>)}
       </nav>
       <div className="grid gap-12">
         <section id="en" lang="en" className="card grid gap-3"><h2>In English</h2>
@@ -48,6 +57,10 @@ export default async function Docs() {
           <p><Link href="/scribes" className="link">শ্রুতিলেখক পেজে</Link> একটি তারিখ, “এসএসসি” আর বাংলা দিন। দশম শ্রেণি ও এইচএসসির শ্রুতিলেখক বাদ পড়বেন, কারণসহ। একজনকে বেছে family2 দিয়ে অনুরোধ পাঠান, তারপর school-b দিয়ে “এই শ্রুতিলেখক সেদিন পারবেন না” জানান। পরিবার তখন পরের জনকে বাছতে পারবে।</p>
           <p className="text-soft">শ্রেণির সীমা ২০২৫ সালের শ্রুতিলেখক নীতিমালার তফসিল ১ থেকে নেওয়া।</p>
         </section>
+        <section id="more" className="grid gap-3"><h2>অন্য ভূমিকার পরীক্ষা</h2>
+          <ul className="grid gap-3 md:grid-cols-2">{MORE.map(([who, text]) => <li key={who} className="card"><code className="rounded bg-mint px-1.5 py-0.5">{who}</code> {text}</li>)}</ul>
+          <p><Link href="/guide" className="link">প্রশ্ন করুন</Link> ও <Link href="/resources" className="link">উপকরণ</Link> পেজে অ্যাকাউন্ট লাগে না।</p>
+        </section>
         <section id="features" className="grid gap-4"><h2>সব ফিচারের অবস্থা</h2>
           <p>মোট {bn(features.length)}টি ফিচারের মধ্যে {bn(count("working"))}টি চলছে, {bn(count("simulated"))}টি বাইরের কাজের অনুকরণ, {bn(count("in progress"))}টি আংশিক আর {bn(count("planned"))}টি পরিকল্পনায়। তালিকাটি রিপোজিটরির <code>docs/FEATURES.md</code> থেকে সরাসরি আসে, তাই ইংরেজিতে লেখা।</p>
           {groups.map((g) => (
@@ -61,6 +74,8 @@ export default async function Docs() {
           <ul className="grid list-disc gap-2 ps-5">
             <li>সব প্রতিষ্ঠান, শিশু, শ্রুতিলেখক, খরচ ও প্রমাণপত্র কাল্পনিক। কোনো বাস্তব প্রতিষ্ঠানে কিছু পাঠানো হয় না।</li>
             <li>প্রতিষ্ঠানের যাচাই এখানে নমুনা তথ্য। বাস্তবে চালাতে হলে অনুমোদিত প্রতিষ্ঠান, আইনি সম্মতির নিয়ম ও শিশু সুরক্ষার পর্যালোচনা লাগবে।</li>
+            <li>“প্রশ্ন করুন” পেজটি শব্দ মিলিয়ে নিয়মে চলে, এতে কোনো AI মডেল নেই। তাই সব প্রশ্ন বোঝে না, আর না বুঝলে মানুষের কাছে পাঠায়।</li>
+            <li>সুরক্ষার অভিযোগ শুধু এই ডেমোর ভেতরে থাকে। ৯৯৯ বা ১০৯৮-এ কোনো খবর যায় না।</li>
             <li>শ্রুতিলেখকের অনুরোধ মানে শিক্ষা বোর্ডের অনুমোদন নয়।</li>
             <li>থেরাপির তথ্য শুধু সেবার খোঁজ। এটি রোগ নির্ণয় বা চিকিৎসার পরামর্শ নয়।</li>
             <li>প্রতি রাতে নমুনা তথ্য আগের অবস্থায় ফেরে, তাই পরীক্ষার অনুরোধ মুছে যেতে পারে।</li>
