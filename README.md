@@ -14,6 +14,7 @@ SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/
 | --- | --- |
 | [CLAUDE.md](CLAUDE.md) | Project instructions and the latest handoff |
 | [Product requirements](docs/PRD.md) | Scope, journeys and all 90 features |
+| [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Seven phases, with every feature placed in one |
 | [Feature tracker](docs/FEATURES.md) | Priority, status and evidence for each feature |
 | [Roles](docs/ROLES.md) | Who may see and do what |
 | [Architecture](docs/ARCHITECTURE.md) | System boundaries and API contracts |
