@@ -282,3 +282,31 @@ test("H5 refusal, silence and an old browser all leave typing open", async ({ pa
   await expect(old.getByLabel("আপনার প্রশ্ন")).toBeEditable();
   await old.close();
 });
+
+test("H6 the area chart is for the admin, by keyboard, and never sends a small group", async ({ page }) => {
+  await signIn(page, "family1");
+  expect((await page.goto("/admin"))!.status()).toBe(404);
+  await signIn(page, "admin");
+  const html = await (await page.goto("/admin"))!.text();
+  expect(html).not.toMatch(/kind[^,]{0,8}materials/);
+  const table = page.getByRole("table", { name: /সেবা শুরু নিশ্চিত হয়নি/ });
+  await expect(table.getByRole("row", { name: /^সাভার/ }).getByRole("cell").first()).toContainText(/টি নিশ্চিত হয়নি.*%/);
+  await expect(table.getByRole("row", { name: /^মিরপুর/ }).getByText("তথ্য অপর্যাপ্ত")).toHaveCount(6);
+  await page.getByRole("region", { name: "এলাকা ও সেবার ছক" }).focus();
+  await expect(page.getByRole("region", { name: "এলাকা ও সেবার ছক" })).toBeFocused();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(table).toBeHidden();
+  await expect(page.getByText("সব সেবায় তথ্য অপর্যাপ্ত").first()).toBeVisible();
+  await noSideScroll(page);
+});
+
+test("all new pages fit a phone at the largest text size, in dark colours too", async ({ page }) => {
+  await findSchool(page, "400");
+  const aid = await page.getByRole("link", { name: /ফি সহায়তা খুঁজুন/ }).getAttribute("href");
+  for (const b of [/তুলনায় যোগ করুন.*সাধারণ/, /তুলনায় যোগ করুন.*ছবি দিয়ে শেখার/]) await page.getByRole("button", { name: b }).click();
+  await page.context().addCookies([["sd_text", "xl"], ["sd_theme", "dark"]].map(([name, value]) => ({ name: name!, value: value!, url: "http://localhost:3100" })));
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ["/", aid!, "/compare", "/guide", aid!.replace("/aid/", "/services/")]) { await page.goto(path); await page.waitForLoadState("networkidle"); await noSideScroll(page); }
+  await mySpace(page, "family2"); await noSideScroll(page);
+  await signIn(page, "admin"); await page.goto("/admin"); await noSideScroll(page);
+});

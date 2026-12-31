@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareRows, differs, mixedPeriods } from "@/domain/compare";
+import { gapCell, publishable } from "@/domain/gaps";
 import { assess, costGap, costGapText, findServices, type Criteria, type ServiceFacts } from "@/domain/match";
 import { T0 } from "./helpers";
 
@@ -51,5 +52,27 @@ describe("H3 the comparison", () => {
   it("warns before a monthly fee stands beside a one-time fee", () => {
     expect(mixedPeriods([base, { ...base, feePeriod: "once" }])).toBe(true);
     expect(mixedPeriods([base, { ...base, feePeriod: "once", feeBdt: 0 }])).toBe(false);
+  });
+});
+
+describe("H6 the area chart", () => {
+  const g = (kind: string, cases: number, waiting: number) => ({ kind, area: "savar", cases, waiting });
+  it("hides four, shows five, and keeps a measured zero apart from too little data", () => {
+    const shown = publishable([g("education", 5, 0), g("therapy", 4, 4), g("materials", 3, 1)]);
+    expect(shown.map((r) => r.kind)).toEqual(["education"]);
+    expect(gapCell(shown, "savar", "education")).toEqual({ waiting: 0, cases: 5, percent: 0, level: 0 });
+    expect(gapCell(shown, "savar", "therapy")).toBeNull();
+    expect(gapCell(shown, "mirpur", "therapy")).toBeNull();
+    expect(JSON.stringify(shown)).not.toContain("therapy");
+    expect(publishable([])).toEqual([]);
+  });
+  it("holds back one more group when a subtraction from the total would reveal a small one", () => {
+    expect(publishable([g("education", 7, 4), g("reentry", 5, 2), g("therapy", 1, 1)]).map((r) => r.kind)).toEqual(["education"]);
+    expect(publishable([g("education", 7, 4), g("therapy", 1, 1)])).toEqual([]);
+    expect(publishable([g("education", 7, 4), g("reentry", 5, 2)])).toHaveLength(2);
+  });
+  it("names three steps of the scale", () => {
+    const level = (waiting: number) => gapCell([g("education", 9, waiting)], "savar", "education")!.level;
+    expect([0, 3, 4, 6, 7, 9].map(level)).toEqual([0, 1, 2, 2, 3, 3]);
   });
 });

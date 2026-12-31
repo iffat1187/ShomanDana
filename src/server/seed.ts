@@ -104,6 +104,13 @@ const PAST: { kind: string; opened: number; started?: number; needs?: string[]; 
   { kind: "education", opened: 16, needs: ["sign"], age: 9 }, { kind: "reentry", opened: 9, needs: ["flexible"], age: 11 },
 ];
 
+/** Added in version 7, all recent, so the 30-day rate stays the same. They give the area chart a second full group and a hidden one. */
+const RECENT: typeof PAST = [
+  { kind: "therapy", opened: 19, started: 11, needs: ["step_free"], age: 9 }, { kind: "therapy", opened: 14, needs: ["step_free"], age: 13 },
+  { kind: "therapy", opened: 12, started: 5, needs: ["picture"], age: 7 }, { kind: "therapy", opened: 6, needs: ["sign"], age: 10 },
+  { kind: "materials", opened: 17, needs: ["braille"], age: 12 }, { kind: "materials", opened: 8, needs: ["braille"], age: 9 },
+];
+
 const RESOURCES = [
   { code: "01", title: "স্কুলে প্রথম দিন", format: "easy", rights: "own", until: 180, body: "কাল আমি স্কুলে যাব।\nআমার সঙ্গে বাড়ির একজন যাবেন।\nগেটে একজন শিক্ষক আমাকে নিতে আসবেন।\nআমি আমার ক্লাস দেখব। আমার বসার জায়গা দেখব।\nকিছু না বুঝলে আমি হাত তুলব।\nকষ্ট হলে আমি বিরতি চাইতে পারি।\nছুটির সময় বাড়ির মানুষ আমাকে নিয়ে যাবেন।" },
   { code: "02", title: "দেখিয়ে কথা বলার ছবির কার্ড", format: "picture", rights: "own", until: 180, body: "water|পানি খাব\nfood|খিদে পেয়েছে\ntoilet|শৌচাগারে যাব\nhelp|সাহায্য চাই\npain|ব্যথা লাগছে\nstop|থামুন\nyes|হ্যাঁ\nno|না" },
@@ -112,6 +119,19 @@ const RESOURCES = [
   { code: "05", title: "গল্পের বইয়ের অডিও", format: "audio", rights: "unclear", until: 180, body: "ব্যবহারের অনুমতি নিশ্চিত নয়।" },
   { code: "06", title: "পুরোনো ভর্তি নির্দেশিকা", format: "easy", rights: "permitted", until: -20, body: "পর্যালোচনার মেয়াদ শেষ।" },
 ];
+
+/** Returns the case that the demo social worker already helps with. */
+async function writePast(q: Queryable, owner: string, list: typeof PAST, now: Date): Promise<string> {
+  const ago = (d: number) => new Date(now.getTime() - d * DAY);
+  let helped = "";
+  for (const c of list) {
+    const [row] = await q.query<{ id: string }>(
+      `insert into cases(family_id, kind, age, area, needs, period, state, opened_at, started_at) values ($1,$2,$3,'savar',$4,'month',$5,$6,$7) returning id`,
+      [owner, c.kind, c.age, c.needs ?? [], c.started === undefined ? "needs_option" : "started", ago(c.opened), c.started === undefined ? null : ago(c.started)]);
+    if (c.opened === 9) helped = row!.id;
+  }
+  return helped;
+}
 
 /** Fictional history, so the dashboards for helpers and oversight have something to show. */
 async function writeSamples(q: Queryable, now: Date) {
@@ -122,13 +142,7 @@ async function writeSamples(q: Queryable, now: Date) {
   const [past] = await q.query<{ id: string }>(
     `insert into profiles(username, password_hash, alias, role, active) values ('history','none','আগের নমুনা','family',false)
      on conflict (username) do update set active = false returning id`);
-  let helped = "";
-  for (const c of PAST) {
-    const [row] = await q.query<{ id: string }>(
-      `insert into cases(family_id, kind, age, area, needs, period, state, opened_at, started_at) values ($1,$2,$3,'savar',$4,'month',$5,$6,$7) returning id`,
-      [past!.id, c.kind, c.age, c.needs ?? [], c.started === undefined ? "needs_option" : "started", ago(c.opened), c.started === undefined ? null : ago(c.started)]);
-    if (c.opened === 9) helped = row!.id;
-  }
+  const helped = await writePast(q, past!.id, [...PAST, ...RECENT], now);
   await q.query("insert into assignments(id, case_id, worker_id, granted_at, until_at) select gen_random_uuid(), $1, id, $2, $3 from profiles where username = 'worker'", [helped, ago(3), ago(-11)]);
 
   await q.query("delete from resources");
@@ -209,6 +223,8 @@ export async function seedIfEmpty(db: Db, now: Date): Promise<boolean> {
     // Version 7 only adds samples, so nothing a family wrote since version 6 is touched.
     if (state?.version === 6) {
       await writeFamilySpace(q, now);
+      const [past] = await q.query<{ id: string }>("select id from profiles where username = 'history'");
+      if (past) await writePast(q, past.id, RECENT, now);
       await q.query("update demo_state set version = $1", [SAMPLE_VERSION]);
     } else await writeAll(q, now);
     return true;
