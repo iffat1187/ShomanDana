@@ -1,13 +1,15 @@
 import { dhakaDay } from "@/domain/format";
 import {
-  DOCUMENTS, STEPS, changedFields, stepDue, type Adjustment, type Card, type Costs, type Criteria, type Decision, type DocumentKey, type EntryState, type Leg,
+  ADJUSTMENTS, DECISIONS, DOCUMENTS, STEPS, changedFields, stepDue, type Adjustment, type Card, type Costs, type Criteria, type Decision, type DocumentKey, type EntryState, type Leg,
   type PaperVersion, type QuestionFormat, type Slot, type Step, type Todo,
 } from "@/domain/exam";
 import type { Language } from "@/domain/options";
 import { keysOf } from "@/domain/options";
 import type { Db, Queryable } from "./db";
 import { Refusal, changed, notFound } from "./errors";
+import { reopenBookings } from "./scribes";
 import type { Actor } from "./sessions";
+import { tell } from "./updates";
 
 const only = (actor: Actor, role: Actor["role"]) => { if (actor.role !== role) throw notFound(); };
 
@@ -104,7 +106,9 @@ const editable = (e: { state: EntryState }) => { if (e.state === "submitted" || 
 export async function saveChoices(db: Db, actor: Actor, id: string, input: { language: Language; format: QuestionFormat }) {
   await db.tx(async (q) => {
     editable(await own(q, actor, id));
+    const [old] = await q.query<{ language: Language }>("select writing_language as language from entries where id = $1", [id]);
     await q.query("update entries set writing_language = $2, question_format = $3, version = version + 1 where id = $1", [id, input.language, input.format]);
+    if (old!.language !== input.language) await reopenBookings(q, "entry", id, actor, new Date());
   });
 }
 
@@ -208,6 +212,7 @@ export async function removePaper(db: Db, actor: Actor, id: string) {
     const [p] = await q.query<{ entry_id: string }>("select ep.entry_id from entry_papers ep join entries t on t.id = ep.entry_id where ep.id = $1 and t.candidate_id = $2", [id, actor.id]);
     if (!p) throw notFound();
     editable(await own(q, actor, p.entry_id));
+    if ((await q.query("select 1 from bookings where entry_paper_id = $1 and state in ('invited','accepted','approved')", [id])).length) throw new Refusal(409, "এই পরীক্ষায় শ্রুতিলেখক ঠিক করা হচ্ছে। আগে অফিসে জানান।");
     await q.query("delete from entry_papers where id = $1", [id]);
   });
 }
@@ -329,14 +334,21 @@ export async function decideAdjustment(db: Db, actor: Actor, entryId: string, d:
     if (d.kind === "extra_time" && d.state === "approved" && !minutes) throw new Refusal(422, "কত মিনিট তা লিখুন।", { minutes: "মিনিট লিখুন" });
     const done = await q.query("update adjustments set state = $3, minutes = $4, answer = $5, decided_by = $6, decided_at = $7 where entry_id = $1 and kind = $2 and state = 'asked' returning id", [entryId, d.kind, d.state, minutes, d.answer, actor.id, now]);
     if (!done.length) throw changed();
+    if (minutes) await reopenBookings(q, "entry", entryId, actor, now);
+    await tellCandidate(q, entryId, `${ADJUSTMENTS[d.kind].label}: ${DECISIONS[d.state]}।`, `/entries/${entryId}/support`, now);
   });
 }
+async function tellCandidate(q: Queryable, entryId: string, text: string, href: string, now: Date) {
+  const [e] = await q.query<{ id: string }>("select candidate_id as id from entries where id = $1", [entryId]);
+  await tell(q, e!.id, text, href, now);
+}
 
-export async function decideEntry(db: Db, actor: Actor, entryId: string, d: { version: number; state: "accepted" | "returned"; note: string }) {
+export async function decideEntry(db: Db, actor: Actor, entryId: string, d: { version: number; state: "accepted" | "returned"; note: string }, now: Date) {
   await db.tx(async (q) => {
     const e = await scoped(q, actor, entryId);
     if (e.state !== "submitted" || e.version !== d.version) throw changed();
     await q.query("update entries set state = $2, office_note = $3, version = version + 1 where id = $1", [entryId, d.state, d.note]);
+    await tellCandidate(q, entryId, `আপনার আবেদন ${d.state === "accepted" ? "গ্রহণ করা হয়েছে" : "ঠিক করার জন্য ফেরত এসেছে"}।`, `/entries/${entryId}`, now);
   });
 }
 
@@ -345,6 +357,8 @@ export async function answerQuestion(db: Db, actor: Actor, id: string, a: { verd
   const [found] = await db.query("select 1 from exam_questions q join exams e on e.id = q.exam_id where q.id = $1 and e.officer_id = $2", [id, actor.id]);
   if (!found) throw notFound();
   if (!(await db.query("update exam_questions set verdict = $2, answer = $3, answered_at = $4 where id = $1 and answer is null returning id", [id, a.verdict, a.answer, now])).length) throw changed();
+  const [k] = await db.query<{ candidate: string; exam: string }>("select candidate_id as candidate, exam_id as exam from exam_questions where id = $1", [id]);
+  await tell(db, k!.candidate, "যোগ্যতার প্রশ্নের উত্তর এসেছে।", `/exams/${k!.exam}`, now);
 }
 
 export type Revision = { centreId: string; room: string; meeting: string; reportAt: Date; startAt: Date; endAt: Date; source: string };
@@ -362,5 +376,8 @@ export async function revisePaper(db: Db, actor: Actor, paperId: string, version
     const [after, before] = await paperHistory(q, paperId);
     if (!changedFields(before!, after!).length) throw new Refusal(422, "কোনো তথ্য বদলায়নি, তাই নতুন সংস্করণ রাখা হয়নি।");
     await q.query("update papers set revision = $2 where id = $1", [paperId, version + 1]);
+    await reopenBookings(q, "paper", paperId, actor, now);
+    const people = await q.query<{ id: string; subject: string }>("select distinct t.candidate_id as id, p.subject from entry_papers ep join entries t on t.id = ep.entry_id join papers p on p.id = ep.paper_id where p.id = $1", [paperId]);
+    for (const c of people) await tell(q, c.id, `${c.subject} পরীক্ষার বিজ্ঞপ্তি বদলেছে।`, "/calendar", now);
   });
 }

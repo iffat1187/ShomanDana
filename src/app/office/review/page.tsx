@@ -1,26 +1,38 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ScribeDesk, needsOffice } from "@/components/scribe-desk";
 import { SelectField, TextArea, TextField } from "@/components/fields";
 import { ActionForm } from "@/components/form";
 import { Badge, Empty, Notice, PageHead } from "@/components/ui";
 import { ADJUSTMENTS, FORMATS, PAPER_FIELDS, changedFields } from "@/domain/exam";
 import { showDayTime, toBangla, toDhakaInput } from "@/domain/format";
-import { LANGUAGES } from "@/domain/options";
+import { LANGUAGES, keysOf } from "@/domain/options";
 import { answerQuestion, decideAdjustment, decideEntry, revise } from "@/server/actions/exams";
 import { pageActor } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { listCentres, officeQueue } from "@/server/exams";
+import { bookingHistory, scribeDesk } from "@/server/scribes";
 
 export const metadata: Metadata = { title: "পরীক্ষা অফিসের কাজ" };
 
-export default async function Office() {
+const TABS = { entries: "আবেদন ও সুবিধা", scribes: "শ্রুতিলেখক", notices: "বিজ্ঞপ্তি ও সংশোধন" } as const;
+type Tab = keyof typeof TABS;
+
+export default async function Office({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const asked = (await searchParams).tab ?? "";
+  const tab: Tab = Object.hasOwn(TABS, asked) ? (asked as Tab) : "entries";
   const actor = await pageActor("/office/review", "officer");
   const db = await getDb();
-  const [{ entries, questions, papers }, centres] = await Promise.all([officeQueue(db, actor, new Date()), listCentres(db)]);
+  const now = new Date();
+  const [{ entries, questions, papers }, centres, cases] = await Promise.all([officeQueue(db, actor, now), listCentres(db), scribeDesk(db, actor, now)]);
+  const count: Record<Tab, number> = { entries: entries.length + questions.length, scribes: cases.filter(needsOffice).length, notices: 0 };
   const places = Object.fromEntries(centres.map((c) => [c.id, c.name]));
   const show = (v: string | Date) => (v instanceof Date ? showDayTime(v) : v);
   return (
-    <div className="wrap grid gap-12 py-9">
-      <section><PageHead title="পরীক্ষা অফিসের কাজ">{actor.alias} · শুধু আপনার দায়িত্বের পরীক্ষা এখানে আসে। পরীক্ষার্থীর নাম দেখানো হয় না।</PageHead>
+    <div className="wrap grid gap-10 py-9">
+      <div><PageHead title="পরীক্ষা অফিসের কাজ">{actor.alias} · শুধু আপনার দায়িত্বের পরীক্ষা এখানে আসে। পরীক্ষার্থীর নাম দেখানো হয় না।</PageHead>
+        <nav aria-label="অফিসের কাজের ভাগ" className="flex flex-wrap gap-2">{keysOf(TABS).map((k) => <Link key={k} href={`/office/review?tab=${k}`} aria-current={k === tab ? "page" : undefined} className={`btn btn-small ${k === tab ? "btn-main" : "btn-line"}`}>{TABS[k]}{count[k] > 0 && ` (${toBangla(count[k])})`}</Link>)}</nav></div>
+      {tab === "entries" && <><section>
         <h2 className="mb-4">আবেদন ও সুবিধা, {toBangla(entries.length)}টি</h2>
         {!entries.length && <Empty title="কোনো সিদ্ধান্ত বাকি নেই" />}
         <div className="grid items-start gap-5 lg:grid-cols-2">{entries.map((e) => (
@@ -40,8 +52,9 @@ export default async function Office() {
       {questions.length > 0 && <section aria-labelledby="q"><h2 id="q" className="mb-4">যোগ্যতার প্রশ্ন</h2><div className="grid items-start gap-5 lg:grid-cols-2">{questions.map((q) => (
         <article key={q.id} className="card grid gap-3"><h3>{q.exam}</h3>{q.missing.length > 0 && <p><Badge tone="warn">বিজ্ঞপ্তিতে নেই: {q.missing.join(", ")}</Badge></p>}<blockquote className="border-s-4 border-amber ps-4">{q.detail}</blockquote>
           <ActionForm action={answerQuestion} submit="উত্তর পাঠান" hidden={{ id: q.id }}><SelectField id={`v${q.id}`} label="আবেদন করতে পারবে?" name="verdict" empty="বেছে নিন" options={{ yes: "পারবে", no: "পারবে না" }} /><TextArea id={`w${q.id}`} label="কারণ" name="answer" rows={2} /></ActionForm></article>
-      ))}</div></section>}
-      <section aria-labelledby="papers"><h2 id="papers" className="mb-1">বিজ্ঞপ্তি ও সংশোধন</h2><p className="mb-4 text-soft">নতুন সংস্করণ দিলে পুরোনোটি থেকে যায়। শুধু ওই বিষয়ের পরীক্ষার্থীরা বদল দেখে।</p>
+      ))}</div></section>}</>}
+      {tab === "scribes" && <ScribeDesk cases={cases} history={await bookingHistory(db, actor)} />}
+      {tab === "notices" && <section aria-labelledby="papers"><h2 id="papers" className="mb-1">বিজ্ঞপ্তি ও সংশোধন</h2><p className="mb-4 text-soft">নতুন সংস্করণ দিলে পুরোনোটি থেকে যায়। শুধু ওই বিষয়ের পরীক্ষার্থীরা বদল দেখে।</p>
         <ul className="grid gap-4">{papers.map((p) => (
           <li key={p.id} className="card grid gap-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3>{p.subject}</h3><p className="text-soft">{p.exam}</p></div><Badge>সংস্করণ {toBangla(p.revision)}</Badge></div>
             <p>{showDayTime(p.reportAt)} · {p.centre}, কক্ষ {p.room}</p>
@@ -54,7 +67,7 @@ export default async function Office() {
                   <TextField id={`x${p.id}`} label="পৌঁছানো" name="reportAt" type="datetime-local" defaultValue={toDhakaInput(p.reportAt)} /><TextField id={`y${p.id}`} label="শুরু" name="startAt" type="datetime-local" defaultValue={toDhakaInput(p.startAt)} /><TextField id={`z${p.id}`} label="শেষ" name="endAt" type="datetime-local" defaultValue={toDhakaInput(p.endAt)} /></div>
                 <TextField id={`o${p.id}`} label="উৎস বা সংশোধনীর নম্বর" name="source" />
               </ActionForm></details></li>
-        ))}</ul></section>
+        ))}</ul></section>}
     </div>
   );
 }

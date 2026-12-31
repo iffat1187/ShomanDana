@@ -1,26 +1,16 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form";
-import type { Role } from "@/domain/demo";
 import { ADJUSTMENTS, COST_LINES, DOCUMENTS, FORMATS, reviewEligibility, type Costs, type DocumentKey, type Finding } from "@/domain/exam";
 import { dhakaDay } from "@/domain/format";
 import { LANGUAGES, STUDENT_LEVELS, keysOf } from "@/domain/options";
 import { actionActor } from "../auth";
-import { getDb, type Db } from "../db";
+import { change } from "../change";
+import { getDb } from "../db";
 import { Refusal, notFound } from "../errors";
 import { Reader, attempt } from "../form";
 import * as exams from "../exams";
-import type { Actor } from "../sessions";
 
-function change(role: Role, data: FormData, work: (db: Db, actor: Actor, r: Reader, now: Date) => Promise<string>): Promise<FormState> {
-  return attempt(async () => {
-    const actor = await actionActor(role);
-    const message = await work(await getDb(), actor, new Reader(data), new Date());
-    revalidatePath("/", "layout");
-    return message;
-  });
-}
 const mine = (data: FormData, work: Parameters<typeof change>[2]) => change("candidate", data, work);
 const office = (data: FormData, work: Parameters<typeof change>[2]) => change("officer", data, work);
 
@@ -150,12 +140,12 @@ export const decideAdjustment = async (_: FormState, data: FormData) => office(d
   return "";
 });
 
-export const decideEntry = async (_: FormState, data: FormData) => office(data, async (db, actor, r) => {
+export const decideEntry = async (_: FormState, data: FormData) => office(data, async (db, actor, r, now) => {
   const state = r.one("state", { accepted: 1, returned: 1 }, "সিদ্ধান্ত বেছে নিন");
   const note = state === "returned" ? r.text("note", "কী ঠিক করতে হবে লিখুন") : r.note("note");
   const version = r.whole("version", 1, 9999, "পেজটি নতুন করে খুলুন");
   r.check();
-  await exams.decideEntry(db, actor, r.id("entryId"), { version, state, note });
+  await exams.decideEntry(db, actor, r.id("entryId"), { version, state, note }, now);
   return "";
 });
 

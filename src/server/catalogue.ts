@@ -57,7 +57,10 @@ export async function listScribes(q: Queryable, branchId: string): Promise<Scrib
   const rows = await q.query<ScribeRow>(
     `select s.id, s.code, s.level, s.languages, s.subjects, s.busy_on::date[] as busy_on, s.active,
        coalesce((select array_agg(r.exam_on::text) from referrals r
-         where r.scribe_id = s.id and r.status in ('sent','offered','received')), '{}') as promised
+         where r.scribe_id = s.id and r.status in ('sent','offered','received')), '{}')
+       || coalesce((select array_agg((v.report_at at time zone 'Asia/Dhaka')::date::text) from bookings b join entry_papers ep on ep.id = b.entry_paper_id
+         join papers p on p.id = ep.paper_id join paper_versions v on v.paper_id = p.id and v.revision = p.revision
+         where b.scribe_id = s.id and b.state in ('accepted','approved')), '{}') as promised
      from scribes s where s.branch_id = $1 order by s.code`, [branchId]);
   return rows.map((r) => ({
     id: r.id, code: r.code, level: r.level, languages: r.languages, subjects: r.subjects,

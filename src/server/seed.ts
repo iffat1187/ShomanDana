@@ -170,7 +170,7 @@ async function writeSamples(q: Queryable, now: Date) {
 
 const LOCK = "select pg_advisory_xact_lock(20261231)";
 /** Raise this when the sample data changes, so older local databases pick it up. */
-const SAMPLE_VERSION = 3;
+const SAMPLE_VERSION = 4;
 
 async function writeAll(q: Queryable, now: Date) {
   await writeCatalogue(q, now);

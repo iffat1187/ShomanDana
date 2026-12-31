@@ -1,27 +1,12 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/form";
 import { answer, type Answer } from "@/domain/guide";
 import { dhakaDay } from "@/domain/format";
 import { CAPACITIES, CORRECTION_FIELDS, FOLLOWUPS, INCIDENTS, KINDS, PERIODS, TASK_OWNERS } from "@/domain/options";
-import type { Role } from "@/domain/demo";
-import { actionActor } from "../auth";
 import { listServices } from "../catalogue";
+import { change } from "../change";
 import { getDb } from "../db";
-import { Reader, attempt } from "../form";
-import type { Db } from "../db";
-import type { Actor } from "../sessions";
 import * as support from "../support";
-
-/** Checks the role, runs one change and refreshes the pages that show it. */
-function change(role: Role, data: FormData, work: (db: Db, actor: Actor, r: Reader, now: Date) => Promise<string>): Promise<FormState> {
-  return attempt(async () => {
-    const actor = await actionActor(role);
-    const message = await work(await getDb(), actor, new Reader(data), new Date());
-    revalidatePath("/", "layout");
-    return message;
-  });
-}
 
 /** Public questions. Nothing typed here is stored, logged or sent to an AI model. */
 export async function askGuide(question: string): Promise<Answer> {

@@ -10,7 +10,7 @@
 | Exam and shared | 2 | 49 | 9 | 60 |
 | All | 22 | 57 | 11 | 90 |
 
-- Owner A 36, B 29, C 25. Now: 53 working, 1 simulated, 0 in progress, 36 planned, 0 blocked.
+- Owner A 36, B 29, C 25. Now: 66 working, 1 simulated, 0 in progress, 23 planned, 0 blocked.
 - P0 is the five-hour target. P1 and P2 are staged extensions. E56 and E59 are shared foundations. The full admin reset panel E58 is later, while manually prepared sample logins and controlled test setup belong in P0.
 - Update a row only after observing evidence. Use `in progress` with gaps for partial work, `working` with a reproducible passing test, `simulated` for a substitute outside action and `blocked` with cause and owner. Working internal behavior on fixtures is possible. Never describe a simulated outside event as real.
 - Record evidence as a test ID, result and release or local build reference without credentials. Keep totals synchronized after edits. A hyphen in Needs means no feature prerequisite.
@@ -79,16 +79,16 @@
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E11 | Nominations | Candidate | `/entries/:id/support` | P1 | A | E10,S23 | Primary and standby must differ and a candidate can ask staff for assistance. | planned | Pending |
-| E12 | Scribe profile | Scribe | `/scribe/profile` | P1 | C | E56 | Skills are visible to reviewers while credentials stay private. | planned | Pending |
-| E13 | Availability | Scribe | `/scribe/calendar` | P1 | C | E12 | A blocked time affects matching without exposing why the person is busy. | planned | Pending |
-| E14 | Per-paper invite | Scribe | `/scribe/invites` | P1 | C | E11,E13 | Accepting one invitation leaves the next shift pending. | planned | Pending |
-| E15 | Attendance interval | Scribe | `/scribe/calendar` | P1 | B | E13,E10 | A standby shift overlapping approved extra time is blocked. | planned | Pending |
-| E16 | Explain suggestions | Officer | `/office/review` | P1 | B | E15,E18 | Language, travel and skill reasons accompany a feasible candidate. | planned | Pending |
-| E17 | Fair allocation | Officer | `/office/review` | P2 | B | E16 | Two feasible primaries are chosen before spending a scarce slot on backup. | planned | Pending |
-| E18 | Rule version | Officer | `/office/review` | P1 | C | E12,E02 | An unknown eligibility rule is routed to review with the authority version. | planned | Pending |
-| E19 | Officer decision | Officer | `/office/review` | P1 | C | E14,E15,E18 | Acceptance alone remains pending until an authorized revision-specific decision. | planned | Pending |
-| E20 | Practice meeting | Candidate | `/entries/:id/support` | P1 | A | E19 | A supervised exercise offers a private request to change the pairing. | planned | Pending |
+| E11 | Nominations | Candidate | `/entries/:id/support` | P1 | A | E10,S23 | Primary and standby must differ and a candidate can ask staff for assistance. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E12 | Scribe profile | Scribe | `/scribe/profile` | P1 | C | E56 | Skills are visible to reviewers while credentials stay private. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E13 | Availability | Scribe | `/scribe/calendar` | P1 | C | E12 | A blocked time affects matching without exposing why the person is busy. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E14 | Per-paper invite | Scribe | `/scribe/invites` | P1 | C | E11,E13 | Accepting one invitation leaves the next shift pending. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E15 | Attendance interval | Scribe | `/scribe/calendar` | P1 | B | E13,E10 | A standby shift overlapping approved extra time is blocked. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E16 | Explain suggestions | Officer | `/office/review` | P1 | B | E15,E18 | Language, travel and skill reasons accompany a feasible candidate. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E17 | Fair allocation | Officer | `/office/review` | P2 | B | E16 | Two feasible primaries are chosen before spending a scarce slot on backup. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E18 | Rule version | Officer | `/office/review` | P1 | C | E12,E02 | An unknown eligibility rule is routed to review with the authority version. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E19 | Officer decision | Officer | `/office/review` | P1 | C | E14,E15,E18 | Acceptance alone remains pending until an authorized revision-specific decision. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E20 | Practice meeting | Candidate | `/entries/:id/support` | P1 | A | E19 | A supervised exercise offers a private request to change the pairing. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
 
 ### 6. Nirbhul
 
@@ -114,10 +114,10 @@
 | E33 | Accommodations | Candidate | `/entries/:id/support` | P1 | A | E10 | Approval for seating does not imply approval for written instructions. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E34 | Centre access | Candidate | `/entries/:id/day` | P1 | C | E10 | An unverified path is labelled unknown next to verified gate directions. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E35 | Rehearsal | Candidate | `/entries/:id/day` | P2 | A | E34 | The learner can rehearse a changed room with accessible directions. | planned | Pending |
-| E36 | Single withdrawal | Scribe | `/scribe/invites` | P1 | C | E14 | Withdrawal frees only one shift and alerts the relevant office. | planned | Pending |
-| E37 | Standby handover | Officer | `/office/review` | P1 | B | E36,E19,E28 | An unapproved backup cannot become active after withdrawal. | planned | Pending |
+| E36 | Single withdrawal | Scribe | `/scribe/invites` | P1 | C | E14 | Withdrawal frees only one shift and alerts the relevant office. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
+| E37 | Standby handover | Officer | `/office/review` | P1 | B | E36,E19,E28 | An unapproved backup cannot become active after withdrawal. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
 | E38 | Meeting assistance | Candidate | `/help` | P1 | A | E31 | Repeated help requests for the same open issue return one case. | planned | Pending |
-| E39 | No backup | Officer | `/office/review` | P1 | C | E38 | An unresolved gap names an officer and next update without cancelling the exam. | planned | Pending |
+| E39 | No backup | Officer | `/office/review` | P1 | C | E38 | An unresolved gap names an officer and next update without cancelling the exam. | working | `tests/scribes.test.ts`, `e2e/phase4.spec.ts` |
 | E40 | Check-in | Centre | `/centre` | P1 | C | E31 | Verified attendance is recorded separately from the open help issue. | planned | Pending |
 
 ### 8. Journey and cost
