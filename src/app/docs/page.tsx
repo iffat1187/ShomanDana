@@ -61,6 +61,8 @@ export default async function Docs() {
           <p><strong>The problem:</strong> a list of schools ends at a phone number. When a family of a disabled, poor or out-of-school child hears “no”, it has to start again and explain everything again. A blind student can also lose an exam because an eligible scribe was not arranged in time.</p>
           <p><strong>Who it is for:</strong> these families, exam candidates, scribes, social workers, schools, support centres and exam offices.</p>
           <p>It addresses SDG 10, target 10.2: inclusion for all, whatever a person’s age, disability or economic status. Everyone in it is fictional and nothing is sent to a real institution. Only the <a className="link" href="/map">map page</a> shows real institutions, from public sources. They are not partners.</p>
+          <p><strong>What is new:</strong> the case continues after the search. A refusal opens the next option without retyping, each institution needs its own consent, the first school cannot see the next one, and only the family can mark success. In exams, candidate and scribe answer separately and both are compared with the office notice, so a mistake they share is still caught.</p>
+          <p><strong>Intended impact:</strong> fewer dead ends for families, scribe problems found before exam day, and a view of where help is asked for but not confirmed. This is a demo and has not been used by real families yet.</p>
           <p>To test it, use the accounts below with the password <code>{DEMO_PASSWORD}</code> and follow the five steps. Each step names the account to use.</p>
         </section>
         <section id="setup" lang="en" className="grid gap-3"><h2>System setup</h2>

@@ -20,7 +20,7 @@ Everything needed for the submission form and the video. Deadline: 31 December 2
 
 ## Video, under 3 minutes
 
-Use two browser windows, reset the demo from `/admin` first, and set text size to normal. Say at the start that all names are fictional.
+Use two browser windows, reset the demo from `/admin` first, and set text size to normal. Say at the start that everything except the `/map` page is fictional.
 
 | Time | Show | Say |
 | --- | --- | --- |
@@ -39,8 +39,8 @@ Use two browser windows, reset the demo from `/admin` first, and set text size t
 
 | Check | Command | Last result, 31 December 2026 |
 | --- | --- | --- |
-| Rules, permissions, database | `npm test` | 114 passed on PGlite and on PostgreSQL 16 |
-| Real browser journeys | `npm run build && npm run e2e` | 50 passed on PGlite. The 31 from before Google sign-in and H1 to H6 also passed on PostgreSQL 16. |
+| Rules, permissions, database | `npm test` | 126 passed on PGlite. An earlier 125 also passed on PostgreSQL 16. |
+| Real browser journeys | `npm run build && npm run e2e` | 59 passed on PGlite. The 31 from before Google sign-in and H1 to H6 also passed on PostgreSQL 16. |
 | Types, lint, production build | `npm run typecheck`, `npm run lint`, `npm run build` | Passed |
 | Every reachable page for 11 roles and a guest, light on a computer and dark at 360px | axe-core 524 page views, run by hand | No broken link, console error, contrast failure or sideways scroll. Three small markup issues found and fixed. This was before H1 to H6, whose pages have their own browser test. |
 | Upgrade of an existing database | version 6 data on PostgreSQL 16, then `npm run db:setup` | Migration 0009 applied, earlier rows kept, a second run changed nothing |
