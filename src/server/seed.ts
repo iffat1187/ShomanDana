@@ -4,10 +4,10 @@ import type { Db, Queryable } from "./db";
 import { hashPassword } from "./passwords";
 
 const ORGS = [
-  { code: "A", name: "স্কুল ক (কাল্পনিক)", kind: "school", label: "সাভার শাখা", visit: "মূল গেট দিয়ে ঢুকে বাঁ দিকে অফিস। অফিস নিচতলায়।" },
-  { code: "B", name: "স্কুল খ (কাল্পনিক)", kind: "school", label: "সাভার শাখা", visit: "গেটে “ভর্তি সহায়তা” লেখা ডেস্ক আছে। ছবি দেখিয়েও কথা বলা যায়।" },
-  { code: "C", name: "পুনর্বাসন কেন্দ্র গ (কাল্পনিক)", kind: "rehab", label: "সাভার কেন্দ্র", visit: "আগে সময় নিয়ে আসতে হয়।" },
-  { code: "D", name: "শিক্ষা সহায়তা ঘ (কাল্পনিক)", kind: "ngo", label: "সাভার কেন্দ্র", visit: "শনি থেকে বৃহস্পতি, সকাল ১০টা থেকে বিকেল ৪টা। কাগজপত্র বা ফোন ছাড়াই আসা যায়।" },
+  { code: "A", name: "স্কুল ক (কাল্পনিক)", kind: "school", label: "সাভার শাখা", visit: "মূল গেট দিয়ে ঢুকে বাঁ দিকে অফিস। অফিস নিচতলায়।", entrance: "মূল গেটে ধাপ নেই, দরজা ৯০ সেন্টিমিটার চওড়া", route: "বাসস্ট্যান্ড থেকে পাকা রাস্তা, শেষ ৫০ মিটার ইট বিছানো", toilet: null },
+  { code: "B", name: "স্কুল খ (কাল্পনিক)", kind: "school", label: "সাভার শাখা", visit: "গেটে “ভর্তি সহায়তা” লেখা ডেস্ক আছে। ছবি দেখিয়েও কথা বলা যায়।", entrance: "পাশের গেটে ঢালু পথ, মূল গেটে দুটি ধাপ", route: "প্রধান সড়ক থেকে রিকশায় ৫ মিনিট, রাস্তা পাকা", toilet: "নিচতলায়, দরজা চওড়া, ধরার হাতল আছে" },
+  { code: "C", name: "পুনর্বাসন কেন্দ্র গ (কাল্পনিক)", kind: "rehab", label: "সাভার কেন্দ্র", visit: "আগে সময় নিয়ে আসতে হয়।", entrance: "ঢালু পথ ও হাতল আছে", route: "সামনে অটোরিকশা থামে", toilet: "নিচতলায়, হুইলচেয়ার ঢোকে" },
+  { code: "D", name: "শিক্ষা সহায়তা ঘ (কাল্পনিক)", kind: "ngo", label: "সাভার কেন্দ্র", visit: "শনি থেকে বৃহস্পতি, সকাল ১০টা থেকে বিকেল ৪টা। কাগজপত্র বা ফোন ছাড়াই আসা যায়।", entrance: "একটি নিচু ধাপ আছে, কর্মীরা সাহায্য করেন", route: null, toilet: null },
 ];
 
 type SeedService = {
@@ -49,10 +49,11 @@ async function writeCatalogue(q: Queryable, now: Date) {
       [o.name, o.kind, today]))[0]!;
     await q.query("update organizations set name = $2, identity_state = 'verified', reviewed_on = $3 where id = $1", [org.id, o.name, today]);
     await q.query(
-      `insert into branches(org_id, code, label, area, contact_hint, visit_note, mandate_state, mandate_until)
-       values ($1,$2,$3,'savar','প্রতিষ্ঠানের সহায়তা ডেস্ক',$4,'active',$5)
-       on conflict (code) do update set visit_note = excluded.visit_note, mandate_state = 'active', mandate_until = excluded.mandate_until`,
-      [org.id, o.code, o.label, o.visit, addDays(today, 60)]);
+      `insert into branches(org_id, code, label, area, contact_hint, visit_note, mandate_state, mandate_until, entrance, route, toilet, access_checked_on)
+       values ($1,$2,$3,'savar','প্রতিষ্ঠানের সহায়তা ডেস্ক',$4,'active',$5,$6,$7,$8,$9)
+       on conflict (code) do update set visit_note = excluded.visit_note, entrance = excluded.entrance, route = excluded.route,
+         toilet = excluded.toilet, access_checked_on = excluded.access_checked_on, mandate_state = 'active', mandate_until = excluded.mandate_until`,
+      [org.id, o.code, o.label, o.visit, addDays(today, 60), o.entrance, o.route, o.toilet, addDays(today, -12)]);
   }
   await q.query("delete from service_checks");
   for (const s of SERVICES) {
@@ -85,26 +86,115 @@ async function writeAccounts(q: Queryable) {
   const hash = await hashPassword(DEMO_PASSWORD);
   for (const a of DEMO_ACCOUNTS) {
     await q.query(
-      `insert into profiles(username, password_hash, alias, role, branch_id)
-       values ($1,$2,$3,$4,(select id from branches where code = $5))
-       on conflict (username) do update set alias = excluded.alias, active = true`,
-      [a.username, hash, a.alias, a.role, a.branch]);
+      `insert into profiles(username, password_hash, alias, role, branch_id, affiliated_branch_id)
+       values ($1,$2,$3,$4,(select id from branches where code = $5),(select id from branches where code = $6))
+       on conflict (username) do update set alias = excluded.alias, active = true, affiliated_branch_id = excluded.affiliated_branch_id`,
+      [a.username, hash, a.alias, a.role, a.branch, a.affiliated ?? null]);
   }
 }
 
-/** Clears only requests made in the demo. Accounts and sign-ins stay. */
+/** Opened days ago, and the day the help started, if it did. Ten are old enough to count: four started within 30 days. */
+const PAST: { kind: string; opened: number; started?: number; needs?: string[]; age: number }[] = [
+  { kind: "education", opened: 75, started: 63, needs: ["picture"], age: 8 }, { kind: "education", opened: 70, started: 52, age: 9 },
+  { kind: "education", opened: 66, started: 20, needs: ["step_free"], age: 11 }, { kind: "education", opened: 58, needs: ["sign"], age: 7 },
+  { kind: "education", opened: 51, needs: ["braille"], age: 10 }, { kind: "education", opened: 44, needs: ["simple"], age: 12 },
+  { kind: "reentry", opened: 62, started: 58, needs: ["flexible"], age: 13 }, { kind: "reentry", opened: 48, started: 37, needs: ["flexible"], age: 14 },
+  { kind: "reentry", opened: 39, needs: ["flexible"], age: 12 }, { kind: "therapy", opened: 41, needs: ["picture"], age: 6 },
+  { kind: "education", opened: 16, needs: ["sign"], age: 9 }, { kind: "reentry", opened: 9, needs: ["flexible"], age: 11 },
+];
+
+const RESOURCES = [
+  { code: "01", title: "স্কুলে প্রথম দিন", format: "easy", rights: "own", until: 180, body: "কাল আমি স্কুলে যাব।\nআমার সঙ্গে বাড়ির একজন যাবেন।\nগেটে একজন শিক্ষক আমাকে নিতে আসবেন।\nআমি আমার ক্লাস দেখব। আমার বসার জায়গা দেখব।\nকিছু না বুঝলে আমি হাত তুলব।\nকষ্ট হলে আমি বিরতি চাইতে পারি।\nছুটির সময় বাড়ির মানুষ আমাকে নিয়ে যাবেন।" },
+  { code: "02", title: "দেখিয়ে কথা বলার ছবির কার্ড", format: "picture", rights: "own", until: 180, body: "water|পানি খাব\nfood|খিদে পেয়েছে\ntoilet|শৌচাগারে যাব\nhelp|সাহায্য চাই\npain|ব্যথা লাগছে\nstop|থামুন\nyes|হ্যাঁ\nno|না" },
+  { code: "03", title: "ব্রেইলে ১ থেকে ১০", format: "braille", rights: "own", until: 180, body: "১|⠼⠁\n২|⠼⠃\n৩|⠼⠉\n৪|⠼⠙\n৫|⠼⠑\n৬|⠼⠋\n৭|⠼⠛\n৮|⠼⠓\n৯|⠼⠊\n১০|⠼⠁⠚" },
+  { code: "04", title: "শ্রুতিলেখকের সঙ্গে পরীক্ষা দেওয়ার প্রস্তুতি", format: "audio", rights: "own", until: 180, body: "পরীক্ষার আগে শ্রুতিলেখকের সঙ্গে অন্তত একবার অনুশীলন করুন। বানান, দাঁড়ি আর নতুন লাইন কীভাবে বলবেন তা ঠিক করে নিন। প্রতিটি উত্তরের পর লেখাটি পড়ে শোনাতে বলুন। ভুল থাকলে সঙ্গে সঙ্গে জানান। উত্তর আপনার, শ্রুতিলেখক শুধু লেখেন।" },
+  { code: "05", title: "গল্পের বইয়ের অডিও", format: "audio", rights: "unclear", until: 180, body: "ব্যবহারের অনুমতি নিশ্চিত নয়।" },
+  { code: "06", title: "পুরোনো ভর্তি নির্দেশিকা", format: "easy", rights: "permitted", until: -20, body: "পর্যালোচনার মেয়াদ শেষ।" },
+];
+
+/** Fictional history, so the dashboards for helpers and oversight have something to show. */
+async function writeSamples(q: Queryable, now: Date) {
+  const today = dhakaDay(now);
+  const ago = (d: number) => new Date(now.getTime() - d * DAY);
+  await q.query("delete from cases where family_id in (select id from profiles where username = 'history')");
+  // This account only owns past sample cases. Nobody can sign in with it.
+  const [past] = await q.query<{ id: string }>(
+    `insert into profiles(username, password_hash, alias, role, active) values ('history','none','আগের নমুনা','family',false)
+     on conflict (username) do update set active = false returning id`);
+  let helped = "";
+  for (const c of PAST) {
+    const [row] = await q.query<{ id: string }>(
+      `insert into cases(family_id, kind, age, area, needs, period, state, opened_at, started_at) values ($1,$2,$3,'savar',$4,'month',$5,$6,$7) returning id`,
+      [past!.id, c.kind, c.age, c.needs ?? [], c.started === undefined ? "needs_option" : "started", ago(c.opened), c.started === undefined ? null : ago(c.started)]);
+    if (c.opened === 9) helped = row!.id;
+  }
+  await q.query("insert into assignments(id, case_id, worker_id, granted_at, until_at) select gen_random_uuid(), $1, id, $2, $3 from profiles where username = 'worker'", [helped, ago(3), ago(-11)]);
+
+  await q.query("delete from resources");
+  for (const r of RESOURCES) {
+    await q.query("insert into resources(code, title, format, body, source, usage_rights, reviewed_on, expires_on) values ($1,$2,$3,$4,$5,$6,$7,$8)",
+      [r.code, r.title, r.format, r.body, r.rights === "own" ? "এই প্রকল্পের জন্য লেখা" : "নমুনা উৎস", r.rights, addDays(today, -5), addDays(today, r.until)]);
+  }
+
+  const [f] = await q.query<{ id: string }>("select id from profiles where username = 'family2'");
+  await q.query("delete from corrections"); await q.query("delete from incidents"); await q.query("delete from goals");
+  const report = (code: string, field: string, detail: string) => q.query(
+    "insert into corrections(id, service_id, reporter_id, field, detail, at) select gen_random_uuid(), id, $2, $3, $4, $5 from services where code = $1", [code, f!.id, field, detail, ago(1)]);
+  await report("B1", "fee", "গেটে বলেছে এখন মাসে ৫০০ টাকা, এখানে লেখা ৪৫০।");
+  await report("A1", "schedule", "শীতকালে ক্লাস সকাল ৯টায় শুরু হয়।");
+  await q.query(
+    `insert into incidents(id, reporter_id, kind, detail, urgent, assigned_to, at, updated_at)
+     select gen_random_uuid(), $1, 'pressure', 'ভর্তির জন্য রসিদ ছাড়া বাড়তি টাকা চাওয়া হয়েছে।', false, id, $2, $2 from profiles where username = 'safety1'`, [f!.id, ago(1)]);
+
+  const goal = async (title: string, kind: string, days: number) => (await q.query<{ id: string }>(
+    "insert into goals(id, family_id, title, kind, at) values (gen_random_uuid(),$1,$2,$3,$4) returning id", [f!.id, title, kind, ago(days)]))[0]!.id;
+  const task = (g: string, title: string, owner: string, due: number, done = false) => q.query(
+    "insert into goal_tasks(id, goal_id, title, owner, due_on, done_at) values (gen_random_uuid(),$1,$2,$3,$4,$5)", [g, title, owner, addDays(today, due), done ? ago(1) : null]);
+  const cost = (g: string, label: string, kind: string, amount: number | null, period: string, confirmed: boolean) => q.query(
+    "insert into goal_costs(id, goal_id, label, kind, amount_bdt, period, confirmed) values (gen_random_uuid(),$1,$2,$3,$4,$5,$6)", [g, label, kind, amount, period, confirmed]);
+  const school = await goal("এসএসসি পরীক্ষা দেওয়া", "education", 6);
+  await task(school, "শ্রুতিলেখকের জন্য স্কুলে কথা বলা", "family", 4);
+  await task(school, "পরীক্ষাকেন্দ্রের নিচতলার কক্ষ নিশ্চিত করা", "institution", 12);
+  await task(school, "আগের ক্লাসের নম্বরপত্র তোলা", "family", -1, true);
+  await cost(school, "স্কুলের বেতন", "cost", 300, "month", true);
+  await cost(school, "যাতায়াত", "cost", 600, "month", true);
+  await cost(school, "স্কুলের উপবৃত্তি", "support", 250, "month", true);
+  await cost(school, "স্থানীয় দলের যাতায়াত সহায়তা", "support", 400, "month", false);
+  const therapy = await goal("হুইলচেয়ারে একা চলতে শেখা", "therapy", 3);
+  await task(therapy, "পুনর্বাসন কেন্দ্রে সাক্ষাতের সময় নেওয়া", "worker", 6);
+  await task(therapy, "হুইলচেয়ারের মাপ নেওয়া", "institution", 20);
+  await cost(therapy, "অনুশীলনের ফি", "cost", 150, "once", true);
+  await cost(therapy, "হুইলচেয়ার মেরামত", "cost", null, "once", true);
+}
+
+const LOCK = "select pg_advisory_xact_lock(20261231)";
+/** Raise this when the sample data changes, so older local databases pick it up. */
+const SAMPLE_VERSION = 2;
+
+async function writeAll(q: Queryable, now: Date) {
+  await writeCatalogue(q, now);
+  await writeAccounts(q);
+  await writeSamples(q, now);
+  await q.query("insert into demo_state(version) values ($1) on conflict (id) do update set version = excluded.version", [SAMPLE_VERSION]);
+}
+
+/** Puts all demo records back to the start. Accounts and sign-ins stay. */
 export async function resetDemo(db: Db, now: Date) {
   await db.tx(async (q) => {
-    await q.query("select pg_advisory_xact_lock(20261231)");
+    await q.query(LOCK);
     await q.query("delete from cases");
-    await writeCatalogue(q, now);
-    await writeAccounts(q);
+    await q.query("delete from admin_log");
+    await writeAll(q, now);
   });
 }
 
+/** Fills an empty database, and brings older sample data up to date without clearing requests. */
 export async function seedIfEmpty(db: Db, now: Date): Promise<boolean> {
-  const [row] = await db.query<{ n: number }>("select count(*)::int as n from services");
-  if (row!.n > 0) return false;
-  await resetDemo(db, now);
-  return true;
+  return db.tx(async (q) => {
+    await q.query(LOCK);
+    const [state] = await q.query<{ version: number }>("select version from demo_state");
+    if (state && state.version >= SAMPLE_VERSION) return false;
+    await writeAll(q, now);
+    return true;
+  });
 }

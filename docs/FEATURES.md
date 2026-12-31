@@ -10,7 +10,7 @@
 | Exam and shared | 2 | 49 | 9 | 60 |
 | All | 22 | 57 | 11 | 90 |
 
-- Owner A 36, B 29, C 25. Now: 24 working, 0 simulated, 1 in progress, 65 planned, 0 blocked.
+- Owner A 36, B 29, C 25. Now: 33 working, 1 simulated, 0 in progress, 56 planned, 0 blocked.
 - P0 is the five-hour target. P1 and P2 are staged extensions. E56 and E59 are shared foundations. The full admin reset panel E58 is later, while manually prepared sample logins and controlled test setup belong in P0.
 - Update a row only after observing evidence. Use `in progress` with gaps for partial work, `working` with a reproducible passing test, `simulated` for a substitute outside action and `blocked` with cause and owner. Working internal behavior on fixtures is possible. Never describe a simulated outside event as real.
 - Record evidence as a test ID, result and release or local build reference without credentials. Keep totals synchronized after edits. A hyphen in Needs means no feature prerequisite.
@@ -23,7 +23,7 @@
 | S02 | Multiple needs | Guest | `/` | P0 | A | S01 | Selecting picture communication and step-free access keeps both requirements. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S03 | Guided start | Guest | `/` | P1 | A | S02 | A skipped question can be revisited in Bangla or English without erasing choices. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S04 | No diagnosis gate | Guest | `/` | P0 | A | S01 | “Not sure” still permits browsing without a certificate or name. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| S05 | Assisted discovery | Worker | `/work` | P1 | C | S27 | A worker helps a learner without a phone search and records no unauthorized referral. | planned | Pending |
+| S05 | Assisted discovery | Worker | `/work` | P1 | C | S27 | A worker helps a learner without a phone search and records no unauthorized referral. | working | tests/support, e2e/phase2: pass 31 Dec |
 | S06 | Inclusive schools | Guest | `/` | P0 | A | S02 | A mainstream and specialist programme can both match the same practical need. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S07 | Therapy navigation | Guest | `/services/:id` | P0 | A | S11 | Provider details show visit steps and prevent sending on expired evidence. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S08 | Learning and fee help | Guest | `/` | P0 | A | S01 | A2 and D2 appear in their categories without promising an award. | working | tests/journey, e2e/phase1: pass 31 Dec |
@@ -37,8 +37,8 @@
 | S11 | Programme profiles | Guest | `/services/:id` | P0 | B | S01 | Two services in one branch display independent age limits, schedules and fees. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S12 | Evidence checks | Guest | `/services/:id` | P0 | B | S11 | An expired programme check blocks a request even at an approved branch. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S13 | Capacity freshness | Guest | `/` | P0 | B | S12 | An eight-day-old open claim is shown as unknown. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| S14 | Visit preparation | Guest | `/services/:id` | P1 | A | S11 | A family can find the checked entrance, route and unknown toilet access. | planned | Pending |
-| S15 | Corrections | Family | `/services/:id` | P1 | C | S12,S27 | A private fee report reaches a verifier without editing the public price. | planned | Pending |
+| S14 | Visit preparation | Guest | `/services/:id` | P1 | A | S11 | A family can find the checked entrance, route and unknown toilet access. | working | tests/support, e2e/phase2: pass 31 Dec |
+| S15 | Corrections | Family | `/services/:id` | P1 | C | S12,S27 | A private fee report reaches a verifier without editing the public price. | working | tests/support, e2e/phase2: pass 31 Dec |
 | S16 | Recipient consent | Family | `/apply/:id` | P0 | B | S13,S27 | The server rejects missing consent and saves only the reviewed field set on success. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S17 | Reply queue | Staff | `/inbox` | P0 | C | S16,S26 | A valid branch reply changes the family's timeline exactly once. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S18 | Alternative referral | Family | `/cases/:id` | P0 | B | S17 | After A declines, B sees no request until a new grant under the same case. | working | tests/journey, e2e/phase1: pass 31 Dec |
@@ -49,16 +49,16 @@
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S21 | Support plan | Family | `/plan` | P1 | A | S20 | School and therapy goals retain independent owners, deadlines and grants. | planned | Pending |
+| S21 | Support plan | Family | `/plan` | P1 | A | S20 | School and therapy goals retain independent owners, deadlines and grants. | working | tests/support, e2e/phase2: pass 31 Dec |
 | S22 | School re-entry | Guest | `/` | P0 | A | S06 | D1 can be found without a phone, permanent address or proof of diagnosis. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S23 | School scribe request | Family | `/apply/:id` | P0 | A | S16 | B2 accepts a future exam date and writing language and reports a request only. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| S24 | Family guidance | Family | `/plan` | P1 | A | S21 | Visit questions and vetted groups appear without a public child profile. | planned | Pending |
-| S25 | Total cost | Family | `/plan` | P1 | B | S21 | Only confirmed support reduces the estimate and missing costs remain explicit. | planned | Pending |
+| S24 | Family guidance | Family | `/plan` | P1 | A | S21 | Visit questions and vetted groups appear without a public child profile. | working | tests/support, e2e/phase2: pass 31 Dec |
+| S25 | Total cost | Family | `/plan` | P1 | B | S21 | Only confirmed support reduces the estimate and missing costs remain explicit. | working | tests/support, e2e/phase2: pass 31 Dec |
 | S26 | Safe contact | Staff | `/inbox` | P0 | C | S27 | Staff respond by structured fields without a minor's phone or direct chat. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S27 | Scope and audit | Staff | `/inbox` | P0 | B | E56 | A staff request outside its branch returns no payload and safe audit metadata. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| S28 | Service gaps | Admin | `/admin` | P1 | C | S20 | Repeated attempts count one case and small groups are suppressed. | planned | Pending |
-| S29 | Bangla assistance | Guest | `/guide` | P2 | B | S12 | An unverified answer is withheld with a human handoff and no clinical advice. | planned | Pending |
-| S30 | Accessible library | Guest | `/resources` | P2 | A | S12 | Only reviewed materials with usage permission can be played or opened. | planned | Pending |
+| S28 | Service gaps | Admin | `/admin` | P1 | C | S20 | Repeated attempts count one case and small groups are suppressed. | working | tests/support, e2e/phase2: pass 31 Dec |
+| S29 | Bangla assistance | Guest | `/guide` | P2 | B | S12 | An unverified answer is withheld with a human handoff and no clinical advice. | simulated | Rule-based, no AI model; tests/support, e2e/phase2: pass 31 Dec |
+| S30 | Accessible library | Guest | `/resources` | P2 | A | S12 | Only reviewed materials with usage permission can be played or opened. | working | Audio uses the device's own Bangla voice; tests/support, e2e/phase2: pass 31 Dec |
 
 ### 4. Exam planning
 
@@ -146,6 +146,6 @@
 | E55 | Shortage reporting | Officer | `/office/review` | P2 | C | E40 | Demand, confirmed coverage and attendance have separate privacy-safe totals. | planned | Pending |
 | E56 | Accessible role access | Family | `/login` | P0 | B | - | Keyboard sign-in reaches an authorized workspace and a changed URL confers no access. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | E57 | Display preferences | Family | `/settings` | P1 | A | E56 | Larger text and language choices persist without clipping action labels. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| E58 | Isolated demo management | Admin | `/admin` | P1 | C | E56 | Reset touches only selected fictional data and requires explicit authorization. | in progress | Admin-only reset works; role management not built |
+| E58 | Isolated demo management | Admin | `/admin` | P1 | C | E56 | Reset touches only selected fictional data and requires explicit authorization. | working | tests/support, e2e/phase2: pass 31 Dec |
 | E59 | History and documentation | Staff | `/docs` | P0 | C | S27 | A tester can reproduce the core workflow with disclosed limits and audit events. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | E60 | Assisted input | Candidate | `/settings` | P2 | B | E57 | An extracted schedule remains a draft until explicitly reviewed by the user. | planned | Pending |

@@ -3,15 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { KIND_SCENES } from "@/components/art/scenes";
+import { SelectField, TextArea } from "@/components/fields";
+import { ActionForm } from "@/components/form";
 import { Reasons, fee } from "@/components/result-card";
 import { Badge, Facts, Notice, PageHead } from "@/components/ui";
 import { showDay, toBangla } from "@/domain/format";
 import { assess, currentCapacity } from "@/domain/match";
-import { AREAS, KINDS, LANGUAGES, NEEDS, keysOf, type Language } from "@/domain/options";
+import { AREAS, CORRECTION_FIELDS, CORRECTION_STATES, KINDS, LANGUAGES, NEEDS, keysOf, type Language } from "@/domain/options";
+import { correct } from "@/server/actions/support";
 import { currentActor } from "@/server/auth";
 import { getService } from "@/server/catalogue";
 import { getDb } from "@/server/db";
 import { isId } from "@/server/form";
+import { doubtedFields, myCorrections } from "@/server/support";
 
 export const metadata: Metadata = { title: "সেবার বিস্তারিত" };
 
@@ -19,10 +23,13 @@ const CAPACITY = { open: "আসন আছে", waitlist: "অপেক্ষম
 
 export default async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const s = isId(id) ? await getService(await getDb(), id) : null;
+  const db = await getDb();
+  const s = isId(id) ? await getService(db, id) : null;
   if (!s) notFound();
   const actor = await currentActor();
   const now = new Date();
+  const family = actor?.role === "family" ? actor : null;
+  const [doubted, mine] = await Promise.all([doubtedFields(db, s.id), family ? myCorrections(db, family, s.id) : []]);
   // The child's age is checked on the next page, so it is left out here.
   const verdict = assess(s, { kind: s.kind, age: s.minAge, area: s.area, needs: [], budget: null, period: s.feePeriod }, now);
   const open = verdict.group === "now";
@@ -39,6 +46,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
               ["ভাষা", s.languages.map((l) => LANGUAGES[l as Language] ?? l).join(", ")],
               ["আসন", `${CAPACITY[currentCapacity(s, now)]}, ${showDay(s.capacityAt)}-এর তথ্য`],
             ]} />
+            {doubted.length > 0 && <Notice tone="warn" title="কিছু তথ্য বদলেছে"><p>যাচাইকারী দেখেছেন {doubted.map((f) => CORRECTION_FIELDS[f]).join(" ও ")} নিয়ে লেখা তথ্য পুরোনো। প্রতিষ্ঠান নতুন তথ্য দেওয়া পর্যন্ত আগে জেনে নিন।</p></Notice>}
           </section>
           <section className="card grid gap-3"><h2>সুবিধা</h2>
             <ul className="flex flex-wrap gap-2">
@@ -48,7 +56,22 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
             {unknown.length > 0 && <p className="text-soft">জানা নেই: {unknown.map((n) => NEEDS[n]).join(", ")}। দরকার হলে যাওয়ার আগে জেনে নিন।</p>}
           </section>
           <section className="card grid gap-3"><h2>যাওয়ার আগে</h2><p>{s.visitNote}</p>
-            <Facts rows={[["যোগাযোগ", s.contactHint], ["শৌচাগারের প্রবেশপথ", "জানা নেই, আগে জেনে নিন"]]} />
+            <Facts rows={[["ঢোকার পথ", s.entrance ?? "জানা নেই, আগে জেনে নিন"], ["যাওয়ার রাস্তা", s.route ?? "জানা নেই, আগে জেনে নিন"], ["শৌচাগার", s.toilet ?? "জানা নেই, আগে জেনে নিন"], ["যোগাযোগ", s.contactHint]]} />
+            {s.accessCheckedOn && <p className="text-[.93rem] text-soft">ঢোকার পথ ও রাস্তা দেখা হয়েছে {showDay(s.accessCheckedOn)}</p>}
+          </section>
+          <section className="card grid gap-3"><h2>কোনো তথ্য ভুল?</h2>
+            {family ? (
+              <>
+                {mine.map((k) => <div key={k.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2"><p><strong>{CORRECTION_FIELDS[k.field]}:</strong> {k.detail}{k.answer && <span className="block text-soft">উত্তর: {k.answer}</span>}</p><Badge tone={k.state === "open" ? "warn" : "good"}>{CORRECTION_STATES[k.state]}</Badge></div>)}
+                <details><summary className="btn btn-line btn-small w-fit">ঠিক তথ্য জানান</summary>
+                  <ActionForm className="mt-4 grid gap-4" action={correct} submit="যাচাইকারীকে পাঠান" hidden={{ serviceId: s.id }} resetOnOk>
+                    <SelectField label="কোন তথ্য" name="field" empty="বেছে নিন" options={CORRECTION_FIELDS} />
+                    <TextArea label="ঠিক তথ্য কী" name="detail" hint="শুধু যাচাইকারী পড়বেন। নাম বা ফোন লিখবেন না।" />
+                  </ActionForm>
+                </details>
+                <Link href="/report" className="link">গুরুতর সমস্যা গোপনে জানান</Link>
+              </>
+            ) : <p>পরিবারের অ্যাকাউন্ট থেকে গোপনে জানানো যায়। একজন যাচাইকারী দেখেন, আর যাচাইয়ের আগে এই পেজ বদলায় না। {!actor && <Link href={`/login?next=/services/${s.id}`} className="link">প্রবেশ করুন</Link>}</p>}
           </section>
         </div>
         <aside className="card grid gap-4 overflow-hidden lg:sticky lg:top-4">

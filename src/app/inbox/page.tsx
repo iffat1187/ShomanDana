@@ -4,9 +4,12 @@ import { ActionForm } from "@/components/form";
 import { SelectField, TextField } from "@/components/fields";
 import { Badge, Empty, Facts, Notice, PageHead } from "@/components/ui";
 import { showDay, showDayTime, toBangla, toDhakaInput } from "@/domain/format";
-import { DECLINE_REASONS, LANGUAGES, NEEDS, STUDENT_LEVELS } from "@/domain/options";
+import { currentCapacity } from "@/domain/match";
+import { CAPACITIES, DECLINE_REASONS, LANGUAGES, NEEDS, STUDENT_LEVELS } from "@/domain/options";
 import { reply } from "@/server/actions/staff";
+import { capacity } from "@/server/actions/support";
 import { pageActor } from "@/server/auth";
+import { listServices } from "@/server/catalogue";
 import { getDb } from "@/server/db";
 import { listInbox } from "@/server/requests";
 
@@ -16,7 +19,9 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
   const actor = await pageActor("/inbox", "staff");
   const { id, done } = await searchParams;
   const now = new Date();
-  const items = await listInbox(await getDb(), actor, now);
+  const db = await getDb();
+  const items = await listInbox(db, actor, now);
+  const ours = (await listServices(db)).filter((s) => s.branchId === actor.branchId);
   const open = items.find((i) => i.id === id) ?? items.find((i) => i.status === "sent") ?? items[0];
   const { scribe_unavailable, ...general } = DECLINE_REASONS;
   const waiting = items.filter((i) => i.status === "sent").length;
@@ -58,6 +63,13 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
           </section>
         </div>
       )}
+      <section className="mt-10 grid gap-3" aria-labelledby="seats"><h2 id="seats">আমাদের সেবা ও আসন</h2>
+        <p className="text-soft">সাত দিনের বেশি পুরোনো হলে পরিবার “জানা নেই” দেখে, আর নতুন অনুরোধ পাঠাতে পারে না।</p>
+        <ul className="grid gap-3 md:grid-cols-2">{ours.map((s) => (
+          <li key={s.id} className="card grid gap-3"><div><h3>{s.title}</h3><p className="text-soft">{CAPACITIES[currentCapacity(s, now)]}, {showDay(s.capacityAt)}-এর তথ্য</p></div>
+            <ActionForm action={capacity} submit="আসন হালনাগাদ করুন" tone="line" small hidden={{ serviceId: s.id }}><SelectField id={`c-${s.id}`} label="এখন অবস্থা" name="capacity" options={CAPACITIES} defaultValue={s.capacity} /></ActionForm></li>
+        ))}</ul>
+      </section>
     </div>
   );
 }
