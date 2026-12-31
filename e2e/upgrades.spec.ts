@@ -212,3 +212,73 @@ test("H2 setup can wait, is kept with permission, fills the search and can be er
   await expect(page.getByRole("button", { name: "পছন্দ বদলান" })).toHaveCount(0);
   await expect(ideas).toHaveCount(0);
 });
+
+/** A stand-in for the browser's own speech recognition. No microphone or outside service is used. */
+const fakeSpeech = (page: Page, plan: { text?: string; error?: string; silent?: boolean }) => page.addInitScript((p) => {
+  const log: string[] = []; (window as unknown as { micLog: string[] }).micLog = log;
+  class Fake {
+    lang = ""; onstart?: () => void; onend?: () => void; onerror?: (e: unknown) => void; onresult?: (e: unknown) => void;
+    start() { log.push(`start ${this.lang}`); setTimeout(() => p.error ? (this.onerror?.({ error: p.error }), this.onend?.()) : this.onstart?.(), 20); }
+    stop() { log.push("stop"); if (!p.silent) this.onresult?.({ results: [[{ transcript: p.text }]] }); this.onend?.(); }
+    abort() { log.push("abort"); }
+  }
+  Object.assign(window, { SpeechRecognition: Fake, webkitSpeechRecognition: Fake });
+}, plan);
+const micLog = (page: Page) => page.evaluate(() => (window as unknown as { micLog: string[] }).micLog);
+
+test("H5 a spoken question waits for the person to read and send it", async ({ page }) => {
+  await fakeSpeech(page, { text: "ছবি দিয়ে পড়ায় এমন স্কুল আছে" });
+  const response = await page.goto("/guide");
+  expect(response!.headers()["permissions-policy"]).toContain("microphone=(self)");
+  await expect(page.getByText("নিয়মে চলা সহকারী, AI নয়")).toBeVisible();
+  await page.getByRole("button", { name: "বলে প্রশ্ন করুন" }).click();
+  await expect(page.getByText("বাইরের সার্ভারে পাঠাতে পারে", { exact: false })).toBeVisible();
+  expect(await micLog(page)).toEqual([]);
+  await page.getByRole("button", { name: "বুঝেছি, শুরু করুন" }).click();
+  await page.getByRole("button", { name: "থামান" }).click();
+  const box = page.getByLabel("আপনার প্রশ্ন");
+  await expect(box).toHaveValue("ছবি দিয়ে পড়ায় এমন স্কুল আছে");
+  await expect(box).toBeFocused();
+  await expect(page.locator("#answer")).toHaveCount(0);
+  expect((await micLog(page))[0]).toBe("start bn-BD");
+  expect(await page.evaluate(() => JSON.stringify([{ ...sessionStorage }, { ...localStorage }]))).not.toContain("পড়ায়");
+  await page.getByRole("button", { name: "উত্তর খুঁজুন" }).click();
+  await expect(page.getByText("উৎস: স্কুল খ", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "শুনুন" })).toBeVisible();
+
+  // Cancelling keeps what was typed and turns the microphone off.
+  await page.getByRole("button", { name: "বলে প্রশ্ন করুন" }).click();
+  await page.getByRole("button", { name: "বুঝেছি, শুরু করুন" }).click();
+  await page.getByRole("button", { name: "থামান" }).waitFor();
+  await page.getByRole("button", { name: "বাতিল" }).click();
+  await expect(box).toHaveValue("ছবি দিয়ে পড়ায় এমন স্কুল আছে");
+  expect((await micLog(page)).at(-1)).toBe("abort");
+});
+
+test("H5 refusal, silence and an old browser all leave typing open", async ({ page, browser }) => {
+  await fakeSpeech(page, { error: "not-allowed" });
+  await page.goto("/guide");
+  await page.getByRole("button", { name: "বলে প্রশ্ন করুন" }).click();
+  await page.getByRole("button", { name: "বুঝেছি, শুরু করুন" }).click();
+  await expect(page.getByText("মাইক্রোফোনের অনুমতি পাওয়া যায়নি।", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "বলে প্রশ্ন করুন" })).toBeFocused();
+  await page.getByLabel("আপনার প্রশ্ন").fill("চলাচলের থেরাপি কোথায়?");
+  await page.getByRole("button", { name: "উত্তর খুঁজুন" }).click();
+  await expect(page.locator("#answer")).toBeVisible();
+
+  const quiet = await browser.newPage();
+  await fakeSpeech(quiet, { silent: true });
+  await quiet.goto("http://localhost:3100/guide");
+  await quiet.getByRole("button", { name: "বলে প্রশ্ন করুন" }).click();
+  await quiet.getByRole("button", { name: "বুঝেছি, শুরু করুন" }).click();
+  await quiet.getByRole("button", { name: "থামান" }).click();
+  await expect(quiet.getByText("কোনো কথা শোনা যায়নি।", { exact: false })).toBeVisible();
+  await quiet.close();
+
+  const old = await browser.newPage();
+  await old.addInitScript(() => Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined }));
+  await old.goto("http://localhost:3100/guide");
+  await expect(old.getByText("এই ব্রাউজারে বলে প্রশ্ন করা যায় না।", { exact: false })).toBeVisible();
+  await expect(old.getByLabel("আপনার প্রশ্ন")).toBeEditable();
+  await old.close();
+});

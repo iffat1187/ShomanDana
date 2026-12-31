@@ -33,12 +33,12 @@ export function SaveButton({ service, guest, start, lang = "bn" }: { service: Se
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-line" disabled={pending} onClick={press}>
+        <button type="button" className="btn btn-line grow" disabled={pending} onClick={press}>
           {pending ? <LoaderCircle aria-hidden className="size-5 animate-spin" /> : mine.saved ? <BookmarkCheck aria-hidden className="size-5" /> : <Bookmark aria-hidden className="size-5" />}
           {mine.saved ? (en ? "Remove from saved" : "সংরক্ষণ থেকে সরান") : en ? "Save service" : "সেবা সংরক্ষণ করুন"}<span className="sr-only">: {service.title}</span>
         </button>
         {mine.saved && (waiting || mine.alert) && (
-          <button type="button" className="btn btn-line" disabled={pending} onClick={() => run(alertMe, !mine.alert, { saved: true, alert: !mine.alert })}>
+          <button type="button" className="btn btn-line grow" disabled={pending} onClick={() => run(alertMe, !mine.alert, { saved: true, alert: !mine.alert })}>
             {mine.alert ? <BellOff aria-hidden className="size-5" /> : <Bell aria-hidden className="size-5" />}{mine.alert ? (en ? "Stop seat news" : "আসনের খবর বন্ধ করুন") : en ? "Tell me when a seat opens" : "আসন খালি হলে জানাবেন"}<span className="sr-only">: {service.title}</span>
           </button>
         )}

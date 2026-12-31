@@ -25,7 +25,7 @@ export default async function Home() {
         <HeroScene className="absolute bottom-0 -z-10 h-[37rem] max-md:left-[calc(50%-52.4rem)] max-md:w-[83.25rem] md:inset-0 md:h-full md:w-full" />
         <div className="wrap min-h-[37rem] pt-9 md:min-h-[38rem] md:pt-14">
           <h1 className="max-w-[15ch] !text-[clamp(2.2rem,1.4rem+3.6vw,4rem)] !leading-[1.22] !font-extrabold">না শুনলে খোঁজা যেন থেমে না যায়</h1>
-          <p className="mt-3 max-w-[34rem] text-[1.1rem] font-medium">স্কুল, থেরাপি, আবার পড়ায় ফেরা বা পরীক্ষার শ্রুতিলেখক। একটি প্রতিষ্ঠান না পারলে পরেরটি বেছে নিন, সেবা শুরু না হওয়া পর্যন্ত।</p>
+          <p className="mt-3 max-w-[34rem] text-[1.1rem] font-medium"><strong>প্রতি শিশুর শিক্ষা, সেবা ও সুযোগ এক ঠিকানায়।</strong> স্কুল, থেরাপি, আবার পড়ায় ফেরা বা পরীক্ষার শ্রুতিলেখক। একটি প্রতিষ্ঠান না পারলে পরেরটি বেছে নিন, সেবা শুরু না হওয়া পর্যন্ত।</p>
           <p className="mt-5"><a href="#find" className="btn btn-main">খোঁজা শুরু করুন<ArrowDown aria-hidden className="size-5" /></a></p>
         </div>
       </section>
