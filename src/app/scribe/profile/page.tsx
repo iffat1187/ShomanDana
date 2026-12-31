@@ -22,8 +22,8 @@ export default async function ScribeProfile() {
   const minutes = service.served.reduce((n, s) => n + s.minutes, 0);
   const allowed = keysOf(STUDENT_LEVELS).filter((l) => levelAllowed(p.level, l)).map((l) => STUDENT_LEVELS[l]);
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="প্রোফাইল" aside={<Badge tone={p.evidence === "verified" ? "good" : p.evidence === "refused" ? "bad" : "warn"}>{EVIDENCE[p.evidence]}</Badge>}>পরীক্ষার্থী ও অফিস আপনাকে {p.code} হিসেবে দেখেন। নাম বা ফোন দেখানো হয় না।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="scribe" title="প্রোফাইল" aside={<Badge tone={p.evidence === "verified" ? "good" : p.evidence === "refused" ? "bad" : "warn"}>{EVIDENCE[p.evidence]}</Badge>}>পরীক্ষার্থী ও অফিস আপনাকে {p.code} হিসেবে দেখেন। নাম বা ফোন দেখানো হয় না।</PageHead>
       <div className="grid items-start gap-7 lg:grid-cols-[1.4fr_1fr]">
         <ActionForm className="card grid gap-5" action={saveProfile} submit="প্রোফাইল রাখুন">
           <SelectField label="কোন শ্রেণিতে পড়েন" name="level" options={SCRIBE_LEVELS} defaultValue={p.level} />

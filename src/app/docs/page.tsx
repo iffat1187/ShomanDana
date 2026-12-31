@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, PageHead, type Tone } from "@/components/ui";
+import { Beside, Badge, PageHead, type Tone } from "@/components/ui";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/domain/demo";
 import { readFeatures } from "@/server/tracker";
 
@@ -49,8 +49,9 @@ export default async function Docs() {
   const bn = (n: number) => n.toLocaleString("bn-BD");
   const groups = [...new Set(features.map((f) => f.group))];
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="যেভাবে পরীক্ষা করবেন">অ্যাকাউন্ট, ধাপে ধাপে পরীক্ষা, কোন ফিচার চলছে আর কী কী সীমা আছে।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="school" title="যেভাবে পরীক্ষা করবেন">অ্যাকাউন্ট, ধাপে ধাপে পরীক্ষা, কোন ফিচার চলছে আর কী কী সীমা আছে।</PageHead>
+      <Beside who="therapy">
       <nav aria-label="এই পেজে" className="mb-9 flex flex-wrap gap-x-6 gap-y-2">
         {[["en", "In English"], ["accounts", "অ্যাকাউন্ট"], ["walk", "৫ ধাপের পরীক্ষা"], ["scribe", "শ্রুতিলেখক"], ["more", "অন্য ভূমিকা"], ["new", "নতুন ছয়টি"], ["features", "সব ফিচার"], ["limits", "সীমা"], ["made", "যা দিয়ে তৈরি"]].map(([id, t]) => <a key={id} href={`#${id}`} className="link">{t}</a>)}
       </nav>
@@ -108,11 +109,12 @@ export default async function Docs() {
           <ul className="grid list-disc gap-2 ps-5">
             <li>Next.js, React, TypeScript, Tailwind CSS আর PostgreSQL। নিজের কম্পিউটারে PGlite চলে, তাই আলাদা ডেটাবেস লাগে না।</li>
             <li>মানচিত্র Leaflet দিয়ে, ছবি © OpenStreetMap contributors। প্রতিষ্ঠানের অবস্থান কাল্পনিক, দূরত্ব সরলরেখায় আনুমানিক। আপনার অবস্থান কোথাও পাঠানো বা রাখা হয় না।</li>
-            <li>আইকন Lucide, ফন্ট Anek Bangla ও Noto Sans Bengali। দৃশ্যের ছবিগুলো এই প্রকল্পের জন্য কোডে আঁকা।</li>
+            <li>আইকন Lucide, ফন্ট Baloo Da 2 ও Hind Siliguri (OFL)। চলমান দৃশ্যের মানুষ Microsoft Rocketbox (MIT), দৃশ্য চলে three.js (MIT) দিয়ে। ভবনের ছবিগুলো এই প্রকল্পের জন্য Blender-এ বানানো: আকাশ Poly Haven (CC0), ইট, কাঠ ও ঘাসের ছবি three.js-এর নমুনা থেকে, গাছ Babylon.js (CC BY 4.0)।</li>
             <li>AI ব্যবহার: OpenAI Codex পরিকল্পনার নথি সাজাতে সাহায্য করেছে। Anthropic-এর Claude গবেষণা, পরিকল্পনা, কোড, আঁকা ও পরীক্ষায় সাহায্য করেছে। অ্যাপটি নিজে কোনো AI মডেলে তথ্য পাঠায় না।</li>
           </ul>
         </section>
       </div>
+      </Beside>
     </div>
   );
 }

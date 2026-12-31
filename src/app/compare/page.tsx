@@ -13,7 +13,7 @@ export default async function Compare() {
   if (actor && actor.role !== "family") notFound();
   return (
     <div className="wrap py-9">
-      <PageHead title="পাশাপাশি দেখুন">কোনটি আপনার শিশুর জন্য ঠিক, তা আপনিই ঠিক করবেন। এখানে শুধু জানা আর অজানা তথ্য পাশাপাশি রাখা আছে।</PageHead>
+      <PageHead who="therapy" title="পাশাপাশি দেখুন">কোনটি আপনার শিশুর জন্য ঠিক, তা আপনিই ঠিক করবেন। এখানে শুধু জানা আর অজানা তথ্য পাশাপাশি রাখা আছে।</PageHead>
       <CompareView viewer={await viewer(await getDb(), actor)} />
     </div>
   );

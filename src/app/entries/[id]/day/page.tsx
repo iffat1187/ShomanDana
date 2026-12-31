@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { EntryTabs } from "@/components/entry-tabs";
 import { ReadyBadge } from "@/components/ready";
 import { Rehearsal } from "@/components/rehearsal";
-import { Badge, Empty, Notice, PageHead } from "@/components/ui";
+import { Beside, Badge, Empty, Notice, PageHead } from "@/components/ui";
 import { showDay, showDayTime, showTime } from "@/domain/format";
 import { pageActor } from "@/server/auth";
 import { entryDay } from "@/server/day";
@@ -22,8 +22,9 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
   const [papers, centres, days] = await Promise.all([timetable(db, actor), listCentres(db), entryDay(db, actor, id)]);
   const mine = papers.filter((p) => p.entryId === id);
   return (
-    <div className="wrap max-w-4xl py-9">
-      <PageHead title="কেন্দ্র ও পরীক্ষার দিন">{e.exam}</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="scribe" title="কেন্দ্র ও পরীক্ষার দিন">{e.exam}</PageHead>
+      <Beside who="therapy">
       <EntryTabs id={id} now="/day" />
       <div className="grid gap-5">{mine.map((p) => {
         const c = centres.find((x) => x.id === p.centreId)!, d = days.find((x) => x.key === p.id)!;
@@ -41,6 +42,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
       })}</div>
       {!mine.length && <Empty title="সময়সূচিতে এই পরীক্ষার কোনো বিষয় নেই" />}
       <div className="mt-6"><Notice><p>যা জানা নেই তা অনুমান করে লেখা হয়নি। পারলে পরীক্ষার আগের দিন একবার ঘুরে আসুন।</p></Notice></div>
+      </Beside>
     </div>
   );
 }

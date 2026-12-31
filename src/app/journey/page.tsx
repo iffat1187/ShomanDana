@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/form";
 import { JourneyForm } from "@/components/journey-form";
-import { Badge, Facts, Notice, PageHead } from "@/components/ui";
+import { Beside, Badge, Facts, Notice, PageHead } from "@/components/ui";
 import { budget, finishOf, slack, type Slot } from "@/domain/exam";
 import { addDays, dhakaDay, showDay, showDayTime, taka, toBangla, toDhakaInput } from "@/domain/format";
 import { dropJourney, pickJourney } from "@/server/actions/exams";
@@ -24,8 +24,9 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
   const pairs = slots.slice(1).map((to, i) => { const from = slots[i]!; return { key: `${from.key}|${to.key}`, label: `${from.title} থেকে ${to.title}, ${showDay(to.reportAt)}`, from, to, finish: toDhakaInput(finishOf(from)), report: toDhakaInput(to.reportAt) }; });
   const tomorrow = addDays(dhakaDay(now), 1);
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="যাতায়াতের হিসাব">এক কেন্দ্র থেকে আরেক কেন্দ্রে যেতে সময় ও টাকা কুলোবে তো? {me ? "পথ রেখে দিলে সময়সূচিতেও দেখা যাবে।" : "অ্যাকাউন্ট ছাড়াই হিসাব করা যায়, কিছু জমা হয় না।"}</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="therapy" title="যাতায়াতের হিসাব">এক কেন্দ্র থেকে আরেক কেন্দ্রে যেতে সময় ও টাকা কুলোবে তো? {me ? "পথ রেখে দিলে সময়সূচিতেও দেখা যাবে।" : "অ্যাকাউন্ট ছাড়াই হিসাব করা যায়, কিছু জমা হয় না।"}</PageHead>
+      <Beside who="school">
       {pairs.map((p) => {
         const mineHere = routes.filter((r) => `${r.fromKey}|${r.toKey}` === p.key);
         return mineHere.length > 0 && (
@@ -48,6 +49,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
         <ul className="grid gap-4 md:grid-cols-3">{options.map((o) => <li key={o.id} className="border-t-4 border-amber pt-3"><p className="text-soft">{o.kind === "lodging" ? "থাকা" : "যাতায়াত"} · {o.centre}</p><h3>{o.name}</h3><p>{o.detail}</p><p className="font-semibold">{o.cost === null ? "খরচ জানা নেই" : taka(o.cost)}</p><p className="text-[.93rem] text-soft">দেখা হয়েছে {showDay(o.reviewedOn)}</p></li>)}</ul>
         <Notice><p>পর্যালোচনা ছাড়া কোনো থাকার জায়গা দেখানো হয় না। আপনার রাখা পথ শুধু আপনি দেখেন। হিসাবের সময়: {showDayTime(now)}।</p></Notice>
       </section>
+      </Beside>
     </div>
   );
 }

@@ -27,7 +27,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
   const waiting = items.filter((i) => i.status === "sent").length;
   return (
     <div className="wrap py-9">
-      <PageHead title="অনুরোধের তালিকা">{actor.alias} · উত্তর বাকি {toBangla(waiting)}টি। পরিবার যতটুকু দেখাতে সম্মতি দিয়েছে, শুধু ততটুকুই এখানে আসে।</PageHead>
+      <PageHead who="teacher" title="অনুরোধের তালিকা">{actor.alias} · উত্তর বাকি {toBangla(waiting)}টি। পরিবার যতটুকু দেখাতে সম্মতি দিয়েছে, শুধু ততটুকুই এখানে আসে।</PageHead>
       {done && <div className="mb-5" role="status"><Notice tone="good" title={done === "visit" ? "সাক্ষাতের সময় পরিবারের কাছে পৌঁছেছে।" : "উত্তর পৌঁছেছে। পরিবার এখন অন্য প্রতিষ্ঠান বাছতে পারবে।"} /></div>}
       {id && !items.some((i) => i.id === id) && <div className="mb-5"><Notice tone="warn" title="অনুরোধটি আর খোলা নেই"><p>পরিবার অনুমতি তুলে নিয়ে থাকতে পারে, অথবা উত্তর দেওয়া হয়ে গেছে।</p></Notice></div>}
       {!open ? <Empty title="এখন কোনো অনুরোধ নেই"><p>কোনো পরিবার সম্মতি দিয়ে পাঠালে এখানে আসবে।</p></Empty> : (

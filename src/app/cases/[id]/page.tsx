@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { KIND_SCENES } from "@/components/art/scenes";
+import { picOf } from "@/components/people";
 import { BackToSchool } from "@/components/aid";
 import { ClearDraft } from "@/components/draft";
 import { ActionForm } from "@/components/form";
@@ -57,12 +57,11 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const scribes = school && c.examOn && c.language && c.level
     ? findScribes(await listScribes(db, services.find((s) => s.id === school.id)!.branchId), { examOn: c.examOn, language: c.language, level: c.level }, failedScribes(c)) : [];
 
-  const Scene = KIND_SCENES[c.kind];
   return (
     <div className="wrap py-9">
       {q.sent && <ClearDraft aid={q.sent === "aid"} />}
       {q.sent === "aid" && <div className="mb-5"><Notice tone="good" title="ফি সহায়তার প্রশ্নটি আলাদা অনুরোধ হিসেবে গেছে"><p>স্কুলের বাছাই বদলায়নি। সহায়তা নিশ্চিত না হওয়া পর্যন্ত স্কুলের খরচ আগের মতোই ধরা হবে।</p><BackToSchool /></Notice></div>}
-      <PageHead title={KINDS[c.kind].label} aside={<Link href="/cases" className="link">সব অনুরোধ</Link>}><Badge tone={STATE_TONE[c.state]}>{CASE_STATES[c.state]}</Badge></PageHead>
+      <PageHead who={picOf(c.kind)} title={KINDS[c.kind].label} aside={<Link href="/cases" className="link">সব অনুরোধ</Link>}><Badge tone={STATE_TONE[c.state]}>{CASE_STATES[c.state]}</Badge></PageHead>
       <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
         <div className="grid gap-6">
           <section className="card grid gap-4 !border-2 !border-teal" aria-labelledby="now">
@@ -110,7 +109,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
         </div>
 
         <div className="grid gap-6">
-          <section className="card grid gap-3 overflow-hidden" aria-labelledby="need"><div className="-mx-5 -mt-5 aspect-[400/170]"><Scene /></div><h2 id="need">আপনার প্রয়োজন</h2>
+          <section className="card grid gap-3 overflow-hidden" aria-labelledby="need"><h2 id="need">আপনার প্রয়োজন</h2>
             <Facts rows={[
               ["বয়স", `${toBangla(c.age)} বছর`], ["এলাকা", AREAS[c.area]], ["সুবিধা", c.needs.map((n) => NEEDS[n]).join(", ") || "কোনোটি বাছা হয়নি"],
               ...(c.kind === "scribe"

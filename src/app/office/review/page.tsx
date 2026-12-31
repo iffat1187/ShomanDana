@@ -33,7 +33,7 @@ export default async function Office({ searchParams }: { searchParams: Promise<{
   const show = (v: string | Date) => (v instanceof Date ? showDayTime(v) : v || "জানানো হয়নি");
   return (
     <div className="wrap grid gap-10 py-9">
-      <div><PageHead title="পরীক্ষা অফিসের কাজ">{actor.alias} · শুধু আপনার দায়িত্বের পরীক্ষা এখানে আসে। পরীক্ষার্থীর নাম দেখানো হয় না।</PageHead>
+      <div><PageHead who="teacher" title="পরীক্ষা অফিসের কাজ">{actor.alias} · শুধু আপনার দায়িত্বের পরীক্ষা এখানে আসে। পরীক্ষার্থীর নাম দেখানো হয় না।</PageHead>
         <nav aria-label="অফিসের কাজের ভাগ" className="flex flex-wrap gap-2">{keysOf(TABS).map((k) => <Link key={k} href={`/office/review?tab=${k}`} aria-current={k === tab ? "page" : undefined} className={`btn btn-small ${k === tab ? "btn-main" : "btn-line"}`}>{TABS[k]}{count[k] > 0 && ` (${toBangla(count[k])})`}</Link>)}</nav></div>
       {tab === "entries" && <><section>
         <h2 className="mb-4">আবেদন ও সুবিধা, {toBangla(entries.length)}টি</h2>

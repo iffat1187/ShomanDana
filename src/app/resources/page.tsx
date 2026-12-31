@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check, CupSoda, Hand, HeartCrack, LifeBuoy, Soup, Toilet, X } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { ReadAloud } from "@/components/read-aloud";
-import { Badge, Empty, PageHead } from "@/components/ui";
+import { Beside, Badge, Empty, PageHead } from "@/components/ui";
 import { showDay, toBangla } from "@/domain/format";
 import { RESOURCE_FORMATS, keysOf, type ResourceFormat } from "@/domain/options";
 import { getDb } from "@/server/db";
@@ -33,8 +33,9 @@ export default async function Resources({ searchParams }: { searchParams: Promis
   const now = new Date();
   const [items, held] = await Promise.all([listResources(db, chosen, now), heldBackResources(db, now)]);
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="শেখার উপকরণ" aside={<PrintButton />}>পড়ে, দেখে, ছুঁয়ে বা শুনে শেখার জিনিস। শুধু পর্যালোচনা করা ও ব্যবহারের অনুমতি থাকা উপকরণ এখানে খোলে।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="materials" title="শেখার উপকরণ" aside={<PrintButton />}>পড়ে, দেখে, ছুঁয়ে বা শুনে শেখার জিনিস। শুধু পর্যালোচনা করা ও ব্যবহারের অনুমতি থাকা উপকরণ এখানে খোলে।</PageHead>
+      <Beside who="reentry">
       <nav aria-label="কীভাবে শিখবেন" className="no-print mb-6 flex flex-wrap gap-2">
         {[["", "সব"], ...Object.entries(RESOURCE_FORMATS)].map(([k, v]) => <Link key={k} href={k ? `/resources?format=${k}` : "/resources"} aria-current={(chosen ?? "") === k ? "page" : undefined} className={`btn btn-small ${(chosen ?? "") === k ? "btn-main" : "btn-line"}`}>{v}</Link>)}
       </nav>
@@ -50,6 +51,7 @@ export default async function Resources({ searchParams }: { searchParams: Promis
         ))}
       </div>
       {held > 0 && <p className="mt-6 text-soft">আরও {toBangla(held)}টি উপকরণ দেখানো হচ্ছে না, কারণ ব্যবহারের অনুমতি স্পষ্ট নয় বা পর্যালোচনার মেয়াদ শেষ।</p>}
+      </Beside>
     </div>
   );
 }

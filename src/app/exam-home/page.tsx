@@ -21,7 +21,7 @@ export default async function ExamHome() {
   const rows = await Promise.all(entries.map(async (e) => ({ e, done: stepsDone(e, await listAdjustments(db, e.id), papers) })));
   return (
     <div className="wrap py-9">
-      <PageHead title="আমার পরীক্ষা">{next ? `পরের পরীক্ষা ${next.title}, ${showDayTime(next.startAt)}` : "সময়সূচিতে সামনে কোনো পরীক্ষা নেই"}</PageHead>
+      <PageHead who="materials" title="আমার পরীক্ষা">{next ? `পরের পরীক্ষা ${next.title}, ${showDayTime(next.startAt)}` : "সময়সূচিতে সামনে কোনো পরীক্ষা নেই"}</PageHead>
       <div className="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
         {first ? (
           <section className="card grid gap-4 !border-2 !border-teal" aria-labelledby="first"><p className="font-semibold text-teal">এখন এটি করুন</p>

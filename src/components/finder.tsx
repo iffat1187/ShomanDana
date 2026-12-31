@@ -12,7 +12,7 @@ import { CostGap } from "./aid";
 import { CompareButton } from "./compare";
 import { readDraft, saveDraft, searchForm, type Draft } from "./draft";
 import { Choices, SelectField, TextField } from "./fields";
-import { KIND_SCENES } from "./art/scenes";
+import { KindPicture } from "./people";
 import { ResultCard } from "./result-card";
 import { SaveButton } from "./save-button";
 import { dropTab, readTab, writeTab, type Back } from "./tab";
@@ -83,28 +83,22 @@ export function Finder({ lang: initial = "bn", viewer = NOBODY, prefs }: { lang?
     <form className="grid gap-9" lang={lang} noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h2 id="ask" className="!text-[1.9rem]">{t.ask}</h2>
+          <h2 id="ask" className="!text-[clamp(1.75rem,1.4rem+1.5vw,2.35rem)]">{t.ask}</h2>
           <div className="flex gap-5">
             <button type="button" className="link min-h-11" onClick={() => setStep(step === null ? 0 : null)}>{step === null ? t.guided : t.all}</button>
             <button type="button" className="link min-h-11" lang={other} onClick={() => { setLang(other); keep("sd_lang", other); }}>{other === "en" ? "English" : "বাংলা"}</button>
           </div>
         </div>
         {show(0) && (
-          <div role="radiogroup" aria-labelledby="ask" className="grid gap-3">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
-              {keysOf(KINDS).map((k) => {
-                const Scene = KIND_SCENES[k];
-                return (
-                  <label key={k} className="scene-card">
-                    <div className="pic"><Scene /></div>
-                    <span className="flex items-start gap-2.5 p-3 sm:p-4">
-                      <input type="radio" name="kind" value={k} checked={d.kind === k} onChange={() => set({ kind: k })} className="mt-1.5 size-[1.15rem] shrink-0 accent-teal" />
-                      <span><span className="font-head text-[1.15rem] font-bold leading-snug sm:text-[1.3rem]">{lang === "bn" ? KINDS[k].label : EN_KINDS[k]}</span>
-                        {lang === "bn" && <span className="block text-[.95rem] leading-normal text-soft max-sm:hidden">{KINDS[k].hint}</span>}</span>
-                    </span>
-                  </label>
-                );
-              })}
+          <div role="radiogroup" aria-labelledby="ask" className="grid gap-6">
+            <div className="six">
+              {keysOf(KINDS).map((k) => (
+                <label key={k}>
+                  <input type="radio" name="kind" value={k} checked={d.kind === k} onChange={() => set({ kind: k })} />
+                  <KindPicture kind={k} /><b>{lang === "bn" ? KINDS[k].label : EN_KINDS[k]}</b>
+                  {lang === "bn" && <span className="hint">{KINDS[k].hint}</span>}<i aria-hidden />
+                </label>
+              ))}
             </div>
             <label className="chip justify-self-start"><input type="radio" name="kind" value="" checked={!d.kind} onChange={() => set({ kind: "" })} />{t.unsure}</label>
           </div>

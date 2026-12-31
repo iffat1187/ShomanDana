@@ -29,7 +29,7 @@ export default async function Apply({ params, searchParams }: { params: Promise<
   const school = !current && service.kind === "fee_help" && isId(q.for) ? await getService(db, q.for) : null;
   return (
     <div className="wrap py-9">
-      <PageHead title="কী তথ্য যাবে?">{service.orgName}, {service.title}</PageHead>
+      <PageHead who="school" title="কী তথ্য যাবে?">{service.orgName}, {service.title}</PageHead>
       {/* A scribe from another school is never carried over, not even by a changed address. */}
       {q.scribe && !scribe && <div className="mb-5"><Notice tone="warn" title="বেছে নেওয়া শ্রুতিলেখক এই স্কুলের নন"><p>তাঁকে এই অনুরোধে রাখা হয়নি। <Link href="/scribes" className="link">আবার শ্রুতিলেখক দেখুন</Link>, অথবা স্কুলকেই একজন খুঁজে দিতে বলুন।</p></Notice></div>}
       <ApplyForm

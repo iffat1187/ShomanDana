@@ -12,7 +12,7 @@ export default async function Institutions() {
   const [branches, centres] = await Promise.all([listBranches(db, now), listCentrePoints(db)]);
   return (
     <div className="wrap py-9">
-      <PageHead title="প্রতিষ্ঠান খুঁজুন">কাছে কোন প্রতিষ্ঠান কী সেবা দেয়, তালিকা আর মানচিত্রে দেখুন। অ্যাকাউন্ট বা অবস্থান ছাড়াও খোঁজা যায়।</PageHead>
+      <PageHead who="therapy" title="প্রতিষ্ঠান খুঁজুন">কাছে কোন প্রতিষ্ঠান কী সেবা দেয়, তালিকা আর মানচিত্রে দেখুন। অ্যাকাউন্ট বা অবস্থান ছাড়াও খোঁজা যায়।</PageHead>
       <InstitutionExplorer branches={branches} centres={centres} at={now} />
     </div>
   );

@@ -68,7 +68,7 @@ export default async function Cases() {
   return (
     <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-9 py-9">
       <section aria-labelledby="now">
-        <PageHead title="আমার সহায়তা" aside={<Link href="/plan" className="link">পরিকল্পনা ও খরচ</Link>}>অনুরোধ, সংরক্ষিত সেবা আর আসনের খবর এক জায়গায়। শুধু আপনিই এটি দেখেন।</PageHead>
+        <PageHead who="family" title="আমার সহায়তা" aside={<Link href="/plan" className="link">পরিকল্পনা ও খরচ</Link>}>অনুরোধ, সংরক্ষিত সেবা আর আসনের খবর এক জায়গায়। শুধু আপনিই এটি দেখেন।</PageHead>
         <h2 id="now" className="mb-3">এখন কী করবেন?</h2>
         {!mine.length && !soon.length && (all.length
           ? <p className="card">এখন আপনার কিছু করার নেই।</p>

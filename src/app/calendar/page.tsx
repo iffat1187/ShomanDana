@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Printer } from "lucide-react";
 import { SelectField, TextField } from "@/components/fields";
 import { ActionForm } from "@/components/form";
-import { Badge, Empty, Notice, PageHead, type Tone } from "@/components/ui";
+import { Beside, Badge, Empty, Notice, PageHead, type Tone } from "@/components/ui";
 import { PAPER_FIELDS, changedFields, checkGaps, finishOf, type Gap } from "@/domain/exam";
 import { dhakaDay, showDay, showDayTime, showTime, toBangla, toDhakaInput } from "@/domain/format";
 import { addPaper, ownPaper, removePaper, seen } from "@/server/actions/exams";
@@ -48,8 +48,9 @@ export default async function Calendar() {
   })));
   const days = [...new Set(papers.map((p) => dhakaDay(p.reportAt)))];
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="পরীক্ষার সময়সূচি" aside={papers.length > 0 && <div className="flex flex-wrap gap-2"><Link href="/journey" className="btn btn-line btn-small">যাতায়াত</Link><Link href="/calendar/print" className="btn btn-line btn-small"><Printer aria-hidden className="size-4" />ছাপার জন্য</Link></div>}>অফিসের সর্বশেষ বিজ্ঞপ্তি ধরে হিসাব। অনুমোদিত বাড়তি সময় শেষের সময়ে একবারই যোগ হয়।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="materials" title="পরীক্ষার সময়সূচি" aside={papers.length > 0 && <div className="flex flex-wrap gap-2"><Link href="/journey" className="btn btn-line btn-small">যাতায়াত</Link><Link href="/calendar/print" className="btn btn-line btn-small"><Printer aria-hidden className="size-4" />ছাপার জন্য</Link></div>}>অফিসের সর্বশেষ বিজ্ঞপ্তি ধরে হিসাব। অনুমোদিত বাড়তি সময় শেষের সময়ে একবারই যোগ হয়।</PageHead>
+      <Beside who="scribe">
       {!papers.length && <Empty title="সামনে কোনো পরীক্ষা নেই"><Link href="/exams" className="link">পরীক্ষা খুঁজে আবেদন করুন</Link></Empty>}
       <div className="grid gap-9">{days.map((d) => (
         <section key={d} aria-labelledby={`d${d}`}><h2 id={`d${d}`} className="mb-3">{showDay(d)}</h2>
@@ -77,6 +78,7 @@ export default async function Calendar() {
         {more.length > 0 && <div className="card grid gap-4"><h2>আবেদনের বিষয় ফিরিয়ে আনুন</h2><ActionForm action={addPaper} submit="যোগ করুন"><SelectField label="বিষয়" name="paper" empty="বেছে নিন" options={Object.fromEntries(more.map((m) => [`${m.id}:${m.entryId}`, `${m.subject}, ${m.exam}`]))} /></ActionForm></div>}
         <details className="card lg:col-span-2"><summary className="font-bold">তালিকায় নেই এমন পরীক্ষা যোগ করুন</summary><ActionForm className="mt-4 grid gap-4" action={ownPaper} submit="সময়সূচিতে রাখুন" resetOnOk><OwnFields k="new" /></ActionForm></details>
       </section>
+      </Beside>
     </div>
   );
 }

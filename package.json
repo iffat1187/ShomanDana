@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",
-    "@fontsource-variable/anek-bangla": "^6.0.0",
-    "@fontsource-variable/noto-sans-bengali": "6.0.1",
+    "@fontsource/baloo-da-2": "6.0.2",
+    "@fontsource/hind-siliguri": "6.0.0",
     "leaflet": "^1.9.4",
     "lucide-react": "1.97.0",
     "next": "16.5.3",

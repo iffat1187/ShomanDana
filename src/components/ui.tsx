@@ -1,5 +1,7 @@
 import { AlertTriangle, CheckCircle2, CircleHelp, Info, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import { Picture, placeOf, type PersonPic } from "./people";
+import { Landscape, Postcard, SideView } from "./scenery";
 
 export type Tone = "good" | "warn" | "bad" | "plain";
 const TONES: Record<Tone, string> = {
@@ -26,21 +28,33 @@ export function Notice({ tone = "plain", title, children }: { tone?: Tone; title
   );
 }
 
-export function PageHead({ title, children, aside }: { title: string; children?: ReactNode; aside?: ReactNode }) {
+/** The title over a full-width view of the country. It opens every page. */
+export function PageHead({ title, who, children, aside }: { title: string; who: PersonPic; children?: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-3xl"><h1>{title}</h1>{children && <div className="mt-1.5 text-soft">{children}</div>}</div>
-      {aside}
+    <div className="page-head">
+      <Landscape place={placeOf(who)}><div className="wrap"><span className="mates"><Picture who={who === "family" || who === "talk" ? "therapy" : "family"} /></span><Picture who={who} /></div></Landscape>
+      <div className="wrap words">
+        <h1>{title}</h1>{children && <div className="mt-1.5 text-[1.05rem]">{children}</div>}
+        {aside && <div className="mt-4">{aside}</div>}
+      </div>
     </div>
   );
 }
 
+/** One column of content with a view beside it, so the page is full on both sides. */
+export function Beside({ who, children }: { who: PersonPic; children: ReactNode }) {
+  return <div className="beside"><div className="min-w-0">{children}</div><SideView place={placeOf(who)}><Picture who={who} /></SideView></div>;
+}
+
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="card flex flex-col items-start gap-3 py-8">
-      <CircleHelp aria-hidden className="size-7 text-teal" />
-      <p className="text-lg font-bold">{title}</p>
-      {children && <div className="text-soft">{children}</div>}
+    <div className="card empty">
+      <div className="grid content-center justify-items-start gap-3 p-6">
+        <CircleHelp aria-hidden className="size-7 text-teal" />
+        <p className="text-lg font-bold">{title}</p>
+        {children && <div className="text-soft">{children}</div>}
+      </div>
+      <Postcard place="school"><Picture who="reentry" /></Postcard>
     </div>
   );
 }
@@ -58,7 +72,7 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 
 export function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="card">
+    <div className="card stat">
       <p className="text-soft">{label}</p>
       <p className="mt-1 text-3xl font-bold text-teal">{value}</p>
       {note && <p className="mt-1 text-[.93rem] text-soft">{note}</p>}

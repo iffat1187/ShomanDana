@@ -24,7 +24,7 @@ export default async function Invites() {
   const past = bookings.filter((b) => !waiting.includes(b) && !duties.includes(b));
   return (
     <div className="wrap grid gap-11 py-9">
-      <section><PageHead title="আমন্ত্রণ ও দায়িত্ব">প্রতিটি পরীক্ষার উত্তর আলাদা। একটিতে রাজি হলে অন্যটি ঠিক হয়ে যায় না।</PageHead>
+      <section><PageHead who="scribe" title="আমন্ত্রণ ও দায়িত্ব">প্রতিটি পরীক্ষার উত্তর আলাদা। একটিতে রাজি হলে অন্যটি ঠিক হয়ে যায় না।</PageHead>
         <h2 className="mb-4">উত্তর দিন, {toBangla(waiting.length)}টি</h2>
         {!waiting.length && <Empty title="নতুন আমন্ত্রণ নেই"><p>নতুন আমন্ত্রণ এলে এখানে দেখাবে।</p></Empty>}
         <div className="grid items-start gap-5 lg:grid-cols-2">{waiting.map((b) => (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SelectField, TextArea } from "@/components/fields";
 import { ActionForm } from "@/components/form";
-import { Badge, Empty, Notice, PageHead } from "@/components/ui";
+import { Beside, Badge, Empty, Notice, PageHead } from "@/components/ui";
 import { showDayTime, toBangla } from "@/domain/format";
 import { INCIDENTS, INCIDENT_STATES } from "@/domain/options";
 import { actOn } from "@/server/actions/support";
@@ -16,8 +16,9 @@ export default async function Safety() {
   const items = await assignedIncidents(await getDb(), actor);
   const open = items.filter((i) => i.state !== "resolved").length;
   return (
-    <div className="wrap max-w-4xl py-9">
-      <PageHead title="সুরক্ষার অভিযোগ">{actor.alias} · খোলা {toBangla(open)}টি। শুধু আপনার কাছে আসা অভিযোগ এখানে দেখা যায়, অভিযোগকারীর পরিচয় ছাড়া।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="talk" title="সুরক্ষার অভিযোগ">{actor.alias} · খোলা {toBangla(open)}টি। শুধু আপনার কাছে আসা অভিযোগ এখানে দেখা যায়, অভিযোগকারীর পরিচয় ছাড়া।</PageHead>
+      <Beside who="teacher">
       <div className="mb-6"><Notice tone="warn"><p>শিশু এখন বিপদে থাকলে অপেক্ষা না করে ৯৯৯ বা শিশু সহায়তা ১০৯৮-এ ফোন করুন। এই পেজ কাউকে খবর পাঠায় না।</p></Notice></div>
       {!items.length && <Empty title="আপনার কাছে কোনো অভিযোগ নেই" />}
       <div className="grid gap-5">
@@ -36,6 +37,7 @@ export default async function Safety() {
           </article>
         ))}
       </div>
+      </Beside>
     </div>
   );
 }
