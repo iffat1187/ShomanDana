@@ -148,6 +148,21 @@ All institutions, services, prices, scribes and people in the demo are **fiction
 
 Live site: https://shomandana.vercel.app. The video link will be added here when it is ready.
 
-## Use of AI
+## Use of AI and third-party work
 
-OpenAI Codex helped organize the planning documents. Claude, an AI assistant by Anthropic, helped with research, planning, this README and the application code. The app itself sends no data to an AI model. Libraries: Next.js, React, Tailwind CSS, node-postgres, PGlite, Lucide icons, Leaflet with OpenStreetMap map pictures, Anek Bangla and Noto Sans Bengali fonts, Vitest and Playwright.
+**What the team did:** chose the problem and the people to help, wrote the product plan and the feature list, set the privacy and consent rules, decided the order of work, and reviewed and approved each release.
+
+**What AI tools did:** OpenAI Codex helped organize the planning documents. Claude by Anthropic, working from the team's plan and instructions, wrote most of the application code and the automated tests, and helped with research and documentation. The app itself sends no data to an AI model.
+
+| Used for | What |
+| --- | --- |
+| App | Next.js 16, React 19, TypeScript 6, Tailwind CSS 4, Leaflet 1.9, Lucide icons, server-only |
+| 3D scenes | three.js (MIT) and people from Microsoft Rocketbox (MIT) |
+| Building pictures | Made for this project in Blender. Skies from Poly Haven (CC0). Brick, wood and grass pictures from the three.js samples. Trees from Babylon.js (CC BY 4.0). |
+| Database | PostgreSQL, node-postgres, PGlite for local use |
+| Fonts | Baloo Da 2, Hind Siliguri (OFL), installed through Fontsource |
+| Tests and tools | Vitest, Playwright, ESLint, tsx |
+| Outside services | Vercel hosting, Neon database, Google sign-in (optional), OpenStreetMap map pictures, the browser's own speech service |
+| Outside information | Scribe class limits from Schedule 1 of the 2025 scribe policy of Bangladesh. No outside dataset is used. |
+
+**Simulated:** all institutions, map positions, prices, seats, scribes, exams and people are made-up. Requests and approvals stay inside the demo. The arrival notice is a sample shown in the app, and no SMS or email is sent. The question page follows written rules and is not an AI model.

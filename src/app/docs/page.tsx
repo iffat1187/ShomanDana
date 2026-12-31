@@ -53,13 +53,53 @@ export default async function Docs() {
       <PageHead who="school" title="যেভাবে পরীক্ষা করবেন">অ্যাকাউন্ট, ধাপে ধাপে পরীক্ষা, কোন ফিচার চলছে আর কী কী সীমা আছে।</PageHead>
       <Beside who="therapy">
       <nav aria-label="এই পেজে" className="mb-9 flex flex-wrap gap-x-6 gap-y-2">
-        {[["en", "In English"], ["accounts", "অ্যাকাউন্ট"], ["walk", "৫ ধাপের পরীক্ষা"], ["scribe", "শ্রুতিলেখক"], ["more", "অন্য ভূমিকা"], ["new", "নতুন ছয়টি"], ["features", "সব ফিচার"], ["limits", "সীমা"], ["made", "যা দিয়ে তৈরি"]].map(([id, t]) => <a key={id} href={`#${id}`} className="link">{t}</a>)}
+        {[["en", "In English"], ["setup", "Setup"], ["simulated", "Simulated"], ["disclosure", "Third-party and AI"], ["accounts", "অ্যাকাউন্ট"], ["walk", "৫ ধাপের পরীক্ষা"], ["scribe", "শ্রুতিলেখক"], ["more", "অন্য ভূমিকা"], ["new", "নতুন ছয়টি"], ["features", "সব ফিচার"], ["limits", "সীমা"], ["made", "যা দিয়ে তৈরি"]].map(([id, t]) => <a key={id} href={`#${id}`} className="link">{t}</a>)}
       </nav>
       <div className="grid gap-12">
         <section id="en" lang="en" className="card grid gap-3"><h2>In English</h2>
           <p>Shoman Dana (“equal wings”) helps families of underserved children in Bangladesh find a school, therapy, a way back to learning, or an exam scribe. A family sends a request with consent to one institution at a time. If that institution says no, the same request moves on to another with fresh consent. Only the family can confirm that help really started.</p>
+          <p><strong>The problem:</strong> a list of schools ends at a phone number. When a family of a disabled, poor or out-of-school child hears “no”, it has to start again and explain everything again. A blind student can also lose an exam because an eligible scribe was not arranged in time.</p>
+          <p><strong>Who it is for:</strong> these families, exam candidates, scribes, social workers, schools, support centres and exam offices.</p>
           <p>It addresses SDG 10, target 10.2: inclusion for all, whatever a person’s age, disability or economic status. Everyone in it is fictional and nothing is sent to a real institution.</p>
           <p>To test it, use the accounts below with the password <code>{DEMO_PASSWORD}</code> and follow the five steps. Each step names the account to use.</p>
+        </section>
+        <section id="setup" lang="en" className="grid gap-3"><h2>System setup</h2>
+          <p>Live site: <a className="link" href="https://shomandana.vercel.app">shomandana.vercel.app</a>. Source code: <a className="link" href="https://github.com/iffat1187/ShomanDana">github.com/iffat1187/ShomanDana</a>. The version now running is at <a className="link" href="/api/health">/api/health</a>.</p>
+          <p>To run it on your computer you need Node.js 22 or newer. No database and no <code>.env</code> file are needed.</p>
+          <pre className="card overflow-x-auto" tabIndex={0}><code>{`git clone https://github.com/iffat1187/ShomanDana.git
+cd ShomanDana
+npm install
+npm run dev`}</code></pre>
+          <p>Open <code>http://localhost:3000</code>. Fictional sample data is added on the first start.</p>
+          <ul className="grid list-disc gap-2 ps-5">
+            <li><code>npm test</code> runs the rule, permission and database tests.</li>
+            <li><code>npx playwright install chromium</code> once, then <code>npm run build</code> and <code>npm run e2e</code>, runs the main journeys in a real browser.</li>
+            <li><code>npm run db:reset</code> puts the sample data back to the start. Stop the app first.</li>
+          </ul>
+        </section>
+        <section id="simulated" lang="en" className="grid gap-3"><h2>What is simulated</h2>
+          <ul className="grid list-disc gap-2 ps-5">
+            <li>All institutions, map positions, prices, seats, scribes, exams, exam offices and people are made-up sample data.</li>
+            <li>Requests, exam applications and approvals stay inside this demo. No school, exam board or office receives them.</li>
+            <li>The arrival notice to a guardian is a sample shown inside the app. No SMS or email is sent.</li>
+            <li>The question page follows written rules. It is not an AI model.</li>
+            <li>Verification of institutions uses sample documents.</li>
+          </ul>
+        </section>
+        <section id="disclosure" lang="en" className="grid gap-3"><h2>Third-party work and AI</h2>
+          <div className="card overflow-x-auto" role="region" aria-label="Third-party work" tabIndex={0}><table className="table"><thead><tr><th scope="col">Used for</th><th scope="col">What</th></tr></thead><tbody>
+            <tr><td>App</td><td>Next.js 16, React 19, TypeScript 6, Tailwind CSS 4, Leaflet 1.9, Lucide icons, server-only</td></tr>
+            <tr><td>3D scenes</td><td>three.js (MIT) and people from Microsoft Rocketbox (MIT)</td></tr>
+            <tr><td>Building pictures</td><td>Made for this project in Blender. Skies from Poly Haven (CC0). Brick, wood and grass pictures from the three.js samples. Trees from Babylon.js (CC BY 4.0).</td></tr>
+            <tr><td>Database</td><td>PostgreSQL, node-postgres, PGlite for local use</td></tr>
+            <tr><td>Fonts</td><td>Baloo Da 2, Hind Siliguri (OFL), installed through Fontsource</td></tr>
+            <tr><td>Tests and tools</td><td>Vitest, Playwright, ESLint, tsx</td></tr>
+            <tr><td>Outside services</td><td>Vercel hosting, Neon database, Google sign-in (optional), OpenStreetMap map pictures, the browser’s own speech service</td></tr>
+            <tr><td>Outside information</td><td>Scribe class limits from Schedule 1 of the 2025 scribe policy of Bangladesh. No outside dataset is used.</td></tr>
+          </tbody></table></div>
+          <p><strong>What the team did:</strong> chose the problem and the people to help, wrote the product plan and the feature list, set the privacy and consent rules, decided the order of work, and reviewed and approved each release.</p>
+          <p><strong>What AI tools did:</strong> OpenAI Codex helped organize the planning documents. Claude by Anthropic, working from the team’s plan and instructions, wrote most of the application code and the automated tests, and helped with research and documentation.</p>
+          <p>The app itself sends no data to an AI model.</p>
         </section>
         <section id="accounts" className="grid gap-3"><h2>পরীক্ষার অ্যাকাউন্ট</h2>
           <p>সব অ্যাকাউন্টের পাসওয়ার্ড <code className="rounded bg-mint px-1.5 py-0.5">{DEMO_PASSWORD}</code>। <Link href="/login" className="link">প্রবেশের পেজে</Link> নাম চাপলেই বসে যায়।</p>
@@ -110,7 +150,7 @@ export default async function Docs() {
             <li>Next.js, React, TypeScript, Tailwind CSS আর PostgreSQL। নিজের কম্পিউটারে PGlite চলে, তাই আলাদা ডেটাবেস লাগে না।</li>
             <li>মানচিত্র Leaflet দিয়ে, ছবি © OpenStreetMap contributors। প্রতিষ্ঠানের অবস্থান কাল্পনিক, দূরত্ব সরলরেখায় আনুমানিক। আপনার অবস্থান কোথাও পাঠানো বা রাখা হয় না।</li>
             <li>আইকন Lucide, ফন্ট Baloo Da 2 ও Hind Siliguri (OFL)। চলমান দৃশ্যের মানুষ Microsoft Rocketbox (MIT), দৃশ্য চলে three.js (MIT) দিয়ে। ভবনের ছবিগুলো এই প্রকল্পের জন্য Blender-এ বানানো: আকাশ Poly Haven (CC0), ইট, কাঠ ও ঘাসের ছবি three.js-এর নমুনা থেকে, গাছ Babylon.js (CC BY 4.0)।</li>
-            <li>AI ব্যবহার: OpenAI Codex পরিকল্পনার নথি সাজাতে সাহায্য করেছে। Anthropic-এর Claude গবেষণা, পরিকল্পনা, কোড, আঁকা ও পরীক্ষায় সাহায্য করেছে। অ্যাপটি নিজে কোনো AI মডেলে তথ্য পাঠায় না।</li>
+            <li>AI ব্যবহার: OpenAI Codex পরিকল্পনার নথি সাজাতে সাহায্য করেছে। Anthropic-এর Claude গবেষণা, পরিকল্পনা, কোড ও পরীক্ষায় সাহায্য করেছে। অ্যাপটি নিজে কোনো AI মডেলে তথ্য পাঠায় না।</li>
           </ul>
         </section>
       </div>
