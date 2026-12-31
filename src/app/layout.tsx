@@ -46,7 +46,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <TabGuard who={actor?.id ?? ""} />
         <a href="#main" className="btn btn-main fixed start-3 top-3 z-50 -translate-y-24 focus:translate-y-0">মূল লেখায় যান</a>
-        <aside aria-label="নমুনা তথ্যের নোটিশ" className="bg-sand px-4 py-1.5 text-center text-[.93rem] font-semibold">কাল্পনিক তথ্য • বাস্তব প্রতিষ্ঠানে পাঠানো হচ্ছে না</aside>
+        <aside aria-label="নমুনা তথ্যের নোটিশ" className="bg-sand px-4 py-1.5 text-center text-[.93rem] font-semibold">“মানচিত্র” পেজ ছাড়া সব তথ্য কাল্পনিক • বাস্তব প্রতিষ্ঠানে কিছু পাঠানো হচ্ছে না</aside>
         <header className="site-head no-print relative z-10 border-b border-line bg-paper">
           <div className="wrap flex flex-wrap items-center gap-x-2 gap-y-2 py-2.5 lg:gap-x-4">
             <Link href="/" className="me-auto flex items-center gap-2 text-[1.3rem] sm:text-[1.5rem] font-bold font-head"><WingMark className="h-9 w-10" />সমান ডানা</Link>
@@ -67,11 +67,12 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <div className="grid content-start gap-3">
               <p className="flex items-center gap-2 font-head text-[1.4rem] font-bold"><WingMark className="h-9 w-10" />সমান ডানা</p>
               <p className="max-w-md">প্রতি শিশুর শিক্ষা, সেবা ও সুযোগ এক ঠিকানায়।</p>
-              <p className="max-w-md">এটি একটি হ্যাকাথন প্রোটোটাইপ। এখানকার প্রতিষ্ঠান, মানুষ ও খরচ সবই কাল্পনিক। এটি চিকিৎসা বা আইনি পরামর্শ দেয় না।</p>
+              <p className="max-w-md">এটি একটি হ্যাকাথন প্রোটোটাইপ। “মানচিত্র” পেজের প্রতিষ্ঠানগুলো বাস্তব, বাকি সব প্রতিষ্ঠান, মানুষ ও খরচ কাল্পনিক। এটি চিকিৎসা বা আইনি পরামর্শ দেয় না।</p>
             </div>
             <nav aria-labelledby="foot-find" className="grid content-start gap-1">
               <p id="foot-find" className="mb-1 font-head text-[1.15rem] font-bold">খুঁজুন</p>
-              <Link href="/institutions">প্রতিষ্ঠান ও মানচিত্র</Link>
+              <Link href="/map">বাস্তব প্রতিষ্ঠানের মানচিত্র</Link>
+              <Link href="/institutions">নমুনা প্রতিষ্ঠান</Link>
               <Link href="/scribes">পরীক্ষার শ্রুতিলেখক</Link>
               <Link href="/exams">পরীক্ষার বিজ্ঞপ্তি</Link>
               <Link href="/resources">পড়ার উপকরণ</Link>
