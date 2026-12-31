@@ -2,7 +2,7 @@
 
 [PRD](PRD.md) · [Interfaces](ARCHITECTURE.md) · [Page design](UI_DESIGN.md) · [Authorization tests](DEMO_DATA.md)
 
-One verified session identifies an account. Derive its role and current scope on the server. Reject access by default. The reader of a public page need not create a child account. In the five-hour build only Family and Staff need logins. Use separate Staff accounts for A and B. All other dedicated dashboards are planned extensions.
+One verified session identifies an account. Sign-in with Google can only open a Family account. The database refuses any other role for it, and every other role keeps its demo password login. Derive its role and current scope on the server. Reject access by default. The reader of a public page need not create a child account. In the five-hour build only Family and Staff need logins. Use separate Staff accounts for A and B. All other dedicated dashboards are planned extensions.
 
 | Actor | Landing and first action | Permitted reads and writes | Deny and verify |
 | --- | --- | --- | --- |

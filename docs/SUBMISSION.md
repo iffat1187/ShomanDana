@@ -58,4 +58,10 @@ Done on 31 December 2026 with the project owner's yes. A merge to `main` deploys
 4. Deploy `main`. The build creates the tables and adds the sample data.
 5. Open `/api/health`, then follow the five steps on `/docs`.
 
+**Google sign-in (optional).** The button stays hidden until both values below are set.
+
+1. In Google Cloud, fill in the [Branding](https://console.cloud.google.com/auth/branding) page and set the [Audience](https://console.cloud.google.com/auth/audience) to External. Publish it, or only listed test users can enter.
+2. On [Clients](https://console.cloud.google.com/auth/clients), create a client of type Web application with the redirect address `https://shomandana.vercel.app/api/auth/google/callback`.
+3. In Vercel, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Production, then deploy again.
+
 The sample data returns to its starting state at 2 AM Dhaka every night. An admin can also reset it from `/admin`. If a new version has a problem, use Vercel's Instant Rollback to return to the previous one.

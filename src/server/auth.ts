@@ -5,7 +5,7 @@ import { cache } from "react";
 import type { Role } from "@/domain/demo";
 import { getDb } from "./db";
 import { Refusal } from "./errors";
-import { readSession, type Actor } from "./sessions";
+import { SESSION_HOURS, readSession, type Actor } from "./sessions";
 
 export const COOKIE = "sd_session";
 
@@ -14,6 +14,12 @@ export const HOME: Record<Role, string> = {
   worker: "/work", verifier: "/review", safety: "/safety",
   candidate: "/exam-home", officer: "/office/review", scribe: "/scribe/invites", centre: "/centre",
 };
+
+export const secureCookie = () => process.env.NODE_ENV === "production" && Boolean(process.env.VERCEL);
+
+export async function keepSession(token: string) {
+  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: secureCookie(), path: "/", maxAge: SESSION_HOURS * 3600 });
+}
 
 /** The signed-in person, always read from the server's own session record. */
 export const currentActor = cache(async (): Promise<Actor | null> => {

@@ -43,6 +43,8 @@ Open http://localhost:3000. The sign-in page lists the sample accounts and fills
 | `npm run lint` and `npm run typecheck` | Code checks |
 | `npm run db:reset` | Puts the demo data back to the start. Stop the app first. |
 
+Google sign-in is optional and hidden until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. [.env.example](.env.example) says how. It only opens new family accounts, and no name or email is stored.
+
 Local data is kept in the `.data` folder. Set `DATABASE_URL` to use a PostgreSQL server instead.
 
 ## The problem
