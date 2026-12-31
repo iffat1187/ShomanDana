@@ -9,7 +9,7 @@ Everything needed for the submission form and the video. Deadline: 31 December 2
 | Domain and target | B, SDG 10 Reduced Inequalities, target 10.2 |
 | Repository | https://github.com/iffat1187/ShomanDana |
 | Commit | The full ID of the last commit on `main`. `/api/health` on the live site shows the version it runs. The two must match. |
-| Live site | Not live yet |
+| Live site | https://shomandana.vercel.app |
 | Guide for judges | `/docs` on the live site |
 | Demo logins | All listed on `/docs` and `/login`. One shared password: `dana-demo-2026` |
 | Video | Not recorded yet |
@@ -50,7 +50,7 @@ To run the tests on PostgreSQL, set `TEST_DATABASE_URL` to an **empty, disposabl
 
 ## Going live
 
-These steps wait for the project owner's yes.
+Done on 31 December 2026 with the project owner's yes. A merge to `main` deploys again.
 
 1. In Vercel, import the repository. The framework is found automatically.
 2. Under Storage, create a Neon database in Singapore and connect it to the project for Production. This adds `DATABASE_URL`.
