@@ -18,7 +18,7 @@ export default async function ExamHome() {
   const [tasks, entries, papers] = await Promise.all([todos(db, actor, now), listEntries(db, actor), timetable(db, actor)]);
   const [first, ...rest] = tasks;
   const next = papers.find((p) => p.endAt > now);
-  const rows = await Promise.all(entries.map(async (e) => ({ e, done: stepsDone(e, await listAdjustments(db, e.id)) })));
+  const rows = await Promise.all(entries.map(async (e) => ({ e, done: stepsDone(e, await listAdjustments(db, e.id), papers) })));
   return (
     <div className="wrap py-9">
       <PageHead title="আমার পরীক্ষা">{next ? `পরের পরীক্ষা ${next.title}, ${showDayTime(next.startAt)}` : "সময়সূচিতে সামনে কোনো পরীক্ষা নেই"}</PageHead>

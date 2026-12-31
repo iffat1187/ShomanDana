@@ -55,7 +55,7 @@ export function ActionForm({ action, submit, tone = "main", small, className, hi
     <form ref={form} action={run} className={className ?? "grid gap-4"} noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (pending) return;
+        if (pending || disabled) return;
         const data = new FormData(e.currentTarget);
         requestId.current ??= newId();
         data.set("requestId", requestId.current);

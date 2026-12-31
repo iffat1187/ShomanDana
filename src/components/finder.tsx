@@ -25,7 +25,9 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
   const [lang, setLang] = useState(initial);
   const [step, setStep] = useState<number | null>(null);
   const [d, setD] = useState<Draft>({ kind: "", age: "", area: "", needs: [], budget: "", period: "month" });
-  const [result, setResult] = useState<SearchResult | null>(null);
+  const [response, setResponse] = useState<{ draft: Draft; result: SearchResult } | null>(null);
+  // Ignore late responses when any answer changed during the search.
+  const result = response?.draft === d ? response.result : null;
   const [pending, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
   const t = TEXT[lang];
@@ -35,7 +37,11 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { const saved = readDraft(); if (Object.keys(saved).length) setD((old) => ({ ...old, ...saved })); }, []);
 
-  const set = (change: Draft) => setD((old) => ({ ...old, ...change }));
+  useEffect(() => { if (result) heading.current?.focus(); }, [result]);
+  const set = (change: Draft) => {
+    setD((old) => ({ ...old, ...change }));
+    saveDraft(change);
+  };
   const search = (widen = false) => {
     const data = new FormData();
     for (const k of ["kind", "age", "area", "budget", "period"] as const) data.set(k, d[k] ?? "");
@@ -43,8 +49,8 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
     if (widen) data.set("widen", "yes");
     saveDraft(d);
     start(async () => {
-      try { setResult(await searchServices(data)); } catch { setResult({ error: "সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।" }); }
-      requestAnimationFrame(() => heading.current?.focus());
+      try { setResponse({ draft: d, result: await searchServices(data) }); }
+      catch { setResponse({ draft: d, result: { error: "সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।" } }); }
     });
   };
   const ready = result?.matches?.filter((m) => m.result.group === "now").length ?? 0;

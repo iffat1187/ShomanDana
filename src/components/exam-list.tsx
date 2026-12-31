@@ -26,7 +26,13 @@ export function ExamList({ exams, today }: { exams: ExamCard[]; today: string })
     setSaved(next);
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
   };
-  const most = fee.trim() ? parseWhole(fee) : null;
+  const [most, setMost] = useState<number | null>(null);
+  const invalid = Boolean(fee.trim()) && parseWhole(fee) === null;
+  function changeFee(raw: string) {
+    setFee(raw);
+    const amount = parseWhole(raw);
+    if (!raw.trim() || amount !== null) setMost(amount);
+  }
   const shown = exams.filter((e) => (!area || e.area === area) && (!from || (e.first !== null && e.first >= from)) && (most === null || (e.fee !== null && e.fee <= most)) && (!only || saved.includes(e.id)));
   const chosen = exams.filter((e) => saved.includes(e.id)).length;
   return (
@@ -34,7 +40,9 @@ export function ExamList({ exams, today }: { exams: ExamCard[]; today: string })
       <div className="card grid items-end gap-4 md:grid-cols-4">
         <SelectField label="এলাকা" name="area" empty="সব এলাকা" options={EXAM_AREAS} value={area} onChange={(e) => setArea(e.target.value)} />
         <TextField label="এই তারিখ থেকে" name="from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <TextField label="সর্বোচ্চ ফি, টাকায়" name="fee" inputMode="numeric" value={fee} onChange={(e) => setFee(e.target.value)} />
+        <TextField label="সর্বোচ্চ ফি, টাকায়" name="fee" inputMode="numeric" value={fee} onChange={(e) => changeFee(e.target.value)}
+          aria-invalid={invalid || undefined}
+          hint={invalid && <span role="alert" className="text-rust">০ বা তার বেশি পূর্ণসংখ্যা লিখুন। {most === null ? "এখন ফি দিয়ে বাছাই হচ্ছে না।" : `আগের সীমা ${taka(most)} রাখা হয়েছে।`}</span>} />
         <label className="chip"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} />শুধু আমার তালিকা, {toBangla(chosen)}টি</label>
       </div>
       <p aria-live="polite" className="font-semibold">{toBangla(shown.length)}টি পরীক্ষা{most !== null && exams.some((e) => e.fee === null) ? "। ফি লেখা নেই এমন পরীক্ষা বাদ আছে" : ""}</p>

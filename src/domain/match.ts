@@ -68,6 +68,20 @@ function capacityBlock(s: ServiceFacts, now: Date): string | null {
   }
 }
 
+// Check the provider before the family supplies a child's details.
+export function serviceAvailability(s: ServiceFacts, now: Date): Assessment {
+  return assess(s, { kind: s.kind, age: s.minAge, area: s.area, needs: [], budget: null, period: s.feePeriod }, now);
+}
+
+export type Price = Pick<ServiceFacts, "feeBdt" | "feePeriod">;
+
+export function budgetProblem(s: Price, budget: number | null, period: Period) {
+  if (!s.feeBdt || budget === null) return null;
+  if (s.feePeriod !== period) return { gap: 0, reason: "খরচের হিসাব আপনার বাজেটের সময়ের সঙ্গে মেলানো যাচ্ছে না" };
+  const gap = s.feeBdt - budget;
+  return gap > 0 ? { gap, reason: `বাজেটের চেয়ে ${taka(gap)} বেশি` } : null;
+}
+
 export function assess(s: ServiceFacts, c: Criteria, now: Date): Assessment {
   const fits: string[] = [];
   const asks: string[] = [];
@@ -87,10 +101,10 @@ export function assess(s: ServiceFacts, c: Criteria, now: Date): Assessment {
   if (s.feeBdt === null) asks.push("খরচ জানা নেই, এটি বিনা মূল্যে নাও হতে পারে");
   else if (s.feeBdt === 0) fits.push("বিনা মূল্যে");
   else if (c.budget !== null) {
-    if (s.feePeriod !== c.period) asks.push("খরচের হিসাব আপনার বাজেটের সময়ের সঙ্গে মেলানো যাচ্ছে না");
-    else if (s.feeBdt > c.budget) {
-      budgetGap = s.feeBdt - c.budget;
-      blocks.push(`বাজেটের চেয়ে ${taka(budgetGap)} বেশি`);
+    const problem = budgetProblem(s, c.budget, c.period);
+    if (problem) {
+      budgetGap = problem.gap;
+      (budgetGap ? blocks : asks).push(problem.reason);
     } else fits.push("বাজেটের মধ্যে");
   }
 

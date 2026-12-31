@@ -54,9 +54,9 @@ export const reuse = async (_: FormState, data: FormData) => mine(data, async (d
 });
 
 export const step = async (_: FormState, data: FormData) => mine(data, async (db, actor, r) => {
-  const key = r.one("step", { notice: 1, card: 1 }, "পেজটি নতুন করে খুলুন");
+  r.one("step", { notice: 1 }, "পেজটি নতুন করে খুলুন");
   r.check();
-  await exams.setStep(db, actor, r.id("entryId"), key, r.on("done"));
+  await exams.setNoticeRead(db, actor, r.id("entryId"), r.on("done"));
   return "";
 });
 
@@ -114,8 +114,9 @@ export const seen = async (_: FormState, data: FormData) => mine(data, async (db
 
 export const card = async (_: FormState, data: FormData) => mine(data, async (db, actor, r) => {
   const c = { centre: r.text("centre", "প্রবেশপত্রের কেন্দ্র লিখুন", 120), room: r.text("room", "প্রবেশপত্রের কক্ষ লিখুন", 40), reportAt: r.time("reportAt", "প্রবেশপত্রের সময় দিন") };
+  const revision = r.whole("revision", 1, 9999, "পেজটি নতুন করে খুলুন");
   r.check();
-  await exams.saveCard(db, actor, r.id("id"), c);
+  await exams.saveCard(db, actor, r.id("id"), c, revision);
   return "মিলিয়ে দেখা হয়েছে।";
 });
 

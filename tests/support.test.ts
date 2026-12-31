@@ -118,9 +118,16 @@ describe("questions and materials", () => {
     const ask = (q: string) => answer(q, all, T0);
     expect(ask("ছবি দিয়ে পড়ায় এমন স্কুল").facts.map((f) => f.title)).toHaveLength(2);
     expect(ask("ছবি দিয়ে পড়ায় এমন স্কুল").facts[0]!.checked).toBeTruthy();
-    const therapy = ask("যোগাযোগের থেরাপি");
+    expect(ask("ছেলে কাজ করে, আবার স্কুলে যেতে চায়").facts.map((f) => f.title)).toEqual(["নমনীয় সময়ে আবার পড়া শুরু"]);
+    expect(ask("পরীক্ষার শ্রুতিলেখক কোথায় পাব?").facts.map((f) => f.title)).toEqual(["পরীক্ষার শ্রুতিলেখক সহায়তা"]);
+    const therapy = ask("যোগাযোগের থেরাপি কোথায়?");
     expect(therapy.withheld.map((w) => w.title)).toContain("যোগাযোগে সহায়তা");
-    expect(therapy.facts.map((f) => f.title)).not.toContain("যোগাযোগে সহায়তা");
+    expect(therapy).toMatchObject({ type: "handoff", facts: [] });
+    expect(ask("speech therapy")).toEqual(therapy);
+    expect(ask("চলাচলের থেরাপি").facts.map((f) => f.title)).toEqual(["চলাচলে সহায়তা"]);
+    expect(ask("থেরাপি").facts).toHaveLength(1);
+    const current = all.map((s) => s.check ? { ...s, check: { ...s.check, validUntil: "2030-01-01" } } : s);
+    expect(answer("যোগাযোগের থেরাপি কোথায়?", current, T0).facts.map((f) => f.title)).toEqual(["যোগাযোগে সহায়তা"]);
     expect(ask("কোন ওষুধ দেব?")).toMatchObject({ type: "handoff", facts: [] });
     expect(ask("আজ আবহাওয়া কেমন?")).toMatchObject({ type: "handoff", facts: [] });
     expect(ask("স্কুলে শিক্ষক মারে").type).toBe("urgent");

@@ -27,7 +27,7 @@
 | S06 | Inclusive schools | Guest | `/` | P0 | A | S02 | A mainstream and specialist programme can both match the same practical need. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S07 | Therapy navigation | Guest | `/services/:id` | P0 | A | S11 | Provider details show visit steps and prevent sending on expired evidence. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S08 | Learning and fee help | Guest | `/` | P0 | A | S01 | A2 and D2 appear in their categories without promising an award. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| S09 | Explain a match | Guest | `/` | P0 | A | S13 | Cards show need fit, cost basis, date and unknowns in a consistent order. | working | tests/journey, e2e/phase1: pass 31 Dec |
+| S09 | Explain a match | Guest | `/` | P0 | A | S13 | Cards explain fit, price, date and unknowns. Editing a criterion clears stale results. A budget gap blocks consent. | working | `tests/journey.test.ts`, `e2e/phase1.spec.ts`, `e2e/audit.spec.ts` S09 passed on local build `ttT-f1M-PdhFYb-QyEiRw` |
 | S10 | No-match recovery | Guest | `/` | P0 | A | S02 | Widening an area preserves every essential support and needs user action. | working | tests/journey, e2e/phase1: pass 31 Dec |
 
 ### 2. Connect and follow up
@@ -51,20 +51,20 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S21 | Support plan | Family | `/plan` | P1 | A | S20 | School and therapy goals retain independent owners, deadlines and grants. | working | tests/support, e2e/phase2: pass 31 Dec |
 | S22 | School re-entry | Guest | `/` | P0 | A | S06 | D1 can be found without a phone, permanent address or proof of diagnosis. | working | tests/journey, e2e/phase1: pass 31 Dec |
-| S23 | School scribe request | Family | `/apply/:id` | P0 | A | S16 | B2 accepts a future exam date and writing language and reports a request only. | working | tests/journey, e2e/phase1: pass 31 Dec |
+| S23 | School scribe request | Family | `/apply/:id` | P0 | A | S16 | Only an available school accepting the exam language can receive a future request. The school still decides. | working | `tests/journey.test.ts`, `e2e/phase1.spec.ts`, `e2e/audit.spec.ts` S23 passed on local build `ttT-f1M-PdhFYb-QyEiRw` |
 | S24 | Family guidance | Family | `/plan` | P1 | A | S21 | Visit questions and vetted groups appear without a public child profile. | working | tests/support, e2e/phase2: pass 31 Dec |
 | S25 | Total cost | Family | `/plan` | P1 | B | S21 | Only confirmed support reduces the estimate and missing costs remain explicit. | working | tests/support, e2e/phase2: pass 31 Dec |
 | S26 | Safe contact | Staff | `/inbox` | P0 | C | S27 | Staff respond by structured fields without a minor's phone or direct chat. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S27 | Scope and audit | Staff | `/inbox` | P0 | B | E56 | A staff request outside its branch returns no payload and safe audit metadata. | working | tests/journey, e2e/phase1: pass 31 Dec |
 | S28 | Service gaps | Admin | `/admin` | P1 | C | S20 | Repeated attempts count one case and small groups are suppressed. | working | tests/support, e2e/phase2: pass 31 Dec |
-| S29 | Bangla assistance | Guest | `/guide` | P2 | B | S12 | An unverified answer is withheld with a human handoff and no clinical advice. | simulated | Rule-based, no AI model; tests/support, e2e/phase2: pass 31 Dec |
+| S29 | Bangla assistance | Guest | `/guide` | P2 | B | S12 | The rule-based guide checks evidence for the requested need, offers a human handoff when needed and gives no clinical advice. | simulated | `tests/support.test.ts`, `e2e/phase2.spec.ts`, `e2e/audit.spec.ts` S29 passed on local build `ttT-f1M-PdhFYb-QyEiRw` |
 | S30 | Accessible library | Guest | `/resources` | P2 | A | S12 | Only reviewed materials with usage permission can be played or opened. | working | Audio uses the device's own Bangla voice; tests/support, e2e/phase2: pass 31 Dec |
 
 ### 4. Exam planning
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | Exam discovery | Guest | `/exams` | P1 | A | S01 | Filtering by date, region and cost yields a shortlist the visitor can revisit. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E01 | Exam discovery | Guest | `/exams` | P1 | A | S01 | Visitors can filter by date, region and cost and revisit a shortlist. Invalid fees show an error and keep the last valid limit. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts`, `e2e/audit.spec.ts` E01 passed on local build `ttT-f1M-PdhFYb-QyEiRw` |
 | E02 | Notice provenance | Guest | `/exams/:id` | P1 | C | E01 | A revised deadline shows its source and the superseded deadline is identified. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E03 | Eligibility review | Candidate | `/exams/:id` | P1 | B | E02 | A missing published criterion triggers office review, never a silent pass. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E04 | First action | Candidate | `/exam-home` | P1 | A | E10 | The earliest unresolved exam task displays its owner, due time and help route. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
@@ -72,7 +72,7 @@
 | E06 | Reusable draft | Candidate | `/entries/:id` | P1 | B | E05 | Reuse carries chosen preferences but never a previous term’s approval. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E07 | Document checklist | Candidate | `/entries/:id` | P1 | A | E05 | A missing document has a corrective step without storing an actual ID image. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E08 | Fees and submission | Candidate | `/entries/:id` | P1 | A | E05 | Self-reported payment cannot change the submission state. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
-| E09 | Admit-card review | Candidate | `/entries/:id` | P1 | B | E10 | A different room is flagged without overwriting the saved schedule. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E09 | Admit-card review | Candidate | `/entries/:id` | P1 | B | E10 | Differences leave the schedule intact. Every paper must match its current notice for the step to stay complete. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts`, `e2e/audit.spec.ts` E09 passed on local build `ttT-f1M-PdhFYb-QyEiRw` |
 | E10 | Exam timetable | Candidate | `/calendar` | P1 | B | E02 | Add, edit and remove a paper while preserving other entries and extra minutes. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 
 ### 5. Scribes and approval
@@ -126,7 +126,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E41 | Timetable clash | Candidate | `/calendar` | P1 | B | E10 | Extra time is included once when comparing adjacent papers. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E42 | Public travel calculator | Guest | `/journey` | P1 | B | S01 | A signed-out visitor sees five minutes remaining in the 90-minute example. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
-| E43 | Budget gap | Candidate | `/journey` | P1 | B | E42 | BDT 620 cost and BDT 500 available show a BDT 120 shortfall. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E43 | Budget gap | Candidate | `/journey` | P1 | B | E42 | BDT 620 against BDT 500 shows a BDT 120 shortfall. Invalid amounts block the estimate and saving. Missing costs leave the balance unknown. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts`, `e2e/audit.spec.ts` E43 passed on local build `ttT-f1M-PdhFYb-QyEiRw` |
 | E44 | Travel choices | Candidate | `/journey` | P1 | A | E43 | A second route can be compared without removing an exam. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E45 | Notice diff | Officer | `/office/review` | P1 | C | E02 | Changed fields show old and new values with the original source. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E46 | Recalculation | Candidate | `/calendar` | P1 | B | E41,E45 | A revised paper rechecks adjacent journeys without invalidating unrelated exams. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |

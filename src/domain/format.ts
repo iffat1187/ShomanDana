@@ -6,8 +6,11 @@ export function toBangla(value: number | string): string {
 
 /** Accepts Bangla or English digits. Returns null for anything that is not a whole number. */
 export function parseWhole(raw: string): number | null {
-  const text = raw.trim().replace(/[০-৯]/g, (d) => String(BN.indexOf(d))).replace(/,/g, "");
-  return /^\d{1,7}$/.test(text) ? Number(text) : null;
+  const text = raw.trim().replace(/[০-৯]/g, (d) => String(BN.indexOf(d)));
+  // Allow grouped thousands and lakh/crore notation, never arbitrary punctuation.
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(text)) return null;
+  const digits = text.replace(/,/g, "");
+  return digits.length <= 7 ? Number(digits) : null;
 }
 
 export function taka(amount: number): string {

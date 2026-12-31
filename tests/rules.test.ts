@@ -9,6 +9,9 @@ describe("numbers and dates", () => {
     expect(parseWhole(" 0 ")).toBe(0);
     expect(parseWhole("-5")).toBeNull();
     expect(parseWhole("")).toBeNull();
+    expect(parseWhole("১,২০,৫০০")).toBe(120500);
+    expect(parseWhole("1,250")).toBe(1250);
+    for (const bad of ["abc", "-৬২০", "5.50", ",", "১,,২", "1,2", "12345678"]) expect(parseWhole(bad)).toBeNull();
     expect(toBangla(450)).toBe("৪৫০");
   });
   it("uses the Dhaka calendar day", () => {

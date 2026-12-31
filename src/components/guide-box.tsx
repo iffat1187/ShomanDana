@@ -1,7 +1,7 @@
 "use client";
 import { LoaderCircle, MessageCircleQuestion } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { Answer } from "@/domain/guide";
 import { askGuide } from "@/server/actions/support";
 import { TextArea } from "./fields";
@@ -11,16 +11,19 @@ const EXAMPLES = ["ছবি দিয়ে পড়ায় এমন স্
 
 export function GuideBox() {
   const [q, setQ] = useState("");
-  const [a, setA] = useState<Answer | null>(null);
+  const [response, setResponse] = useState<{ question: string; answer: Answer } | null>(null);
+  const a = response?.question === q ? response.answer : null;
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (a) heading.current?.focus(); }, [a]);
   const ask = (text: string) => {
-    if (!text.trim()) { setA(null); setError("একটি প্রশ্ন লিখুন।"); return; }
+    setResponse(null);
+    if (!text.trim()) { setError("একটি প্রশ্ন লিখুন।"); return; }
     setError("");
     start(async () => {
-      try { setA(await askGuide(text)); } catch { setA(null); setError("সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।"); }
-      requestAnimationFrame(() => heading.current?.focus());
+      try { setResponse({ question: text, answer: await askGuide(text) }); }
+      catch { setError("সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।"); }
     });
   };
   return (

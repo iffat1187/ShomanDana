@@ -50,7 +50,8 @@ export default async function CasePage({ params, searchParams }: { params: Promi
 
   const services = c.state === "needs_option" ? await listServices(db, c.kind) : [];
   const widen = q.widen === "1";
-  const options = findServices(services, c, now, { widen, exclude: failedServices(c) });
+  const options = findServices(services, c, now, { widen, exclude: failedServices(c) })
+    .filter(({ service, result }) => c.kind !== "scribe" || (result.group === "now" && c.language && service.languages.includes(c.language)));
   const school = c.kind === "scribe" ? options[0]?.service : undefined;
   const scribes = school && c.examOn && c.language && c.level
     ? findScribes(await listScribes(db, services.find((s) => s.id === school.id)!.branchId), { examOn: c.examOn, language: c.language, level: c.level }, failedScribes(c)) : [];

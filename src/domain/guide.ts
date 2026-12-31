@@ -21,6 +21,11 @@ const KIND_WORDS: Record<Kind, string[]> = {
   fee_help: ["ফি সহায়তা", "বৃত্তি", "খরচে সাহায্য", "টাকা নেই", "সাহায্যের টাকা"],
   scribe: ["শ্রুতিলেখক", "শ্রুতি লেখক", "লিখে দেওয়ার", "scribe"],
 };
+// A therapy category alone is too broad for a question about a specific need.
+const THERAPY_TOPICS = [
+  ["যোগাযোগ", "বাক্", "বাকথেরাপি", "স্পিচ", "কথা বলা", "communication", "speech"],
+  ["চলাচল", "চলাফেরা", "হাঁটা", "mobility", "walking"],
+];
 const NEED_WORDS: Record<Need, string[]> = {
   picture: ["ছবি", "কথা বলতে পারে না"], sign: ["ইশারা"], braille: ["ব্রেইল"], step_free: ["হুইলচেয়ার", "সিঁড়ি", "র‍্যাম্প", "ধাপবিহীন"],
   flexible: ["নমনীয়", "বিকেলে", "সুবিধামতো"], simple: ["সহজ পাঠ", "ধীরে"],
@@ -45,7 +50,10 @@ export function answer(question: string, services: ServiceFacts[], now: Date): A
   if (!kinds.length && !needs.length) {
     return { type: "handoff", text: "প্রশ্নটির যাচাই করা উত্তর আমাদের কাছে নেই। স্কুল, থেরাপি, বই, ফি সহায়তা বা শ্রুতিলেখক নিয়ে লিখুন, অথবা নিচের সহায়তা ডেস্কে যান।", ...none };
   }
-  const found = services.filter((s) => (!kinds.length || kinds.includes(s.kind)) && needs.every((n) => s.supports.includes(n)));
+  const topics = kinds.includes("therapy") ? THERAPY_TOPICS.filter((words) => has(q, words)) : [];
+  const found = services.filter((s) =>
+    (!kinds.length || kinds.includes(s.kind)) && needs.every((n) => s.supports.includes(n)) &&
+    (!topics.length || (s.kind === "therapy" && topics.every((words) => has(s.title.normalize("NFC").toLowerCase(), words)))));
   const good = found.filter((s) => !standingBlocks(s, now).length);
   const withheld = found.filter((s) => standingBlocks(s, now).length).map((s) => ({ title: s.title, reason: standingBlocks(s, now)[0]! }));
   if (!good.length) {
