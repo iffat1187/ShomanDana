@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { cookies } from "next/headers";
 import { HeroScene, KIND_SCENES, Stitch } from "@/components/art/scenes";
 import { Finder } from "@/components/finder";
+import { currentActor } from "@/server/auth";
 
 const STEPS = [
   ["খুঁজুন", "বয়স, এলাকা আর দরকারি সুবিধা বলুন। কেন মিলল আর কী জানা নেই, দুটোই দেখবেন।"],
@@ -13,6 +14,7 @@ const STEPS = [
 
 export default async function Home() {
   const lang = (await cookies()).get("sd_lang")?.value === "en" ? "en" : "bn";
+  const actor = await currentActor();
   return (
     <>
       <section className="relative isolate overflow-hidden bg-(--a-sky)">
@@ -23,7 +25,7 @@ export default async function Home() {
           <p className="mt-5"><a href="#find" className="btn btn-main">খোঁজা শুরু করুন<ArrowDown aria-hidden className="size-5" /></a></p>
         </div>
       </section>
-      <div id="find" className="wrap mt-10 scroll-mt-4"><Finder lang={lang} /></div>
+      <div id="find" className="wrap mt-10 scroll-mt-4"><Finder lang={lang} canPick={!actor || actor.role === "family"} /></div>
       <Stitch className="mx-auto mt-16" />
 
       <section className="wrap mt-8" aria-labelledby="how">

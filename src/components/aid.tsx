@@ -30,7 +30,7 @@ export function saveAid(school: string, change: Partial<Aid> | Draft) {
 /** Shown only when the fee alone stands in the way. */
 export function CostGap({ service, gap, draft, widened, lang = "bn" }: { service: ServiceFacts; gap: number; draft: Draft; widened?: boolean; lang?: "bn" | "en" }) {
   return (
-    <div className="grid basis-full gap-2 rounded-xl bg-sand p-3.5">
+    <div className="order-first grid basis-full gap-2 rounded-xl bg-sand p-3.5">
       <p className="font-bold">{lang === "en" ? `${taka(gap)} more needed ${service.feePeriod === "month" ? "each month" : "once"}` : costGapText(gap, service.feePeriod)}</p>
       <Link href={`/aid/${service.id}`} className="btn btn-main btn-small justify-self-start" onClick={() => {
         writeTab("back", { id: service.id, widened } satisfies Back);

@@ -3,14 +3,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form";
 import { dhakaDay } from "@/domain/format";
-import { findServices, serviceAvailability, type Match } from "@/domain/match";
+import { COMPARE_MAX } from "@/domain/compare";
+import { assess, findServices, serviceAvailability, type Criteria, type Match } from "@/domain/match";
 import { AREAS, KINDS, LANGUAGES, NEEDS, PERIODS, SHARED_FIELDS, STUDENT_LEVELS } from "@/domain/options";
 import { findScribes, type ScribeMatch } from "@/domain/scribe";
 import { actionActor } from "../auth";
-import { listScribes, listServices } from "../catalogue";
+import { getService, listScribes, listServices, type Service } from "../catalogue";
 import { getDb } from "../db";
 import { Refusal } from "../errors";
-import { Reader, attempt } from "../form";
+import { Reader, attempt, isId } from "../form";
 import { confirmOutcome, revokeRequest, sendRequest, type NewNeed } from "../requests";
 
 const AGE = "০ থেকে ১৭ বছরের মধ্যে বয়স লিখুন";
@@ -18,24 +19,41 @@ const BUDGET = "টাকার অঙ্ক শুধু সংখ্যায�
 
 export type SearchResult = { matches?: Match[]; widened?: boolean; error?: string; fields?: Record<string, string> };
 
-/** Public search. Nothing typed here is stored or logged. */
-export async function searchServices(data: FormData): Promise<SearchResult> {
-  const r = new Reader(data);
-  const kind = r.maybe("kind", KINDS) ?? null;
-  const age = data.get("age") ? r.whole("age", 0, 17, AGE) : null;
-  const area = r.maybe("area", AREAS) ?? null;
-  const needs = r.many("needs", NEEDS);
-  const budget = r.maybeWhole("budget", BUDGET);
-  const period = r.maybe("period", PERIODS) ?? "month";
-  const widen = r.on("widen");
+type Asked = { criteria: Criteria } | { error: string; fields?: Record<string, string> };
+function readSearch(r: Reader, data: FormData): Asked {
+  const criteria: Criteria = {
+    kind: r.maybe("kind", KINDS) ?? null, age: data.get("age") ? r.whole("age", 0, 17, AGE) : null, area: r.maybe("area", AREAS) ?? null,
+    needs: r.many("needs", NEEDS), budget: r.maybeWhole("budget", BUDGET), period: r.maybe("period", PERIODS) ?? "month",
+  };
   try {
     r.check();
+    return { criteria };
   } catch (error) {
     if (error instanceof Refusal) return { error: error.message, fields: error.fields };
     throw error;
   }
-  const all = await listServices(await getDb(), kind ?? undefined);
-  return { matches: findServices(all, { kind, age, area, needs, budget, period }, new Date(), { widen }), widened: widen };
+}
+
+/** Public search. Nothing typed here is stored or logged. */
+export async function searchServices(data: FormData): Promise<SearchResult> {
+  const r = new Reader(data);
+  const asked = readSearch(r, data);
+  if ("error" in asked) return asked;
+  const all = await listServices(await getDb(), asked.criteria.kind ?? undefined), widen = r.on("widen");
+  return { matches: findServices(all, asked.criteria, new Date(), { widen }), widened: widen };
+}
+
+export type CompareResult = { matches?: { service: Service; result: Match["result"] }[]; error?: string; fields?: Record<string, string> };
+
+/** Facts and suitability are read again each time, so an old choice never shows an old answer. */
+export async function compareServices(data: FormData): Promise<CompareResult> {
+  const asked = readSearch(new Reader(data), data);
+  if ("error" in asked) return asked;
+  const ids = [...new Set(data.getAll("ids").filter(isId))].slice(0, COMPARE_MAX);
+  const db = await getDb(), now = new Date();
+  const found = (await Promise.all(ids.map((id) => getService(db, id)))).filter((s) => s !== null);
+  if (new Set(found.map((s) => s.kind)).size > 1) return { error: "একই ধরনের সেবা তুলনা করা যায়।" };
+  return { matches: found.map((service) => ({ service, result: assess(service, asked.criteria, now) })) };
 }
 
 export type ScribeResult = { found?: ScribeMatch[]; serviceId?: string; error?: string; fields?: Record<string, string> };

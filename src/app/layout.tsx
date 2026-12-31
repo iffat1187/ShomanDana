@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LogIn, LogOut, Menu } from "lucide-react";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
+import { CompareTray } from "@/components/compare";
 import { NavLink } from "@/components/nav-link";
 import { TabGuard } from "@/components/tab";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -55,6 +56,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+        {(!actor || actor.role === "family") && <CompareTray />}
         <footer className="no-print mt-14 border-t border-line bg-card">
           <div className="wrap flex flex-wrap justify-between gap-x-10 gap-y-3 py-7 text-[.95rem] text-soft">
             <p className="max-w-xl">সমান ডানা একটি হ্যাকাথন প্রোটোটাইপ। এখানকার প্রতিষ্ঠান, মানুষ ও খরচ সবই কাল্পনিক। এটি চিকিৎসা বা আইনি পরামর্শ দেয় না।</p>

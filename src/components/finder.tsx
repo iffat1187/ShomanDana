@@ -8,6 +8,7 @@ import { AREAS, KINDS, NEEDS, PERIODS, keysOf, type Need } from "@/domain/option
 import { searchServices, type SearchResult } from "@/server/actions/family";
 import { keep } from "./theme-toggle";
 import { CostGap } from "./aid";
+import { CompareButton } from "./compare";
 import { readDraft, saveDraft, searchForm, type Draft } from "./draft";
 import { Choices, SelectField, TextField } from "./fields";
 import { KIND_SCENES } from "./art/scenes";
@@ -26,7 +27,7 @@ const TEXT = {
 
 const BLANK: Draft = { kind: "", age: "", area: "", needs: [], budget: "", period: "month" };
 
-export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
+export function Finder({ lang: initial = "bn", canPick = false }: { lang?: "bn" | "en"; canPick?: boolean }) {
   const [lang, setLang] = useState(initial);
   const [step, setStep] = useState<number | null>(null);
   const [d, setD] = useState<Draft>(BLANK);
@@ -41,7 +42,7 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
   const target = useRef("");
 
   const search = (widen = false, answers = d) => {
-    saveDraft(answers);
+    saveDraft(answers); writeTab("wide", widen);
     start(async () => {
       try { setResponse({ draft: answers, result: await searchServices(searchForm(answers, widen)) }); }
       catch { setResponse({ draft: answers, result: { error: "সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।" } }); }
@@ -150,6 +151,7 @@ export function Finder({ lang: initial = "bn" }: { lang?: "bn" | "en" }) {
         {result?.matches?.map((m) => (
           <ResultCard key={m.service.id} match={m} href={`/services/${m.service.id}`} onLeave={() => leave(m.service.id)}>
             {costGap(m.result) > 0 && <CostGap service={m.service} gap={costGap(m.result)} draft={d} widened={result.widened} lang={lang} />}
+            {canPick && <CompareButton service={m.service} lang={lang} />}
           </ResultCard>
         ))}
         {result?.matches && !result.widened && d.area && ready === 0 && (

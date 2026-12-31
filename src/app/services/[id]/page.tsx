@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CompareButton } from "@/components/compare";
 import { RequestLink } from "@/components/request-link";
 import { KIND_SCENES } from "@/components/art/scenes";
 import { SelectField, TextArea } from "@/components/fields";
@@ -82,6 +83,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
             <RequestLink service={s} />
           )}
           {open && s.kind === "scribe" && <Link href="/scribes" className="btn btn-line">আগে শ্রুতিলেখক দেখুন</Link>}
+          {(!actor || family) && <CompareButton service={{ id: s.id, title: s.title, kind: s.kind }} />}
           <Link href="/#find" className="link">অন্য সেবা দেখুন</Link>
           {s.check && <p className="border-t border-line pt-3 text-[.93rem] text-soft">প্রমাণ দেখা হয়েছে {showDay(s.check.checkedAt)}, মেয়াদ {showDay(s.check.validUntil)} পর্যন্ত। যাচাইয়ের আওতা: {s.check.scope}।</p>}
         </aside>

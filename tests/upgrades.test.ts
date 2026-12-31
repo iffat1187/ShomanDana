@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { compareRows, differs, mixedPeriods } from "@/domain/compare";
 import { assess, costGap, costGapText, findServices, type Criteria, type ServiceFacts } from "@/domain/match";
 import { T0 } from "./helpers";
 
@@ -31,5 +32,24 @@ describe("H1 the missing amount", () => {
   it("never opens the school while the budget is short", () => {
     const [m] = findServices([base], need, T0);
     expect(m!.result.group).toBe("blocked");
+  });
+});
+
+describe("H3 the comparison", () => {
+  const facts = { ...base, entrance: null, route: "পাকা", toilet: null };
+  const item = (s: Partial<ServiceFacts>) => { const service = { ...facts, ...s }; return { service, result: assess(service, need, T0) }; };
+  it("keeps present, absent and unknown apart, and never calls an unknown price free", () => {
+    const rows = compareRows([item({}), item({ feeBdt: null, supports: [], missing: ["picture"] })], T0);
+    const row = (label: string) => rows.find((r) => r.label === label)!;
+    expect(row("ছবি দিয়ে যোগাযোগ").cells.map((c) => c.state)).toEqual(["yes", "no"]);
+    expect(row("ব্রেইল").cells.map((c) => c.state)).toEqual(["unknown", "unknown"]);
+    expect(row("খরচ").cells[1]).toEqual({ text: "জানা নেই, বিনা মূল্যে ধরে নেবেন না", state: "unknown" });
+    expect(row("ঢোকার পথ").cells[0]!.state).toBe("unknown");
+    expect(differs(row("ব্রেইল"))).toBe(false);
+    expect(differs(row("খরচ"))).toBe(true);
+  });
+  it("warns before a monthly fee stands beside a one-time fee", () => {
+    expect(mixedPeriods([base, { ...base, feePeriod: "once" }])).toBe(true);
+    expect(mixedPeriods([base, { ...base, feePeriod: "once", feeBdt: 0 }])).toBe(false);
   });
 });

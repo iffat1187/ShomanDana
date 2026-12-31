@@ -78,3 +78,50 @@ test("H1 the fee question survives sign-in, needs new consent and is a case of i
   await page.goto("/");
   await expect(page.getByLabel("সর্বোচ্চ খরচ, টাকায়")).toHaveValue("");
 });
+
+test("H3 two schools side by side, at two budgets, with the search kept", async ({ page }) => {
+  await findSchool(page, "500");
+  await page.getByRole("button", { name: /তুলনায় যোগ করুন.*সাধারণ ক্লাস/ }).click();
+  await expect(page.getByText("আরও একটি বাছুন")).toBeVisible();
+  // The choice survives a visit to another service page.
+  await card(page, SCHOOL_B).getByRole("link", { name: /বিস্তারিত দেখুন/ }).click();
+  await expect(page).toHaveURL(/\/services\//);
+  await page.getByRole("button", { name: /তুলনায় যোগ করুন/ }).click();
+  await page.getByRole("link", { name: "তুলনা করুন" }).click();
+  const table = page.getByRole("table", { name: "বাছা সেবাগুলোর তুলনা" });
+  await expect(table.getByRole("columnheader")).toHaveCount(2);
+  await expect(table.getByText("এখন আবেদন")).toHaveCount(2);
+  await expect(table.getByRole("row", { name: /^ব্রেইল/ })).toBeVisible();
+  await page.getByLabel("যা আলাদা").check();
+  await expect(table.getByRole("row", { name: /^ব্রেইল/ })).toHaveCount(0);
+  await expect(table.getByRole("row", { name: /^খরচ/ })).toContainText("মাসে ৪৫০ টাকা");
+  await expect(table.getByRole("link", { name: /^অনুরোধ করুন/ })).toHaveCount(2);
+
+  await page.getByRole("link", { name: "খোঁজার ফলে ফিরুন" }).click();
+  await expect(page.locator("#results")).toBeVisible();
+  await expect(page.getByLabel("ছবি দিয়ে যোগাযোগ")).toBeChecked();
+  await page.getByLabel("সর্বোচ্চ খরচ, টাকায়").fill("400");
+  await page.getByRole("link", { name: "তুলনা করুন" }).click();
+  await expect(table.getByText("প্রতি মাসে আরও ৫০ টাকা লাগবে")).toHaveCount(1);
+  await expect(table.getByRole("link", { name: /^অনুরোধ করুন/ })).toHaveCount(1);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await noSideScroll(page);
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await page.getByRole("button", { name: /^সরিয়ে দিন/ }).first().click();
+  await expect(page.getByText("তুলনার জন্য অন্তত দুটি সেবা লাগে")).toBeVisible();
+});
+
+test("H3 another kind of service is refused with a reason, and signing out clears the list", async ({ page }) => {
+  await signIn(page, "family1");
+  await findSchool(page, "500");
+  await page.getByRole("button", { name: /তুলনায় যোগ করুন.*সাধারণ ক্লাস/ }).click();
+  await page.getByRole("radio", { name: /আবার স্কুলে ফেরা/ }).check();
+  await page.getByLabel("ছবি দিয়ে যোগাযোগ").uncheck();
+  await page.getByRole("button", { name: "সেবা খুঁজুন" }).click();
+  await page.getByRole("button", { name: /তুলনায় যোগ করুন.*নমনীয়/ }).click();
+  await expect(page.getByText("একই ধরনের সেবা তুলনা করা যায়।", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "বের হোন" }).click();
+  await expect(page.getByText("আপনি বের হয়ে গেছেন।")).toBeVisible();
+  await expect(page.getByRole("region", { name: "তুলনার তালিকা" })).toHaveCount(0);
+});
