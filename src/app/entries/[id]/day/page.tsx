@@ -26,7 +26,7 @@ export default async function Day({ params }: { params: Promise<{ id: string }> 
         const c = centres.find((x) => x.id === p.centreId)!;
         const parts = [["কোন গেট", c.gate], ["কক্ষ পর্যন্ত পথ", c.path], ["ঢালু পথ", c.ramp], ["শৌচাগার", c.toilet]] as const;
         return (
-          <section key={p.id} className="card grid gap-4"><div><h2>{p.title}</h2><p>{showDayTime(p.reportAt)}-এর মধ্যে পৌঁছান · {c.name}, {p.place} · দেখা করার জায়গা: {p.meeting}</p></div>
+          <section key={p.id} className="card grid gap-4"><div><h2>{p.title}</h2><p>{showDayTime(p.reportAt)}-এর মধ্যে পৌঁছান · {c.name}, {p.place} · দেখা করার জায়গা: {p.meeting || "এখনো জানানো হয়নি"}</p></div>
             <ul className="grid gap-3 sm:grid-cols-2">{parts.map(([label, text]) => <li key={label} className="border-t border-line pt-2"><p className="flex flex-wrap items-center justify-between gap-2"><strong>{label}</strong><Badge tone={text ? "good" : "warn"}>{text ? "দেখা হয়েছে" : "জানা নেই"}</Badge></p><p className={text ? "" : "text-soft"}>{text ?? "কেউ দেখে আসেনি। অফিসে আগে জেনে নিন।"}</p></li>)}</ul>
             <p className="text-[.93rem] text-soft">{c.checkedOn ? `কেন্দ্র দেখা হয়েছে ${showDay(c.checkedOn)}` : "এই কেন্দ্র এখনো কেউ দেখেনি"}</p></section>
         );

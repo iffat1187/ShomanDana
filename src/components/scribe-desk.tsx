@@ -1,3 +1,4 @@
+import { AgreementBadge, CompareTable } from "@/components/agreement";
 import { BookingBadge } from "@/components/duty";
 import { Choices, SelectField, TextArea, TextField } from "@/components/fields";
 import { ActionForm } from "@/components/form";
@@ -7,6 +8,8 @@ import { showDay, showDayTime, showTime, toBangla, toDhakaInput } from "@/domain
 import { LANGUAGES, SCRIBE_LEVELS } from "@/domain/options";
 import { EXERCISES, PAIR_ROLES, type PairRole } from "@/domain/pairing";
 import { decide, end, gap as saveGap, invite, invitePlan, meeting, startHandover } from "@/server/actions/scribes";
+import { open as openAgreement } from "@/server/actions/agreements";
+import type { OfficeAgreement } from "@/server/agreements";
 import type { Booking, Case, LogRow } from "@/server/scribes";
 
 const live = (b: Booking) => ["invited", "accepted", "approved"].includes(b.state);
@@ -17,7 +20,7 @@ export function needsOffice(c: Case) {
 }
 const EVENTS: Record<string, string> = { invited: "আমন্ত্রণ", accepted: "রাজি", declined: "পারবেন না", withdrawn: "দায়িত্ব ছাড়া", approved: "অনুমোদন", returned: "আবার উত্তর চাওয়া", refused: "অনুমোদন নয়", ended: "জুটি শেষ", reopened: "সময় বা জায়গা বদল", handover_asked: "বিকল্পকে প্রধান করার প্রস্তাব", handover_yes: "প্রস্তাবে রাজি", handover_no: "প্রস্তাবে রাজি নন", handover_done: "বিকল্প এখন প্রধান" };
 
-export function ScribeDesk({ cases, history }: { cases: Case[]; history: LogRow[] }) {
+export function ScribeDesk({ cases, history, agreements }: { cases: Case[]; history: LogRow[]; agreements: OfficeAgreement[] }) {
   if (!cases.length) return <Empty title="কেউ শ্রুতিলেখক চাননি"><p>পরীক্ষার্থী পছন্দ জানালে এখানে আসবে।</p></Empty>;
   const papers = [...new Set(cases.map((c) => c.paperId))].map((id) => cases.filter((c) => c.paperId === id));
   return (
@@ -32,14 +35,14 @@ export function ScribeDesk({ cases, history }: { cases: Case[]; history: LogRow[
           {plan.length > 1 && <div className="card grid gap-3 !border-teal"><h3>সবার জন্য একসঙ্গে ভাগ</h3><p>আগে সবাইকে একজন প্রধান দেওয়ার চেষ্টা, তারপর বাকিদের থেকে বিকল্প।</p>
             <ul>{plan.map((c) => <li key={c.entryPaperId}><strong>{c.reference}</strong>: প্রধান {code(c, c.plan.primary!)}{c.plan.standby ? `, বিকল্প ${code(c, c.plan.standby)}` : ", বিকল্প নেই"}{c.nomination.primaryId && c.nomination.primaryId !== c.plan.primary && " (পরীক্ষার্থীর প্রথম পছন্দ নয়)"}</li>)}{without.map((c) => <li key={c.entryPaperId} className="text-rust"><strong>{c.reference}</strong>: উপযুক্ত কেউ নেই</li>)}</ul>
             <ActionForm action={invitePlan} small submit="এভাবে আমন্ত্রণ পাঠান" hidden={{ paperId: p.paperId }} /></div>}
-          <div className="grid items-start gap-5 lg:grid-cols-2">{group.map((c) => <CaseCard key={c.entryPaperId} c={c} history={history} />)}</div>
+          <div className="grid items-start gap-5 lg:grid-cols-2">{group.map((c) => <CaseCard key={c.entryPaperId} c={c} history={history} agreements={agreements} />)}</div>
         </section>
       );
     })}</div>
   );
 }
 
-function CaseCard({ c, history }: { c: Case; history: LogRow[] }) {
+function CaseCard({ c, history, agreements }: { c: Case; history: LogRow[]; agreements: OfficeAgreement[] }) {
   const open = (["primary", "standby"] as const).filter((r) => !roleOf(c, r));
   const fit = c.suggestions.filter((s) => !s.match.blocks.length), not = c.suggestions.filter((s) => s.match.blocks.length);
   const past = history.filter((h) => c.bookings.some((b) => b.id === h.bookingId));
@@ -48,7 +51,7 @@ function CaseCard({ c, history }: { c: Case; history: LogRow[] }) {
       <p className="text-soft">{showTime(c.reportAt)} থেকে {showTime(finishOf(c))}{c.extra > 0 && `, বাড়তি ${toBangla(c.extra)} মিনিটসহ`} · {LANGUAGES[c.language]}{c.nomination.officeHelp && " · অফিসের সাহায্য চেয়েছে"}</p>
       {c.changes.map((k) => <Notice key={k.bookingId} tone="warn" title="পরীক্ষার্থী গোপনে বদল চেয়েছে"><p>{k.reason}</p><p>শ্রুতিলেখককে কারণ বলবেন না।</p></Notice>)}
       {c.gap && <Notice tone="bad" title="প্রধান শ্রুতিলেখক নেই"><p>{c.gap.note}</p><p>পরীক্ষার্থীকে পরের খবর: {showDayTime(c.gap.nextUpdateAt)}</p></Notice>}
-      {c.bookings.filter(live).map((b) => <BookingRow key={b.id} b={b} c={c} />)}
+      {c.bookings.filter(live).map((b) => <BookingRow key={b.id} b={b} c={c} agreement={agreements.find((a) => a.bookingId === b.id)} />)}
       {open.length > 0 && (fit.length > 0 || open.includes("primary")) && (
         <details open={open.includes("primary") || fit.some((s) => s.wish === "standby")}><summary className="font-bold">উপযুক্ত {toBangla(fit.length)}জন</summary>
           <ul className="mt-3 grid gap-4">{fit.map((s) => (
@@ -63,7 +66,7 @@ function CaseCard({ c, history }: { c: Case; history: LogRow[] }) {
   );
 }
 
-function BookingRow({ b, c }: { b: Booking; c: Case }) {
+function BookingRow({ b, c, agreement: a }: { b: Booking; c: Case; agreement?: OfficeAgreement }) {
   const review = c.rule === null;
   const m = c.meetings.find((x) => x.bookingId === b.id);
   const lonely = b.role === "standby" && b.state === "approved" && !c.bookings.some((x) => x.role === "primary" && live(x));
@@ -75,8 +78,12 @@ function BookingRow({ b, c }: { b: Booking; c: Case }) {
         <SelectField id={`d${b.id}`} label="সিদ্ধান্ত" name="state" empty="বেছে নিন" options={{ approved: "এই পরীক্ষার জন্য অনুমোদন", returned: "আবার উত্তর চাই", refused: "অনুমোদন নয়" }} />
         <TextField id={`n${b.id}`} label="কারণ" name="note" hint={review ? "নিয়ম প্রকাশ হয়নি, তাই কী দেখে সিদ্ধান্ত নিলেন লিখুন" : "অনুমোদন না দিলে বা আবার উত্তর চাইলে লিখুন"} />
         <Choices legend="নিয়ম বা প্রমাণ জানা না থাকলে" name="checked" options={{ yes: "আমি নিজে যাচাই করেছি" }} /></ActionForm>}
-      {b.state === "approved" && <p className="text-[.95rem]">{b.officeNote && `“${b.officeNote}” · `}{b.rule} · {b.decidedAt && showDayTime(b.decidedAt)}</p>}
+      {b.state === "approved" && <p className="text-[.95rem]">{b.officeNote && `“${b.officeNote}” · `}{b.rule && `${b.rule} · `}{b.decidedAt && showDayTime(b.decidedAt)}</p>}
       {lonely && (b.handoverAt ? <Notice title="দুজনের উত্তরের অপেক্ষা"><p>শ্রুতিলেখক: {b.scribeYesAt ? "রাজি" : "উত্তর বাকি"} · পরীক্ষার্থী: {b.candidateYesAt ? "রাজি" : "উত্তর বাকি"}</p></Notice> : <ActionForm action={startHandover} small submit="বিকল্পকে প্রধান হতে বলুন" hidden={{ id: b.id }} />)}
+      {b.state === "approved" && <div className="grid gap-3 border-t border-line pt-3"><p className="flex flex-wrap items-center gap-2"><strong>নির্ভুল</strong>{a ? <><AgreementBadge a={a} />{a.live && a.state === "answering" && <span className="text-soft">{toBangla(a.sent)}/২ জন উত্তর দিয়েছেন</span>}</> : <span className="text-soft">যাচাই খোলা হয়নি</span>}</p>
+        {a?.live && a.state === "review" && <p>বিজ্ঞপ্তিতে যা নেই তা <strong>বিজ্ঞপ্তি ও সংশোধন</strong> থেকে প্রকাশ করুন, তারপর নতুন যাচাই খুলুন।</p>}
+        {a?.live && a.closed && a.state !== "done" && <CompareTable rows={a.closed} one="পরীক্ষার্থী" two="শ্রুতিলেখক" />}
+        {!a?.live && <ActionForm action={openAgreement} small tone="line" submit={<>দুজনের যাচাই খুলুন<span className="sr-only">: {b.scribe}</span></>} hidden={{ bookingId: b.id }} />}</div>}
       {b.state === "approved" && <details><summary className="btn btn-line btn-small w-fit">{m ? `অনুশীলন ${showDay(m.at)}${m.doneAt ? ", হয়েছে" : ""}` : "অনুশীলন ঠিক করুন"}</summary>
         <ActionForm className="mt-3 grid gap-3" action={meeting} small submit="অনুশীলন রাখুন" hidden={{ id: b.id }}><SelectField id={`x${b.id}`} label="কী অনুশীলন" name="exercise" options={EXERCISES} defaultValue={m?.exercise} /><TextField id={`t${b.id}`} label="কখন" name="at" type="datetime-local" defaultValue={m && toDhakaInput(m.at)} /><TextField id={`l${b.id}`} label="কোথায়" name="place" defaultValue={m?.place ?? "স্কুল খ, সম্পদকক্ষ"} /><TextField id={`v${b.id}`} label="তত্ত্বাবধানে" name="supervisor" defaultValue={m?.supervisor ?? "স্কুলের সহায়তা শিক্ষক"} /></ActionForm></details>}
       <details><summary className="link w-fit">জুটি শেষ করুন</summary><ActionForm className="mt-3 grid gap-3" action={end} small tone="risk" submit="শেষ করুন" hidden={{ id: b.id }} confirm={`${b.scribe} আর ${c.title} লিখবেন না`} /></details>

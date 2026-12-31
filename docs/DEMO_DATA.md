@@ -70,7 +70,7 @@ Each row specifies Given, When and Then. Use an independent baseline unless the 
 | T14 | A · S10 | Require unsupported step-free route on A1 variant and unknown on B1. | No confirmed fit. Widening area retains all requirements. | Not run |
 | T15 | C · S05, S22 | Guest without phone finds D1. W1 has no assignment. | Public institutional help is available. W1 cannot submit for the child. | Not run |
 | T16 | B · E15–E19 | Compare P1 with R1 and R2. Accept R2 without officer action. | R1 blocked by overlap. R2 pending approval. | Passed locally, `tests/scribes.test.ts` and `e2e/phase4.spec.ts` |
-| T17 | C · E21–E28 | Submit only one 14:00 answer, then both and correct. Change room revision. | Pending values hidden. Shared mistake caught. Two confirmations expire after change. | Not run |
+| T17 | C · E21–E28 | Submit only one 14:00 answer, then both and correct. Change room revision. | Pending values hidden. Shared mistake caught. Two confirmations expire after change. | Passed locally, `tests/agreements.test.ts` and `e2e/phase5.spec.ts` |
 | T18 | B · E41–E43 | Use the travel example and 620 cost with 500 funds. | Five minutes remain and BDT 120 is missing. | Passed locally, `tests/exams.test.ts` and `e2e/phase3.spec.ts` |
 | T19 | C · E36–E40 | Withdraw a scribe for one shift without an approved replacement. | Other shifts remain and the gap goes to O1. No automatic handover. | Passed locally, `tests/scribes.test.ts` and `e2e/phase4.spec.ts` |
 | T20 | B · S20, S28 | Compare a same-day case with a separate cohort of ten mature cases and four timely starts. | First rate unavailable. Second is 40%, irrespective of repeat attempts. | Not run |

@@ -98,7 +98,7 @@ describe("T16 invitation, answer and approval", () => {
     await expect(rule(p1, { state: "refused" })).rejects.toEqual(denied(422));
     await rule(p1);
     expect((await get(p1))).toMatchObject({ state: "approved", rule: expect.stringContaining("২০২৫") });
-    expect((await s.bookingHistory(db, o1)).map((h) => h.event)).toEqual(["invited", "invited", "accepted", "approved"]);
+    expect((await s.bookingHistory(db, o1)).filter((h) => h.bookingId === p1 || h.bookingId === p3).map((h) => h.event)).toEqual(["invited", "invited", "accepted", "approved"]);
     await expect(s.bookingHistory(db, o2)).resolves.toEqual([]);
   });
   it("accepting twice at once cannot fill the same time", async () => {

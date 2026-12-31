@@ -1,4 +1,5 @@
 import { BookingBadge } from "@/components/duty";
+import { AgreementLink } from "@/components/agreement";
 import { SelectField, TextArea, Choices } from "@/components/fields";
 import { ActionForm } from "@/components/form";
 import { Badge, Notice } from "@/components/ui";
@@ -6,10 +7,11 @@ import { showDay, showDayTime, toBangla } from "@/domain/format";
 import { LANGUAGES, SCRIBE_LEVELS } from "@/domain/options";
 import { EXERCISES, PAIR_ROLES, SKILLS } from "@/domain/pairing";
 import { askChange, handover, meetingDone, nominate } from "@/server/actions/scribes";
+import type { AgreementLine } from "@/server/agreements";
 import type { pairing } from "@/server/scribes";
 
 /** The candidate's view of who may write for them, paper by paper. */
-export function ScribePart({ entryId, data, now }: { entryId: string; data: Awaited<ReturnType<typeof pairing>>; now: Date }) {
+export function ScribePart({ entryId, data, now, agreements }: { entryId: string; agreements: AgreementLine[]; data: Awaited<ReturnType<typeof pairing>>; now: Date }) {
   const { papers, nomination, bookings, gaps, meetings, changeAsked, choices } = data;
   if (!papers.length) return null;
   const names = Object.fromEntries(choices.map((c) => [c.id, `${c.code}, ${SCRIBE_LEVELS[c.level]}, ${c.languages.map((l) => LANGUAGES[l]).join(" ও ")}`]));
@@ -41,6 +43,7 @@ export function ScribePart({ entryId, data, now }: { entryId: string; data: Awai
                   {b.handoverAt && !b.candidateYesAt && <div className="rounded-xl border-2 border-amber p-4"><p className="mb-3 font-bold">{b.scribe} এখন প্রধান হিসেবে লিখবেন?</p><ActionForm action={handover} small submit="জানান" hidden={{ id: b.id }}><Choices legend="আপনার উত্তর" name="answer" type="radio" options={{ yes: "রাজি", no: "অন্য কাউকে চাই" }} /></ActionForm></div>}
                   {b.handoverAt && b.candidateYesAt && <Notice><p>আপনি রাজি হয়েছেন। শ্রুতিলেখকের উত্তর বাকি।</p></Notice>}
                   {m && <Notice tone={m.doneAt ? "good" : "plain"} title={m.doneAt ? "অনুশীলন হয়েছে" : `অনুশীলন ${showDayTime(m.at)}`}><p>{EXERCISES[m.exercise]}। {m.place}, তত্ত্বাবধানে {m.supervisor}।</p>{!m.doneAt && m.at <= now && <div className="mt-2"><ActionForm action={meetingDone} small tone="line" submit="অনুশীলন হয়েছে" hidden={{ id: b.id }} /></div>}</Notice>}
+                  {b.state === "approved" && <AgreementLink a={agreements.find((a) => a.bookingId === b.id)} />}
                   {changeAsked.includes(b.id) ? <p className="text-soft">বদলের কথা অফিস জেনেছে। শ্রুতিলেখককে জানানো হয়নি।</p> : b.state === "approved" && (
                     <details><summary className="btn btn-line btn-small w-fit">গোপনে বদল চাই<span className="sr-only">: {p.title}, {PAIR_ROLES[b.role]}</span></summary><ActionForm className="mt-3 grid gap-3" action={askChange} tone="line" submit="শুধু অফিসকে জানান" hidden={{ id: b.id }}><TextArea id={`r${b.id}`} label="কেন বদলাতে চান" name="reason" rows={2} hint="শ্রুতিলেখক এটি কখনো দেখবেন না" /></ActionForm></details>)}
                 </div>

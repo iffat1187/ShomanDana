@@ -12,7 +12,12 @@ export async function signIn(page: Page, username: string) {
 
 /** Nothing on the page may be wider than the screen. */
 export async function noSideScroll(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const wide = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= width) return [];
+    return [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > width).map((e) => `${e.tagName} ${e.className} ${e.textContent?.slice(0, 40)}`);
+  });
+  expect(wide).toEqual([]);
 }
 
 export function inDays(n: number, time?: string): string {

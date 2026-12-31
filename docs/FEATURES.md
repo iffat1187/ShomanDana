@@ -10,7 +10,7 @@
 | Exam and shared | 2 | 49 | 9 | 60 |
 | All | 22 | 57 | 11 | 90 |
 
-- Owner A 36, B 29, C 25. Now: 66 working, 1 simulated, 0 in progress, 23 planned, 0 blocked.
+- Owner A 36, B 29, C 25. Now: 76 working, 1 simulated, 0 in progress, 13 planned, 0 blocked.
 - P0 is the five-hour target. P1 and P2 are staged extensions. E56 and E59 are shared foundations. The full admin reset panel E58 is later, while manually prepared sample logins and controlled test setup belong in P0.
 - Update a row only after observing evidence. Use `in progress` with gaps for partial work, `working` with a reproducible passing test, `simulated` for a substitute outside action and `blocked` with cause and owner. Working internal behavior on fixtures is possible. Never describe a simulated outside event as real.
 - Record evidence as a test ID, result and release or local build reference without credentials. Keep totals synchronized after edits. A hyphen in Needs means no feature prerequisite.
@@ -94,16 +94,16 @@
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E21 | Bound invitation | Officer | `/office/review` | P1 | C | E19 | Only the two assigned participants can open a current agreement session. | planned | Pending |
-| E22 | Independent input | Candidate | `/agreements/:id` | P1 | B | E21 | A participant cannot read the other's pending values in the response. | planned | Pending |
-| E23 | Five details | Candidate | `/agreements/:id` | P1 | A | E22 | Date, start, centre, room and meeting point are collected separately. | planned | Pending |
-| E24 | Three-way comparison | Officer | `/office/review` | P1 | B | E23 | Two 14:00 answers against an office time of 10:00 require correction. | planned | Pending |
-| E25 | Named mismatch | Candidate | `/agreements/:id` | P1 | A | E24 | A closed round describes each discrepancy in words alongside the office value. | planned | Pending |
-| E26 | Targeted correction | Candidate | `/agreements/:id` | P1 | B | E25 | Only disputed values reopen for the same office revision. | planned | Pending |
-| E27 | Two confirmations | Scribe | `/agreements/:id` | P1 | B | E26 | Two clicks by one person cannot complete the agreement. | planned | Pending |
-| E28 | Recheck changes | Officer | `/office/review` | P1 | B | E27 | Changing the participant or room invalidates prior confirmations. | planned | Pending |
-| E29 | Picture mode | Candidate | `/agreements/:id` | P2 | A | E23 | Every icon has an accessible label and equivalent number or text option. | planned | Pending |
-| E30 | Agreement receipt | Candidate | `/agreements/:id/receipt` | P2 | A | E27 | A dated printable copy distinguishes stale versions and offers exit. | planned | Pending |
+| E21 | Bound invitation | Officer | `/office/review` | P1 | C | E19 | Only the two assigned participants can open a current agreement session. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E22 | Independent input | Candidate | `/agreements/:id` | P1 | B | E21 | A participant cannot read the other's pending values in the response. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E23 | Five details | Candidate | `/agreements/:id` | P1 | A | E22 | Date, start, centre, room and meeting point are collected separately. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E24 | Three-way comparison | Officer | `/office/review` | P1 | B | E23 | Two 14:00 answers against an office time of 10:00 require correction. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E25 | Named mismatch | Candidate | `/agreements/:id` | P1 | A | E24 | A closed round describes each discrepancy in words alongside the office value. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E26 | Targeted correction | Candidate | `/agreements/:id` | P1 | B | E25 | Only disputed values reopen for the same office revision. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E27 | Two confirmations | Scribe | `/agreements/:id` | P1 | B | E26 | Two clicks by one person cannot complete the agreement. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E28 | Recheck changes | Officer | `/office/review` | P1 | B | E27 | Changing the participant or room invalidates prior confirmations. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
+| E29 | Picture mode | Candidate | `/agreements/:id` | P2 | A | E23 | Every icon has an accessible label and equivalent number or text option. | working | `e2e/phase5.spec.ts` for pictures and text. Read aloud needs a Bangla voice on the device; not tried with a screen reader by a person |
+| E30 | Agreement receipt | Candidate | `/agreements/:id/receipt` | P2 | A | E27 | A dated printable copy distinguishes stale versions and offers exit. | working | `tests/agreements.test.ts`, `e2e/phase5.spec.ts` |
 
 ### 7. Exam day
 

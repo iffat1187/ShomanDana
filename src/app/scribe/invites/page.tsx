@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AgreementLink } from "@/components/agreement";
 import { BookingBadge, DutyFacts } from "@/components/duty";
 import { Choices, TextField } from "@/components/fields";
 import { ActionForm } from "@/components/form";
@@ -6,6 +7,7 @@ import { Empty, Notice, PageHead } from "@/components/ui";
 import { showDay, showDayTime, toBangla } from "@/domain/format";
 import { EXERCISES } from "@/domain/pairing";
 import { answer, handover, withdraw } from "@/server/actions/scribes";
+import { myAgreements } from "@/server/agreements";
 import { pageActor } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { myMeetings, scribeDay } from "@/server/scribes";
@@ -16,7 +18,7 @@ export default async function Invites() {
   const actor = await pageActor("/scribe/invites", "scribe");
   const db = await getDb();
   const now = new Date();
-  const [{ bookings }, meetings] = await Promise.all([scribeDay(db, actor, now), myMeetings(db, actor, now)]);
+  const [{ bookings }, meetings, agreements] = await Promise.all([scribeDay(db, actor, now), myMeetings(db, actor, now), myAgreements(db, actor, now)]);
   const waiting = bookings.filter((b) => b.state === "invited" && b.reportAt > now);
   const duties = bookings.filter((b) => (b.state === "accepted" || b.state === "approved") && b.endAt > now);
   const past = bookings.filter((b) => !waiting.includes(b) && !duties.includes(b));
@@ -42,6 +44,7 @@ export default async function Invites() {
               {b.handoverAt && !b.scribeYesAt && <div className="rounded-xl border-2 border-amber p-4"><h4 className="font-bold">আপনি কি এখন প্রধান হবেন?</h4><p className="mb-3">প্রধান শ্রুতিলেখক সরে গেছেন। পরীক্ষার্থী ও আপনি দুজনেই রাজি হলে দায়িত্ব বদলাবে।</p><ActionForm action={handover} small submit="জানান" hidden={{ id: b.id }}><Choices legend="আপনার উত্তর" name="answer" type="radio" options={{ yes: "রাজি", no: "রাজি নই" }} /></ActionForm></div>}
               {b.scribeYesAt && b.handoverAt && <Notice><p>আপনি রাজি হয়েছেন। পরীক্ষার্থীর উত্তর বাকি।</p></Notice>}
               <DutyFacts b={b} />
+              {b.state === "approved" && <AgreementLink a={agreements.find((a) => a.bookingId === b.id)} />}
               {m && <Notice title={`অনুশীলন ${showDayTime(m.at)}`}><p>{EXERCISES[m.exercise]}। {m.place}, তত্ত্বাবধানে {m.supervisor}।</p></Notice>}
               <details><summary className="btn btn-line btn-small w-fit">এই দায়িত্ব ছাড়তে চাই</summary>
                 <ActionForm className="mt-4 grid gap-4" action={withdraw} tone="risk" submit="শুধু এটি ছাড়ুন" hidden={{ id: b.id, version: b.version }} confirm={`${b.title}, ${showDay(b.reportAt)}: শুধু এই দায়িত্ব ছাড়ছি`}><TextField id={`w${b.id}`} label="কারণ, চাইলে" name="note" hint="শুধু অফিস দেখবে" /></ActionForm></details>
