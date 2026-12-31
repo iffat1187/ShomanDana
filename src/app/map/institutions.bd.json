@@ -1,0 +1,266 @@
+[
+  {
+    "id": "crp-savar",
+    "nameBn": "সিআরপি সাভার ও উইলিয়াম অ্যান্ড মেরি টেইলর স্কুল",
+    "nameEn": "CRP Savar and William & Marie Taylor School",
+    "division": "Dhaka",
+    "addressBn": "সিআরপি ক্যাম্পাস, চাপাইন, সাভার",
+    "lat": 23.85625,
+    "lng": 90.26591,
+    "site": "map:N621454326",
+    "educationBn": "উইলিয়াম অ্যান্ড মেরি টেইলর স্কুলে অন্তর্ভুক্তিমূলক শিক্ষা",
+    "careBn": "শিশু পুনর্বাসন ও থেরাপি",
+    "sources": [
+      "https://www.crp-bangladesh.org/node/180",
+      "https://www.crp-bangladesh.org/node/160",
+      "https://www.crp-bangladesh.org/crp-center/crp-savar-head-office"
+    ]
+  },
+  {
+    "id": "sahic-dhaka",
+    "nameBn": "সাহিক ও রোজি ফ্লাওয়ার সমন্বিত প্রাক্বিদ্যালয়",
+    "nameEn": "SAHIC Dhaka and Rosi Flower Integrated Pre-School",
+    "division": "Dhaka",
+    "addressBn": "মহাখালী স্বাস্থ্য কমপ্লেক্স, ঢাকা",
+    "lat": 23.77735,
+    "lng": 90.3996,
+    "site": "map:N11939542170",
+    "educationBn": "শ্রবণপ্রতিবন্ধী শিশুদের জন্য সমন্বিত প্রাক্প্রাথমিক শিক্ষা",
+    "careBn": "শ্রবণসেবা ও স্পিচ থেরাপি",
+    "sources": [
+      "https://sahic.org/our-services-at-a-glance/",
+      "https://sahic.org/contact-us/"
+    ]
+  },
+  {
+    "id": "proyash-chattogram",
+    "nameBn": "প্রয়াস চট্টগ্রাম",
+    "nameEn": "Proyash Chattogram",
+    "division": "Chattogram",
+    "addressBn": "চট্টগ্রাম সেনানিবাস",
+    "lat": 22.42331,
+    "lng": 91.8012,
+    "site": "map:N6533813119",
+    "educationBn": "বিশেষ শিক্ষা ও প্রারম্ভিক বিকাশ কর্মসূচি",
+    "careBn": "অকুপেশনাল, ফিজিও ও স্পিচ থেরাপি",
+    "sources": [
+      "https://www.proyashctg.org/services",
+      "https://proyash.edu.bd/page/3/overview-history"
+    ]
+  },
+  {
+    "id": "proyash-bogura",
+    "nameBn": "প্রয়াস বগুড়া",
+    "nameEn": "Proyash Bogura",
+    "division": "Rajshahi",
+    "addressBn": "মাঝিড়া, বগুড়া সেনানিবাস",
+    "lat": 24.79084,
+    "lng": 89.39081,
+    "site": "map:N12880806193",
+    "educationBn": "প্রতিবন্ধী শিশুদের জন্য বিশেষ শিক্ষা ও প্রশিক্ষণ",
+    "sources": [
+      "https://proyash.edu.bd/page/3/overview-history",
+      "https://dailyinqilab.com/bangladesh/news/847257"
+    ]
+  },
+  {
+    "id": "swid-chattogram",
+    "nameBn": "সুইড বাংলাদেশ, চট্টগ্রাম শাখার বিদ্যালয়",
+    "nameEn": "SWID Bangladesh, Chattogram School",
+    "division": "Chattogram",
+    "addressBn": "জাকির হোসেন রোড, ঝাউতলা, খুলশী",
+    "lat": 22.36091,
+    "lng": 91.80721,
+    "site": "map:N11436637326",
+    "educationBn": "বুদ্ধিপ্রতিবন্ধী ও অটিস্টিক শিশুদের জন্য বিশেষ শিক্ষা",
+    "sources": [
+      "https://swid.org.bd/branch_information/branch_information_1681396615775.pdf#page=1",
+      "https://swid.org.bd/quick_search_branch"
+    ]
+  },
+  {
+    "id": "crp-mirpur",
+    "nameBn": "সিআরপি মিরপুর",
+    "nameEn": "CRP Mirpur",
+    "division": "Dhaka",
+    "addressBn": "প্লট এ/৫, ব্লক এ, সেকশন ১৪, মিরপুর",
+    "lat": 23.803751,
+    "lng": 90.387159,
+    "site": "dghs:25763",
+    "careBn": "শিশুদের জন্য পরামর্শ, পুনর্বাসন ও স্পিচ থেরাপি",
+    "sources": [
+      "https://crp-bangladesh.org/crp-center/crp-mirpur-dhaka"
+    ]
+  },
+  {
+    "id": "bshi-dhaka",
+    "nameBn": "বাংলাদেশ শিশু হাসপাতাল ও ইনস্টিটিউট",
+    "nameEn": "Bangladesh Shishu Hospital and Institute (Dhaka Shishu Hospital)",
+    "division": "Dhaka",
+    "addressBn": "শেরেবাংলা নগর, ঢাকা",
+    "lat": 23.77288,
+    "lng": 90.36933,
+    "site": "map:N12514065177",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "dmch-dhaka",
+    "nameBn": "ঢাকা মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Dhaka Medical College Hospital",
+    "division": "Dhaka",
+    "addressBn": "ঢাকা মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস",
+    "lat": 23.72603,
+    "lng": 90.39766,
+    "site": "map:N11821823342",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "shsmch-dhaka",
+    "nameBn": "শহীদ সোহরাওয়ার্দী মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Shaheed Suhrawardy Medical College Hospital",
+    "division": "Dhaka",
+    "addressBn": "শেরেবাংলা নগর, ঢাকা",
+    "lat": 23.769396359999,
+    "lng": 90.371362378111,
+    "site": "dghs:47",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "icmh-matuail",
+    "nameBn": "শিশু ও মাতৃস্বাস্থ্য ইনস্টিটিউট, মাতুয়াইল",
+    "nameEn": "Institute of Child and Mother Health, Matuail",
+    "division": "Dhaka",
+    "addressBn": "মাতুয়াইল, ঢাকা",
+    "lat": 23.693798,
+    "lng": 90.466457,
+    "site": "dghs:2247",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "fmch-faridpur",
+    "nameBn": "ফরিদপুর মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Faridpur Medical College Hospital",
+    "division": "Dhaka",
+    "addressBn": "পশ্চিম খাবাসপুর, ফরিদপুর",
+    "lat": 23.5878294,
+    "lng": 89.835176,
+    "site": "dghs:104",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "cmch-chattogram",
+    "nameBn": "চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Chattogram Medical College Hospital",
+    "division": "Chattogram",
+    "addressBn": "চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস",
+    "lat": 22.359108,
+    "lng": 91.831036,
+    "site": "dghs:751",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "comch-cumilla",
+    "nameBn": "কুমিল্লা মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Cumilla Medical College Hospital",
+    "division": "Chattogram",
+    "addressBn": "কুমিল্লা মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস",
+    "lat": 23.45225,
+    "lng": 91.20235,
+    "site": "map:W1355134420",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "rmch-rajshahi",
+    "nameBn": "রাজশাহী মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Rajshahi Medical College Hospital",
+    "division": "Rajshahi",
+    "addressBn": "রাজশাহী মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস",
+    "lat": 24.3720877,
+    "lng": 88.5863592,
+    "site": "dghs:1554",
+    "careBn": "CDC",
+    "cdc": true,
+    "sources": [
+      "https://rmch.gov.bd/wp-content/uploads/2025/05/RMC-Yearbook-2024-Final.pdf#page=164"
+    ]
+  },
+  {
+    "id": "szrmch-bogura",
+    "nameBn": "শহীদ জিয়াউর রহমান মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Shaheed Ziaur Rahman Medical College Hospital, Bogura",
+    "division": "Rajshahi",
+    "addressBn": "শহীদ জিয়াউর রহমান মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস, বগুড়া",
+    "lat": 24.8267643,
+    "lng": 89.3528,
+    "site": "dghs:1105",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "somch-sylhet",
+    "nameBn": "সিলেট এম এ জি ওসমানী মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Sylhet MAG Osmani Medical College Hospital",
+    "division": "Sylhet",
+    "addressBn": "ওসমানী মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস, সিলেট",
+    "lat": 24.90059,
+    "lng": 91.85325,
+    "site": "map:W367608421",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "sbmch-barishal",
+    "nameBn": "শের-ই-বাংলা মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Sher-e-Bangla Medical College Hospital",
+    "division": "Barishal",
+    "addressBn": "শের-ই-বাংলা মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস, বরিশাল",
+    "lat": 22.68646,
+    "lng": 90.36136,
+    "site": "map:37336080",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "kmch-khulna",
+    "nameBn": "খুলনা মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Khulna Medical College Hospital",
+    "division": "Khulna",
+    "addressBn": "বয়রা মেইন রোড, খুলনা",
+    "lat": 22.82893,
+    "lng": 89.53741,
+    "site": "map:W551374316",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "mmch-mymensingh",
+    "nameBn": "ময়মনসিংহ মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Mymensingh Medical College Hospital",
+    "division": "Mymensingh",
+    "addressBn": "ময়মনসিংহ মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস",
+    "lat": 24.74366,
+    "lng": 90.40902,
+    "site": "map:W539150070",
+    "careBn": "CDC",
+    "cdc": true
+  },
+  {
+    "id": "rpmch-rangpur",
+    "nameBn": "রংপুর মেডিকেল কলেজ হাসপাতাল",
+    "nameEn": "Rangpur Medical College Hospital",
+    "division": "Rangpur",
+    "addressBn": "রংপুর মেডিকেল কলেজ হাসপাতাল ক্যাম্পাস",
+    "lat": 25.76729,
+    "lng": 89.2317,
+    "site": "map:W180018211",
+    "careBn": "CDC",
+    "cdc": true
+  }
+]

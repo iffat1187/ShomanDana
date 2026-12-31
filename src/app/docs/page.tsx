@@ -60,7 +60,7 @@ export default async function Docs() {
           <p>Shoman Dana (“equal wings”) helps families of underserved children in Bangladesh find a school, therapy, a way back to learning, or an exam scribe. A family sends a request with consent to one institution at a time. If that institution says no, the same request moves on to another with fresh consent. Only the family can confirm that help really started.</p>
           <p><strong>The problem:</strong> a list of schools ends at a phone number. When a family of a disabled, poor or out-of-school child hears “no”, it has to start again and explain everything again. A blind student can also lose an exam because an eligible scribe was not arranged in time.</p>
           <p><strong>Who it is for:</strong> these families, exam candidates, scribes, social workers, schools, support centres and exam offices.</p>
-          <p>It addresses SDG 10, target 10.2: inclusion for all, whatever a person’s age, disability or economic status. Everyone in it is fictional and nothing is sent to a real institution.</p>
+          <p>It addresses SDG 10, target 10.2: inclusion for all, whatever a person’s age, disability or economic status. Everyone in it is fictional and nothing is sent to a real institution. Only the <a className="link" href="/map">map page</a> shows real institutions, from public sources. They are not partners.</p>
           <p>To test it, use the accounts below with the password <code>{DEMO_PASSWORD}</code> and follow the five steps. Each step names the account to use.</p>
         </section>
         <section id="setup" lang="en" className="grid gap-3"><h2>System setup</h2>
@@ -79,7 +79,7 @@ npm run dev`}</code></pre>
         </section>
         <section id="simulated" lang="en" className="grid gap-3"><h2>What is simulated</h2>
           <ul className="grid list-disc gap-2 ps-5">
-            <li>All institutions, map positions, prices, seats, scribes, exams, exam offices and people are made-up sample data.</li>
+            <li>Apart from the 20 places on the <a className="link" href="/map">map page</a>, all institutions, map positions, prices, seats, scribes, exams, exam offices and people are made-up sample data.</li>
             <li>Requests, exam applications and approvals stay inside this demo. No school, exam board or office receives them.</li>
             <li>The arrival notice to a guardian is a sample shown inside the app. No SMS or email is sent.</li>
             <li>The question page follows written rules. It is not an AI model.</li>
@@ -95,7 +95,7 @@ npm run dev`}</code></pre>
             <tr><td>Fonts</td><td>Baloo Da 2, Hind Siliguri (OFL), installed through Fontsource</td></tr>
             <tr><td>Tests and tools</td><td>Vitest, Playwright, ESLint, tsx</td></tr>
             <tr><td>Outside services</td><td>Vercel hosting, Neon database, Google sign-in (optional), OpenStreetMap map pictures, the browser’s own speech service</td></tr>
-            <tr><td>Outside information</td><td>Scribe class limits from Schedule 1 of the 2025 scribe policy of Bangladesh. No outside dataset is used.</td></tr>
+            <tr><td>Outside information</td><td>Scribe class limits from Schedule 1 of the 2025 scribe policy of Bangladesh. The 20 real places on the map page use positions from Mapcarta (OpenStreetMap data) and the DGHS facility registry. Each place links to its sources.</td></tr>
           </tbody></table></div>
           <p><strong>What the team did:</strong> chose the problem and the people to help, wrote the product plan and the feature list, set the privacy and consent rules, decided the order of work, and reviewed and approved each release.</p>
           <p><strong>What AI tools did:</strong> OpenAI Codex helped organize the planning documents. Claude by Anthropic, working from the team’s plan and instructions, wrote most of the application code and the automated tests, and helped with research and documentation.</p>
@@ -132,7 +132,7 @@ npm run dev`}</code></pre>
         </section>
         <section id="limits" className="grid gap-3"><h2>সীমা ও গোপনীয়তা</h2>
           <ul className="grid list-disc gap-2 ps-5">
-            <li>সব প্রতিষ্ঠান, শিশু, শ্রুতিলেখক, খরচ ও প্রমাণপত্র কাল্পনিক। কোনো বাস্তব প্রতিষ্ঠানে কিছু পাঠানো হয় না।</li>
+            <li>“মানচিত্র” পেজের ২০টি বাস্তব ঠিকানা ছাড়া সব প্রতিষ্ঠান, শিশু, শ্রুতিলেখক, খরচ ও প্রমাণপত্র কাল্পনিক। কোনো বাস্তব প্রতিষ্ঠানে কিছু পাঠানো হয় না।</li>
             <li>প্রতিষ্ঠানের যাচাই এখানে নমুনা তথ্য। বাস্তবে চালাতে হলে অনুমোদিত প্রতিষ্ঠান, আইনি সম্মতির নিয়ম ও শিশু সুরক্ষার পর্যালোচনা লাগবে।</li>
             <li>“প্রশ্ন করুন” পেজটি শব্দ মিলিয়ে নিয়মে চলে, এতে কোনো AI মডেল নেই। তাই সব প্রশ্ন বোঝে না, আর না বুঝলে মানুষের কাছে পাঠায়।</li>
             <li>বলে প্রশ্ন করলে ব্রাউজার কথাগুলো বাইরের সার্ভারে পাঠাতে পারে। এটি নকল মাইক্রোফোন দিয়ে পরীক্ষা করা, আসল যন্ত্রে হাতে পরীক্ষা হয়নি।</li>
@@ -148,7 +148,7 @@ npm run dev`}</code></pre>
         <section id="made" className="grid gap-3"><h2>যা দিয়ে তৈরি</h2>
           <ul className="grid list-disc gap-2 ps-5">
             <li>Next.js, React, TypeScript, Tailwind CSS আর PostgreSQL। নিজের কম্পিউটারে PGlite চলে, তাই আলাদা ডেটাবেস লাগে না।</li>
-            <li>মানচিত্র Leaflet দিয়ে, ছবি © OpenStreetMap contributors। প্রতিষ্ঠানের অবস্থান কাল্পনিক, দূরত্ব সরলরেখায় আনুমানিক। আপনার অবস্থান কোথাও পাঠানো বা রাখা হয় না।</li>
+            <li>মানচিত্র Leaflet দিয়ে, ছবি © OpenStreetMap contributors। “প্রতিষ্ঠান” পেজের অবস্থান কাল্পনিক, দূরত্ব সরলরেখায় আনুমানিক। আপনার অবস্থান কোথাও পাঠানো বা রাখা হয় না।</li>
             <li>আইকন Lucide, ফন্ট Baloo Da 2 ও Hind Siliguri (OFL)। চলমান দৃশ্যের মানুষ Microsoft Rocketbox (MIT), দৃশ্য চলে three.js (MIT) দিয়ে। ভবনের ছবিগুলো এই প্রকল্পের জন্য Blender-এ বানানো: আকাশ Poly Haven (CC0), ইট, কাঠ ও ঘাসের ছবি three.js-এর নমুনা থেকে, গাছ Babylon.js (CC BY 4.0)।</li>
             <li>AI ব্যবহার: OpenAI Codex পরিকল্পনার নথি সাজাতে সাহায্য করেছে। Anthropic-এর Claude গবেষণা, পরিকল্পনা, কোড ও পরীক্ষায় সাহায্য করেছে। অ্যাপটি নিজে কোনো AI মডেলে তথ্য পাঠায় না।</li>
           </ul>

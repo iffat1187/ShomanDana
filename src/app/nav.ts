@@ -4,7 +4,7 @@ type Links = [string, string][];
 const DOCS: Links = [["/docs", "ব্যবহার ও পরীক্ষা"]];
 const HELP: Links = [["/resources", "উপকরণ"], ["/guide", "প্রশ্ন করুন"]];
 
-export const PUBLIC_NAV: Links = [["/", "সেবা খুঁজুন"], ["/institutions", "প্রতিষ্ঠান"], ["/scribes", "শ্রুতিলেখক"], ["/exams", "পরীক্ষা"], ...HELP, ...DOCS];
+export const PUBLIC_NAV: Links = [["/", "সেবা খুঁজুন"], ["/institutions", "প্রতিষ্ঠান"], ["/map", "মানচিত্র"], ["/scribes", "শ্রুতিলেখক"], ["/exams", "পরীক্ষা"], ...HELP, ...DOCS];
 
 /** What each signed-in person needs, and nothing else. */
 export const ROLE_NAV: Record<Role, Links> = {

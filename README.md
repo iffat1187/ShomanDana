@@ -101,6 +101,7 @@ A request sent here is not approval by the exam authority. The app says so clear
 | --- | --- |
 | `/` | Search and results |
 | `/scribes` | Scribes free on an exam date, at every eligible school, nearest first |
+| `/map` | 20 real schools and hospitals on a map of Bangladesh, with sources |
 | `/institutions` | Institutions as a list and a map |
 | `/services/:id` | Service details, source and date checked |
 | `/login` | Demo accounts, and Google when it is set up |
@@ -135,7 +136,7 @@ The site is in Bangla first and designed for phones, keyboards and screen reader
 
 ## Demo data
 
-All institutions, services, prices, scribes and people in the demo are **fictional**. Every page says so. Requests are never sent to a real institution, and the demo must not be used to enter a real child's information.
+Apart from the `/map` page, all institutions, services, prices, scribes and people in the demo are **fictional**. Every page says so. `/map` lists 20 real institutions from public sources. They are not partners, and no request can be sent to them. Requests are never sent to a real institution, and the demo must not be used to enter a real child's information.
 
 ## Technology
 
@@ -163,6 +164,6 @@ Live site: https://shomandana.vercel.app. The video link will be added here when
 | Fonts | Baloo Da 2, Hind Siliguri (OFL), installed through Fontsource |
 | Tests and tools | Vitest, Playwright, ESLint, tsx |
 | Outside services | Vercel hosting, Neon database, Google sign-in (optional), OpenStreetMap map pictures, the browser's own speech service |
-| Outside information | Scribe class limits from Schedule 1 of the 2025 scribe policy of Bangladesh. No outside dataset is used. |
+| Outside information | Scribe class limits from Schedule 1 of the 2025 scribe policy of Bangladesh. The 20 real places on `/map` use positions from Mapcarta (OpenStreetMap data) and the DGHS facility registry. Each place links to its sources. |
 
-**Simulated:** all institutions, map positions, prices, seats, scribes, exams and people are made-up. Requests and approvals stay inside the demo. The arrival notice is a sample shown in the app, and no SMS or email is sent. The question page follows written rules and is not an AI model.
+**Simulated:** apart from `/map`, all institutions, map positions, prices, seats, scribes, exams and people are made-up. Requests and approvals stay inside the demo. The arrival notice is a sample shown in the app, and no SMS or email is sent. The question page follows written rules and is not an AI model.
