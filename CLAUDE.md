@@ -49,3 +49,4 @@ For a completed working feature, record its reproducible behavior, allowed and d
 - Raise `SAMPLE_VERSION` in `src/server/seed.ts` when sample data changes, so existing local databases update themselves.
 - Phase 7 (release) is on `phase-7`: tests pass on PostgreSQL 16, results and the going-live steps are in [SUBMISSION.md](docs/SUBMISSION.md).
 - Live since 31 Dec 2026, 13:12 Dhaka: https://shomandana.vercel.app (Vercel project `shomandana`, Neon database). A merge to `main` redeploys it. Other branches do not deploy, because only Production has a database. Pull request 9 fixed six audit issues and added migration 0007. Next: the video link and the form.
+- Google sign-in is built on `google-sign-in` in `src/server/google.ts` with routes under `src/app/api/auth/google`. It asks for `openid` only, always gives the family role and stays hidden without both keys. Browser tests use `e2e/fake-google.mjs` in place of Google.

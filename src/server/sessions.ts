@@ -16,7 +16,10 @@ export async function startSession(db: Db, username: string, password: string, n
     "select id, password_hash, role from profiles where username = $1 and active", [username.trim().toLowerCase()]);
   // An unknown name takes as long as a wrong password.
   const ok = await checkPassword(password, p?.password_hash ?? (await NOBODY));
-  if (!p || !ok) return null;
+  return p && ok ? openSession(db, p, now) : null;
+}
+
+export async function openSession(db: Db, p: { id: string; role: Role }, now: Date) {
   const token = randomBytes(32).toString("base64url");
   await db.query("delete from sessions where expires_at < $1", [now]);
   await db.query("insert into sessions(token_hash, profile_id, expires_at) values ($1,$2,$3)",

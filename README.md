@@ -36,6 +36,8 @@ npm run dev
 
 Open http://localhost:3000. The sign-in page lists the sample accounts and fills in the shared demo password `dana-demo-2026`.
 
+Google sign-in is optional. The button appears only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. `.env.example` lists the return addresses to register. It always opens a family account and stores a one-way code instead of a name, email or photo.
+
 | Command | What it does |
 | --- | --- |
 | `npm test` | Rule, permission and database tests |
@@ -98,7 +100,7 @@ A request sent here is not approval by the exam authority. The app says so clear
 | `/` | Search and results |
 | `/scribes` | Scribes free on an exam date |
 | `/services/:id` | Service details, source and date checked |
-| `/login` | Demo accounts |
+| `/login` | Demo accounts, and Google when it is set up |
 | `/apply/:id` | Review and consent |
 | `/cases`, `/cases/:id` | The family's requests, timeline, next option and outcome |
 | `/plan` | A family's goals, tasks, visit questions and total cost |
