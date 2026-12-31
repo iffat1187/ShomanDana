@@ -71,7 +71,7 @@ Each row specifies Given, When and Then. Use an independent baseline unless the 
 | T15 | C · S05, S22 | Guest without phone finds D1. W1 has no assignment. | Public institutional help is available. W1 cannot submit for the child. | Not run |
 | T16 | B · E15–E19 | Compare P1 with R1 and R2. Accept R2 without officer action. | R1 blocked by overlap. R2 pending approval. | Not run |
 | T17 | C · E21–E28 | Submit only one 14:00 answer, then both and correct. Change room revision. | Pending values hidden. Shared mistake caught. Two confirmations expire after change. | Not run |
-| T18 | B · E41–E43 | Use the travel example and 620 cost with 500 funds. | Five minutes remain and BDT 120 is missing. | Not run |
+| T18 | B · E41–E43 | Use the travel example and 620 cost with 500 funds. | Five minutes remain and BDT 120 is missing. | Passed locally, `tests/exams.test.ts` and `e2e/phase3.spec.ts` |
 | T19 | C · E36–E40 | Withdraw a scribe for one shift without an approved replacement. | Other shifts remain and the gap goes to O1. No automatic handover. | Not run |
 | T20 | B · S20, S28 | Compare a same-day case with a separate cohort of ten mature cases and four timely starts. | First rate unavailable. Second is 40%, irrespective of repeat attempts. | Not run |
 | T21 | C · S12, S27 | Change a staff assignment or suspend branch authority while inbox is open. | Next read and write lose access. Old page cannot reply. | Not run |

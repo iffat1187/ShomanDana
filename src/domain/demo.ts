@@ -1,10 +1,10 @@
 /** Public sample logins. They open fictional records only, so they are shown on /docs. */
 export const DEMO_PASSWORD = "dana-demo-2026";
 
-export type Role = "family" | "staff" | "admin" | "worker" | "verifier" | "safety";
+export type Role = "family" | "staff" | "admin" | "worker" | "verifier" | "safety" | "candidate" | "officer";
 
 export const ROLES: Record<Role, string> = {
-  family: "পরিবার", staff: "প্রতিষ্ঠানের কর্মী", worker: "সমাজকর্মী", verifier: "যাচাইকারী", safety: "সুরক্ষা কর্মকর্তা", admin: "পরিচালক",
+  family: "পরিবার", staff: "প্রতিষ্ঠানের কর্মী", worker: "সমাজকর্মী", verifier: "যাচাইকারী", safety: "সুরক্ষা কর্মকর্তা", candidate: "পরীক্ষার্থী", officer: "পরীক্ষা কর্মকর্তা", admin: "পরিচালক",
 };
 
 type Account = { username: string; alias: string; role: Role; branch: string | null; affiliated?: string; use: string };
@@ -20,5 +20,9 @@ export const DEMO_ACCOUNTS: Account[] = [
   { username: "verifier", alias: "যাচাইকারী সেলিম", role: "verifier", branch: null, affiliated: "A", use: "প্রমাণ নবায়ন, ভুল তথ্যের অভিযোগ" },
   { username: "safety1", alias: "সুরক্ষা কর্মকর্তা ১", role: "safety", branch: null, use: "নিজের কাছে আসা গোপন অভিযোগ" },
   { username: "safety2", alias: "সুরক্ষা কর্মকর্তা ২", role: "safety", branch: null, use: "অন্যের অভিযোগ দেখা যায় না তা পরীক্ষা" },
+  { username: "candidate1", alias: "পরীক্ষার্থী তানিয়া", role: "candidate", branch: null, use: "পরীক্ষার আবেদন, সময়সূচি, যাতায়াত, প্রবেশপত্র মেলানো" },
+  { username: "candidate2", alias: "পরীক্ষার্থী সোহেল", role: "candidate", branch: null, use: "নতুন আবেদন শুরু, আর অন্যের আবেদন দেখা যায় না তা পরীক্ষা" },
+  { username: "officer1", alias: "পরীক্ষা কর্মকর্তা ১", role: "officer", branch: null, use: "সুবিধার অনুমোদন, আবেদন দেখা, বিজ্ঞপ্তি বদলানো" },
+  { username: "officer2", alias: "পরীক্ষা কর্মকর্তা ২", role: "officer", branch: null, use: "অন্য পরীক্ষার কাজ খোলা যায় না তা পরীক্ষা" },
   { username: "admin", alias: "ডেমো পরিচালক", role: "admin", branch: null, use: "ফলাফল ও সেবার ঘাটতি, অ্যাকাউন্ট, ডেমো আবার শুরু" },
 ];

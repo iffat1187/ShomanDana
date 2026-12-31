@@ -1,0 +1,86 @@
+import { addDays, dhakaDay } from "@/domain/format";
+import type { Queryable } from "./db";
+
+const CENTRES = [
+  { code: "N", name: "উত্তর কেন্দ্র (কাল্পনিক)", area: "savar", gate: "মূল গেট, ধাপ নেই", path: "গেট থেকে নিচতলার কক্ষ পর্যন্ত পাকা পথ", toilet: "নিচতলায়, দরজা চওড়া", ramp: "পূর্ব দিকে ঢালু পথ", checked: -4 },
+  { code: "S", name: "দক্ষিণ কেন্দ্র (কাল্পনিক)", area: "savar", gate: "পাশের গেট, একজন সাহায্যকারী থাকেন", path: null, toilet: null, ramp: "মূল ভবনে আছে", checked: -9 },
+  { code: "M", name: "মিরপুর কেন্দ্র (কাল্পনিক)", area: "mirpur", gate: null, path: null, toilet: null, ramp: null, checked: null },
+];
+
+const EXAMS = [
+  { code: "X1", title: "এসএসসি নির্বাচনী পরীক্ষা (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70,
+    notices: [
+      { by: 2, fee: 300, ago: 9, source: "নমুনা বিজ্ঞপ্তি ১২/ক", text: "প্রথম বিজ্ঞপ্তি।" },
+      { by: 4, fee: 300, ago: 2, source: "নমুনা সংশোধনী ১২/খ", text: "আবেদনের সময় দুই দিন বাড়ানো হয়েছে।" }] },
+  { code: "X2", title: "অষ্টম শ্রেণির বৃত্তি পরীক্ষা (নমুনা)", authority: "নমুনা বৃত্তি পর্ষদ", area: "dhamrai", officer: "officer1", ages: [12, 16], level: "8", attendance: null,
+    notices: [{ by: 12, fee: 0, ago: 5, source: "নমুনা বিজ্ঞপ্তি ৭", text: "উপস্থিতির শর্ত বিজ্ঞপ্তিতে লেখা নেই।" }] },
+  { code: "X3", title: "কারিগরি ভর্তি পরীক্ষা (নমুনা)", authority: "নমুনা কারিগরি প্রতিষ্ঠান", area: "mirpur", officer: "officer2", ages: [15, 25], level: "ssc", attendance: null,
+    notices: [{ by: 9, fee: 500, ago: 6, source: "নমুনা বিজ্ঞপ্তি ৩৩", text: "ফি জমা দিতে হবে আবেদনের দিনেই।" }] },
+  { code: "X4", title: "নবম শ্রেণির মূল্যায়ন (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer2", ages: [13, 18], level: "9", attendance: 60,
+    notices: [{ by: -2, fee: null, ago: 20, source: "নমুনা বিজ্ঞপ্তি ৪", text: "ফির অঙ্ক বিজ্ঞপ্তিতে লেখা নেই।" }] },
+  { code: "X0", title: "এসএসসি প্রাক্‌-নির্বাচনী, আগের টার্ম (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70,
+    notices: [{ by: -100, fee: 300, ago: 130, source: "নমুনা বিজ্ঞপ্তি ২", text: "শেষ হয়ে যাওয়া পরীক্ষা।" }] },
+];
+
+const PAPERS = [
+  { exam: "X1", code: "P1", subject: "বাংলা", centre: "N", room: "১২", meet: "অভ্যর্থনা ডেস্ক", day: 7, at: ["09:30", "10:00", "11:00"] },
+  { exam: "X1", code: "P2", subject: "ইংরেজি", centre: "S", room: "৩", meet: "পাশের গেট", day: 7, at: ["13:00", "13:30", "15:00"] },
+  { exam: "X1", code: "P3", subject: "গণিত", centre: "N", room: "১২", meet: "অভ্যর্থনা ডেস্ক", day: 9, at: ["09:30", "10:00", "12:00"] },
+  { exam: "X2", code: "P4", subject: "বাংলা ও গণিত", centre: "S", room: "১", meet: "মূল গেট", day: 16, at: ["09:30", "10:00", "12:00"] },
+  { exam: "X3", code: "P5", subject: "ভর্তি পরীক্ষা", centre: "M", room: "২০৪", meet: "তথ্যকেন্দ্র", day: 20, at: ["14:30", "15:00", "16:00"] },
+  { exam: "X4", code: "P6", subject: "সব বিষয়", centre: "N", room: "৫", meet: "অভ্যর্থনা ডেস্ক", day: 5, at: ["09:30", "10:00", "12:00"] },
+  { exam: "X0", code: "P0", subject: "বাংলা", centre: "N", room: "৪", meet: "অভ্যর্থনা ডেস্ক", day: -90, at: ["09:30", "10:00", "12:00"] },
+];
+
+const TRAVEL = [
+  { code: "L1", kind: "lodging", name: "পরীক্ষার্থী বিশ্রামাগার (কাল্পনিক)", centre: "S", detail: "নিচতলায় ঘর, একজন সঙ্গী বিনা খরচে", cost: 350, reviewed: true },
+  { code: "L2", kind: "lodging", name: "গেটের পাশের মেস (কাল্পনিক)", centre: "S", detail: "পর্যালোচনা হয়নি", cost: 200, reviewed: false },
+  { code: "T1", kind: "transport", name: "স্কুলের পরীক্ষার ভ্যান (কাল্পনিক)", centre: "S", detail: "হুইলচেয়ার ওঠে, স্কুলের অফিসে আগের দিন জানাতে হয়", cost: 80, reviewed: true },
+  { code: "T2", kind: "transport", name: "উত্তর কেন্দ্রের সহায়তা অটো (কাল্পনিক)", centre: "N", detail: "বাসস্ট্যান্ড থেকে গেট পর্যন্ত, চালক প্রশিক্ষণ পাওয়া", cost: 40, reviewed: true },
+];
+
+/** Fictional exams counted from the day of the last reset. */
+export async function writeExams(q: Queryable, now: Date) {
+  const today = dhakaDay(now);
+  const at = (day: number, time: string) => new Date(`${addDays(today, day)}T${time}:00+06:00`);
+  for (const table of ["journeys", "own_papers", "travel_options", "exams", "centres"]) await q.query(`delete from ${table}`);
+  for (const c of CENTRES) {
+    await q.query("insert into centres(code, name, area, gate, path, toilet, ramp, checked_on) values ($1,$2,$3,$4,$5,$6,$7,$8)", [c.code, c.name, c.area, c.gate, c.path, c.toilet, c.ramp, c.checked === null ? null : addDays(today, c.checked)]);
+  }
+  for (const e of EXAMS) {
+    await q.query("insert into exams(code, title, authority, area, officer_id, min_age, max_age, level, attendance) select $1,$2,$3,$4,id,$6,$7,$8,$9 from profiles where username = $5",
+      [e.code, e.title, e.authority, e.area, e.officer, e.ages[0], e.ages[1], e.level, e.attendance]);
+    for (const [i, n] of e.notices.entries()) {
+      await q.query("insert into exam_notices(exam_id, revision, apply_by, fee_bdt, summary, source, published_at) select id,$2,$3,$4,$5,$6,$7 from exams where code = $1", [e.code, i + 1, addDays(today, n.by), n.fee, n.text, n.source, at(-n.ago, "10:00")]);
+    }
+  }
+  for (const p of PAPERS) {
+    await q.query("insert into papers(exam_id, code, subject) select id,$2,$3 from exams where code = $1", [p.exam, p.code, p.subject]);
+    await q.query(
+      `insert into paper_versions(paper_id, revision, centre_id, room, meeting_point, report_at, start_at, end_at, source, published_at)
+       select p.id, 1, c.id, $3, $4, $5, $6, $7, $8, $9 from papers p, centres c where p.code = $1 and c.code = $2`,
+      [p.code, p.centre, p.room, p.meet, at(p.day, p.at[0]!), at(p.day, p.at[1]!), at(p.day, p.at[2]!), "নমুনা সময়সূচি", at(Math.min(-2, p.day - 10), "10:00")]);
+  }
+  for (const t of TRAVEL) {
+    await q.query("insert into travel_options(code, kind, name, centre_id, detail, cost_bdt, reviewed_on, valid_until) select $1,$2,$3,id,$5,$6,$7,$8 from centres where code = $4",
+      [t.code, t.kind, t.name, t.centre, t.detail, t.cost, t.reviewed ? addDays(today, -6) : null, t.reviewed ? addDays(today, 60) : null]);
+  }
+
+  // One candidate mid-way through an application, with last term's entry to reuse.
+  const entry = async (code: string, state: string, steps: string[], docs: object, format: string, ago: number) => (await q.query<{ id: string }>(
+    `insert into entries(id, candidate_id, exam_id, state, steps_done, documents, question_format, at)
+     select gen_random_uuid(), p.id, e.id, $2, $3, $4::jsonb, $5, $6 from profiles p, exams e where p.username = 'candidate1' and e.code = $1 returning id`,
+    [code, state, steps, JSON.stringify(docs), format, at(-ago, "12:00")]))[0]!.id;
+  const have = { registration: "have", photo: "have", disability: "have", consent: "have" };
+  const old = await entry("X0", "accepted", ["notice", "card"], have, "large", 110);
+  const current = await entry("X1", "draft", ["notice"], { registration: "have", photo: "have", disability: "missing" }, "large", 1);
+  for (const id of [old, current]) await q.query("insert into entry_papers(entry_id, paper_id, seen_revision) select t.id, p.id, 1 from entries t join papers p on p.exam_id = t.exam_id where t.id = $1", [id]);
+  const adjust = (id: string, kind: string, minutes: number | null, approved: boolean) => q.query(
+    `insert into adjustments(entry_id, kind, state, minutes, answer, decided_by, decided_at) select $1,$2,$3,$4,$5,case when $6 then id end,$7 from profiles where username = 'officer1'`,
+    [id, kind, approved ? "approved" : "asked", minutes, approved ? "নীতিমালা অনুযায়ী অনুমোদিত।" : "", approved, approved ? at(-1, "15:00") : null]);
+  await adjust(old, "extra_time", 30, true);
+  await adjust(old, "computer", null, true);
+  await adjust(current, "extra_time", 30, true);
+  await adjust(current, "ground_floor", null, true);
+  await adjust(current, "written_instructions", null, false);
+}
