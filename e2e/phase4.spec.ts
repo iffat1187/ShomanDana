@@ -9,8 +9,7 @@ async function invite(page: Page, title: RegExp, code: string, role: "primary" |
   const row = mine(page, title).getByRole("listitem").filter({ has: page.getByRole("button", { name: new RegExp(`আমন্ত্রণ পাঠান.*${code}`) }) });
   await row.getByLabel(`${code} হবেন`).selectOption(role);
   await row.getByRole("button", { name: /আমন্ত্রণ পাঠান/ }).click();
-  await expect(mine(page, title).getByText(code, { exact: false }).first()).toBeVisible();
-  await expect(row).toHaveCount(0);
+  await expect(mine(page, title).getByText(`${role === "primary" ? "প্রধান" : "বিকল্প"}: ${code}`)).toBeVisible();
 }
 async function sayYes(page: Page, title: string) {
   const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: title, exact: true }) }).filter({ has: page.getByRole("button", { name: "উত্তর পাঠান" }) });
@@ -42,13 +41,13 @@ test("T16 and T19: a scribe is chosen, approved, leaves one duty, and the standb
 
   await signIn(page, "officer1");
   await page.goto(DESK);
-  await expect(section(page, /বাংলা/).getByText("সবার জন্য একসঙ্গে ভাগ")).toBeVisible();
-  await mine(page, /বাংলা/).getByText(/যাঁরা মিলছেন না/).click();
-  await expect(mine(page, /বাংলা/).getByText(/শ্রু-০১.*এই সময়ে ব্যস্ত/)).toBeVisible();
+  await expect(section(page, /^বাংলা,/).getByText("সবার জন্য একসঙ্গে ভাগ")).toBeVisible();
+  await mine(page, /^বাংলা,/).getByText(/যাঁরা মিলছেন না/).click();
+  await expect(mine(page, /^বাংলা,/).getByText(/শ্রু-০১.*এই সময়ে ব্যস্ত/)).toBeVisible();
   await expect(page.getByText("কথা দেওয়া")).toHaveCount(0);
-  await invite(page, /বাংলা/, "শ্রু-০২", "primary");
-  await invite(page, /বাংলা/, "শ্রু-০৫", "standby");
-  await invite(page, /গণিত/, "শ্রু-০২", "primary");
+  await invite(page, /^বাংলা,/, "শ্রু-০২", "primary");
+  await invite(page, /^বাংলা,/, "শ্রু-০৫", "standby");
+  await invite(page, /^গণিত,/, "শ্রু-০২", "primary");
 
   await signIn(page, "scribe2");
   await sayYes(page, "বাংলা");
@@ -60,9 +59,9 @@ test("T16 and T19: a scribe is chosen, approved, leaves one duty, and the standb
 
   await signIn(page, "officer1");
   await page.goto(DESK);
-  const cards = mine(page, /বাংলা/);
-  await approveFirst(page, /বাংলা/, 1);
-  await approveFirst(page, /বাংলা/, 2);
+  const cards = mine(page, /^বাংলা,/);
+  await approveFirst(page, /^বাংলা,/, 1);
+  await approveFirst(page, /^বাংলা,/, 2);
   await cards.getByText("অনুশীলন ঠিক করুন").first().click();
   await cards.getByLabel("কখন", { exact: true }).first().fill(inDays(2, "11:00"));
   await cards.getByRole("button", { name: "অনুশীলন রাখুন" }).first().click();
@@ -84,7 +83,7 @@ test("T16 and T19: a scribe is chosen, approved, leaves one duty, and the standb
 
   await signIn(page, "officer1");
   await page.goto(DESK);
-  await mine(page, /বাংলা/).getByRole("button", { name: "বিকল্পকে প্রধান হতে বলুন" }).click();
+  await mine(page, /^বাংলা,/).getByRole("button", { name: "বিকল্পকে প্রধান হতে বলুন" }).click();
   await expect(page.getByText("দুজনের উত্তরের অপেক্ষা")).toBeVisible();
   await signIn(page, "scribe3");
   await page.getByLabel("রাজি", { exact: true }).check();

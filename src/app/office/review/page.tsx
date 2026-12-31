@@ -8,6 +8,7 @@ import { ADJUSTMENTS, FORMATS, PAPER_FIELDS, changedFields } from "@/domain/exam
 import { showDayTime, toBangla, toDhakaInput } from "@/domain/format";
 import { LANGUAGES, keysOf } from "@/domain/options";
 import { answerQuestion, decideAdjustment, decideEntry, revise } from "@/server/actions/exams";
+import { officeAgreements } from "@/server/agreements";
 import { pageActor } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { listCentres, officeQueue } from "@/server/exams";
@@ -27,7 +28,7 @@ export default async function Office({ searchParams }: { searchParams: Promise<{
   const [{ entries, questions, papers }, centres, cases] = await Promise.all([officeQueue(db, actor, now), listCentres(db), scribeDesk(db, actor, now)]);
   const count: Record<Tab, number> = { entries: entries.length + questions.length, scribes: cases.filter(needsOffice).length, notices: 0 };
   const places = Object.fromEntries(centres.map((c) => [c.id, c.name]));
-  const show = (v: string | Date) => (v instanceof Date ? showDayTime(v) : v);
+  const show = (v: string | Date) => (v instanceof Date ? showDayTime(v) : v || "জানানো হয়নি");
   return (
     <div className="wrap grid gap-10 py-9">
       <div><PageHead title="পরীক্ষা অফিসের কাজ">{actor.alias} · শুধু আপনার দায়িত্বের পরীক্ষা এখানে আসে। পরীক্ষার্থীর নাম দেখানো হয় না।</PageHead>
@@ -53,7 +54,7 @@ export default async function Office({ searchParams }: { searchParams: Promise<{
         <article key={q.id} className="card grid gap-3"><h3>{q.exam}</h3>{q.missing.length > 0 && <p><Badge tone="warn">বিজ্ঞপ্তিতে নেই: {q.missing.join(", ")}</Badge></p>}<blockquote className="border-s-4 border-amber ps-4">{q.detail}</blockquote>
           <ActionForm action={answerQuestion} submit="উত্তর পাঠান" hidden={{ id: q.id }}><SelectField id={`v${q.id}`} label="আবেদন করতে পারবে?" name="verdict" empty="বেছে নিন" options={{ yes: "পারবে", no: "পারবে না" }} /><TextArea id={`w${q.id}`} label="কারণ" name="answer" rows={2} /></ActionForm></article>
       ))}</div></section>}</>}
-      {tab === "scribes" && <ScribeDesk cases={cases} history={await bookingHistory(db, actor)} />}
+      {tab === "scribes" && <ScribeDesk cases={cases} agreements={await officeAgreements(db, actor, now)} history={await bookingHistory(db, actor)} />}
       {tab === "notices" && <section aria-labelledby="papers"><h2 id="papers" className="mb-1">বিজ্ঞপ্তি ও সংশোধন</h2><p className="mb-4 text-soft">নতুন সংস্করণ দিলে পুরোনোটি থেকে যায়। শুধু ওই বিষয়ের পরীক্ষার্থীরা বদল দেখে।</p>
         <ul className="grid gap-4">{papers.map((p) => (
           <li key={p.id} className="card grid gap-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3>{p.subject}</h3><p className="text-soft">{p.exam}</p></div><Badge>সংস্করণ {toBangla(p.revision)}</Badge></div>
@@ -63,7 +64,7 @@ export default async function Office({ searchParams }: { searchParams: Promise<{
             ); })}
             <details><summary className="btn btn-line btn-small w-fit">সংশোধন দিন<span className="sr-only">: {p.subject}</span></summary>
               <ActionForm key={p.revision} className="mt-4 grid gap-4" action={revise} submit="নতুন সংস্করণ প্রকাশ করুন" hidden={{ paperId: p.id, version: p.revision }}>
-                <div className="grid gap-4 md:grid-cols-3"><SelectField id={`c${p.id}`} label="কেন্দ্র" name="centreId" options={places} defaultValue={p.centreId} /><TextField id={`r${p.id}`} label="কক্ষ" name="room" defaultValue={p.room} /><TextField id={`g${p.id}`} label="দেখা করার জায়গা" name="meeting" defaultValue={p.meeting} />
+                <div className="grid gap-4 md:grid-cols-3"><SelectField id={`c${p.id}`} label="কেন্দ্র" name="centreId" options={places} defaultValue={p.centreId} /><TextField id={`r${p.id}`} label="কক্ষ" name="room" defaultValue={p.room} /><TextField id={`g${p.id}`} label="দেখা করার জায়গা" name="meeting" hint="ঠিক না হলে খালি রাখুন" defaultValue={p.meeting} />
                   <TextField id={`x${p.id}`} label="পৌঁছানো" name="reportAt" type="datetime-local" defaultValue={toDhakaInput(p.reportAt)} /><TextField id={`y${p.id}`} label="শুরু" name="startAt" type="datetime-local" defaultValue={toDhakaInput(p.startAt)} /><TextField id={`z${p.id}`} label="শেষ" name="endAt" type="datetime-local" defaultValue={toDhakaInput(p.endAt)} /></div>
                 <TextField id={`o${p.id}`} label="উৎস বা সংশোধনীর নম্বর" name="source" />
               </ActionForm></details></li>

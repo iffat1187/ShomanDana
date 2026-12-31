@@ -116,6 +116,7 @@ A request sent here is not approval by the exam authority. The app says so clear
 | `/calendar`, `/calendar/print` | Exam timetable, clashes, changed notices and a printed copy |
 | `/entries/[id]/support` | Supports, choice of main and standby scribe, practice and a private request to change |
 | `/scribe/invites`, `/scribe/calendar`, `/scribe/profile` | A scribe's invitations, duties, busy times and skills |
+| `/agreements/:id`, `/agreements/:id/receipt` | Nirbhul: candidate and scribe answer separately, the office notice settles it, both confirm |
 | `/office/review` | Exam office: applications, scribe matching and approval, and corrected notices |
 | `/docs` | Guide for judges, demo logins, tests and limits |
 

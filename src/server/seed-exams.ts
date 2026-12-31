@@ -1,3 +1,4 @@
+import { FIELD_KEYS } from "@/domain/agreement";
 import { addDays, dhakaDay } from "@/domain/format";
 import type { Queryable } from "./db";
 
@@ -97,6 +98,20 @@ export async function writeExams(q: Queryable, now: Date) {
   await q.query("insert into entry_papers(entry_id, paper_id, seen_revision) select $1, id, 1 from papers where code = 'P1'", [other]);
   await adjust(other, "extra_time", 15, true);
   await q.query("insert into nominations(entry_id, office_help, at) values ($1, true, $2)", [other, at(-1, "11:00")]);
+
+  // Their other exam already has an approved scribe, and a fresh Nirbhul check waiting for both answers.
+  const ready = await entry("X2", "accepted", ["notice", "card"], have, "print", 4, "candidate2");
+  await q.query("insert into nominations(entry_id, office_help, at) values ($1, true, $2)", [ready, at(-2, "11:00")]);
+  const [pair] = await q.query<{ id: string }>(
+    `with ep as (insert into entry_papers(entry_id, paper_id, seen_revision) select $1, id, 1 from papers where code = 'P4' returning id)
+     insert into bookings(id, entry_paper_id, scribe_id, role, state, paper_revision, office_note, invited_at, answered_at, decided_by, decided_at)
+     select gen_random_uuid(), ep.id, s.id, 'primary', 'approved', 1, 'বিজ্ঞপ্তিতে শ্রেণির সীমা নেই, স্কুলের কাগজ নিজে দেখেছি', $2, $3, o.id, $4
+     from ep, scribes s, profiles o where s.code = 'শ্রু-০৫' and o.username = 'officer1' returning id`,
+    [ready, at(-2, "11:30"), at(-2, "17:00"), at(-1, "12:00")]);
+  await q.query("insert into booking_log(booking_id, event, paper_revision, by_id, at) select $1, 'approved', 1, id, $2 from profiles where username = 'officer1'", [pair!.id, at(-1, "12:00")]);
+  await q.query(
+    `insert into agreements(id, booking_id, paper_revision, open_fields, expires_at, opened_by, opened_at)
+     select gen_random_uuid(), $1, 1, $2, $3, id, $4 from profiles where username = 'officer1'`, [pair!.id, FIELD_KEYS, at(5, "20:00"), at(-1, "12:05")]);
 
   for (const s of HELPERS) {
     await q.query(

@@ -5,6 +5,7 @@ import {
   EXERCISES, PAIR_ROLES, allocate, clash, dutyTime, matchScribe,
   type BookingState, type Busy, type Exercise, type Match, type PairNeed, type PairRole, type ScribeCard, type Skill,
 } from "@/domain/pairing";
+import { endAgreements } from "./agreements";
 import type { Db, Queryable } from "./db";
 import { Refusal, changed, notFound } from "./errors";
 import type { Actor } from "./sessions";
@@ -171,6 +172,7 @@ export async function withdraw(db: Db, actor: Actor, id: string, a: { version: n
     if (b.version !== a.version) throw changed();
     if (b.endAt <= now) throw new Refusal(409, "এই দায়িত্বের সময় পেরিয়ে গেছে।");
     await q.query("update bookings set state = 'withdrawn', scribe_note = $2, handover_at = null, scribe_yes_at = null, candidate_yes_at = null, version = version + 1 where id = $1", [id, a.note]);
+    await endAgreements(q, id, "person", now);
     await log(q, b, "withdrawn", actor, now, a.note);
     if (b.role === "primary") await openGap(q, b, "প্রধান শ্রুতিলেখক সরে গেছেন। অফিস নতুন কাউকে ঠিক করছে।", now);
     await tell(q, b.officerId, `${b.scribe} ${b.title} পরীক্ষার ${PAIR_ROLES[b.role]} দায়িত্ব ছেড়েছেন।`, "/office/review?tab=scribes", now);
@@ -354,6 +356,7 @@ export async function endBooking(db: Db, actor: Actor, id: string, now: Date) {
     if (!isActive(b)) throw changed();
     await q.query("update bookings set state = 'ended', handover_at = null, version = version + 1 where id = $1", [id]);
     await q.query("update pairing_changes set handled_at = $2 where booking_id = $1", [id, now]);
+    await endAgreements(q, id, "person", now);
     await log(q, b, "ended", actor, now);
     if (b.role === "primary" && b.state === "approved") await openGap(q, b, "নতুন প্রধান শ্রুতিলেখক খোঁজা হচ্ছে।", now);
     await tell(q, b.scribeProfile, `${b.title} পরীক্ষার দায়িত্বটি আর নেই। অফিস জুটি নতুন করে সাজিয়েছে।`, "/scribe/invites", now);
@@ -428,6 +431,7 @@ export async function reopenBookings(q: Queryable, where: "paper" | "entry", id:
   const rows = await bookings(q, `${where === "paper" ? "p.id" : "t.id"} = $1 and b.state in ('accepted','approved')`, [id]);
   for (const b of rows) {
     await q.query("update bookings set state = 'invited', office_note = 'পরীক্ষার সময় বা জায়গা বদলেছে। আবার উত্তর দিন।', handover_at = null, scribe_yes_at = null, candidate_yes_at = null, version = version + 1 where id = $1", [b.id]);
+    await endAgreements(q, b.id, "changed", now);
     await log(q, b, "reopened", by, now);
     await tell(q, b.scribeProfile, `${b.title} পরীক্ষার সময় বা জায়গা বদলেছে। আবার উত্তর দিন।`, "/scribe/invites", now);
   }

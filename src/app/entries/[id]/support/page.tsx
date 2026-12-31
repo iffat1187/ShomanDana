@@ -8,6 +8,7 @@ import { ADJUSTMENTS, DECISIONS } from "@/domain/exam";
 import { toBangla } from "@/domain/format";
 import { keysOf } from "@/domain/options";
 import { ask } from "@/server/actions/exams";
+import { myAgreements } from "@/server/agreements";
 import { pageActor } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { getEntry, listAdjustments } from "@/server/exams";
@@ -23,12 +24,12 @@ export default async function Support({ params }: { params: Promise<{ id: string
   const db = await getDb();
   const e = await orMissing(getEntry(db, actor, id));
   const now = new Date();
-  const [rows, pair] = await Promise.all([listAdjustments(db, id), pairing(db, actor, id, now)]);
+  const [rows, pair, agreements] = await Promise.all([listAdjustments(db, id), pairing(db, actor, id, now), myAgreements(db, actor, now)]);
   return (
     <div className="wrap max-w-4xl py-9">
       <PageHead title="সুবিধা ও অনুমোদন">{e.exam}</PageHead>
       <EntryTabs id={id} now="/support" />
-      <ScribePart entryId={id} data={pair} now={now} />
+      <ScribePart entryId={id} data={pair} agreements={agreements} now={now} />
       <h2 className="mb-3 mt-10">অন্য সুবিধা</h2>
       <div className="mb-6"><Notice><p>প্রতিটি সুবিধার সিদ্ধান্ত আলাদা। একটি অনুমোদন হলে অন্যটি হয়েছে ধরে নেবেন না।</p></Notice></div>
       <ul className="grid gap-4 md:grid-cols-2">{keysOf(ADJUSTMENTS).map((k) => {

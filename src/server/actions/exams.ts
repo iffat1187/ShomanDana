@@ -158,7 +158,7 @@ export const answerQuestion = async (_: FormState, data: FormData) => office(dat
 
 export const revise = async (_: FormState, data: FormData) => office(data, async (db, actor, r, now) => {
   const v = {
-    centreId: r.id("centreId"), room: r.text("room", "কক্ষ লিখুন", 40), meeting: r.text("meeting", "দেখা করার জায়গা লিখুন", 120),
+    centreId: r.id("centreId"), room: r.text("room", "কক্ষ লিখুন", 40), meeting: r.note("meeting", 120),
     reportAt: r.time("reportAt", "পৌঁছানোর সময় দিন"), startAt: r.time("startAt", "শুরুর সময় দিন"), endAt: r.time("endAt", "শেষের সময় দিন"), source: r.text("source", "সংশোধনীর নম্বর বা উৎস লিখুন", 160),
   };
   const version = r.whole("version", 1, 9999, "পেজটি নতুন করে খুলুন");

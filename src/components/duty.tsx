@@ -10,5 +10,5 @@ export const BookingBadge = ({ state }: { state: BookingState }) => <Badge tone=
 
 /** The whole shift: arrival to finish, with approved extra time. */
 export function DutyFacts({ b }: { b: Booking }) {
-  return <Facts rows={[["দায়িত্ব", PAIR_ROLES[b.role]], ["দিন", showDay(b.reportAt)], ["পুরো সময়", `${showTime(b.reportAt)} থেকে ${showTime(finishOf(b))}${b.extra ? `, বাড়তি ${toBangla(b.extra)} মিনিটসহ` : ""}`], ["জায়গা", `${b.centre}, ${b.place}, ${b.meeting}`], ["লেখার ভাষা", LANGUAGES[b.language]]]} />;
+  return <Facts rows={[["দায়িত্ব", PAIR_ROLES[b.role]], ["দিন", showDay(b.reportAt)], ["পুরো সময়", `${showTime(b.reportAt)} থেকে ${showTime(finishOf(b))}${b.extra ? `, বাড়তি ${toBangla(b.extra)} মিনিটসহ` : ""}`], ["জায়গা", `${b.centre}, ${b.place}${b.meeting ? `, ${b.meeting}` : ""}`], ["লেখার ভাষা", LANGUAGES[b.language]]]} />;
 }
