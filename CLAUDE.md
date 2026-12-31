@@ -47,4 +47,5 @@ For a completed working feature, record its reproducible behavior, allowed and d
 - Phase 6 is built on `phase-6`: readiness, centre desk, help, updates and service records in `src/server/day.ts`, results and next steps in `src/server/after.ts`. `centreDesk` strips names, reasons and private notes. Exam X6 is always on the day of the last reset so arrival can be tried.
 - Decisions that differ from the proposals above: own session cookies and Neon instead of Supabase, forms use Next.js server actions instead of the listed API paths, Learning D has a staff login, only the Admin (and a nightly job) can reset the demo.
 - Raise `SAMPLE_VERSION` in `src/server/seed.ts` when sample data changes, so existing local databases update themselves.
-- Next: phase 7, release: all tests on real PostgreSQL, then Neon and Vercel only after the owner says yes.
+- Phase 7 (release) is on `phase-7`: tests pass on PostgreSQL 16, results and the going-live steps are in [SUBMISSION.md](docs/SUBMISSION.md).
+- Next: Neon and Vercel, only after the owner says yes. Then fill in the live link, commit ID and video.

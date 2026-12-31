@@ -54,27 +54,27 @@ Each row specifies Given, When and Then. Use an independent baseline unless the 
 
 | ID | Owner · feature | Given and action | Expected observation | Result |
 | --- | --- | --- | --- | --- |
-| T01 | A · S01–S06, S09 | Guest enters F1 facts with Bangla digits. | A1 then B1, no account or diagnosis required. | Not run |
-| T02 | A · S08–S10 | Set monthly limit 400, then 0. Compare A2 and D1 in their respective categories. | B1 is 50 over. Zero is preserved. Unknown is not free. | Not run |
-| T03 | B · S11–S13 | Inspect A2, C1 and C2 and attempt a send. | Stale capacity, expired evidence and waitlist each block sending. | Not run |
-| T04 | B · S16 | Submit unchecked, then submit identical checked request twice. | No unauthorized record, then one active referral, grant and case. | Not run |
-| T05 | B · S26–S27, E56 | Sign in as F2 and SB before G2. Request F1 and A records directly. | No disclosure or mutation. SA sees only approved fields. | Not run |
-| T06 | C · S17–S18 | Decline A1, inspect SB inbox, grant G2, inspect again. | No B record before new consent. Two attempts under one case afterward. | Not run |
-| T07 | C · S16–S17 | F1 withdraws while SA has an old form open. Try reply. | Reply rejected. Refresh removes snapshot. | Not run |
-| T08 | B · S20 | Offer visit, then confirm once and retry. | Zero starts at offer, one on confirmation and still one after retry. | Not run |
-| T09 | A · S23 | F2 enters age 15 at B2, tries past date or blank language, then T+7 and Bangla. | Invalid attempts blocked. SB receives one enquiry with no official approval. | Not run |
-| T10 | A · E56–E57 | Follow core flow at 360px, at 200% zoom and by keyboard and screen reader. | Focus and status understandable. No lost action or horizontal page overflow. | Not run |
-| T11 | C · E59 | Reload separate staff and family sessions, sign out, sign back in. | Current data persist and previous account's private view clears. | Not run |
-| T12 | B · S17 | Race two different replies with same original version. | One reply wins and the other must refresh. | Not run |
-| T13 | B · S19 | Advance to T+49 hours, then T+30 days after grant. | First overdue only, then expired with no access or success. | Not run |
-| T14 | A · S10 | Require unsupported step-free route on A1 variant and unknown on B1. | No confirmed fit. Widening area retains all requirements. | Not run |
-| T15 | C · S05, S22 | Guest without phone finds D1. W1 has no assignment. | Public institutional help is available. W1 cannot submit for the child. | Not run |
+| T01 | A · S01–S06, S09 | Guest enters F1 facts with Bangla digits. | A1 then B1, no account or diagnosis required. | Passed locally, `tests/journey.test.ts` and `e2e/phase1.spec.ts` |
+| T02 | A · S08–S10 | Set monthly limit 400, then 0. Compare A2 and D1 in their respective categories. | B1 is 50 over. Zero is preserved. Unknown is not free. | Passed locally, `tests/journey.test.ts` |
+| T03 | B · S11–S13 | Inspect A2, C1 and C2 and attempt a send. | Stale capacity, expired evidence and waitlist each block sending. | Passed locally, `tests/journey.test.ts` |
+| T04 | B · S16 | Submit unchecked, then submit identical checked request twice. | No unauthorized record, then one active referral, grant and case. | Passed locally, `tests/journey.test.ts` and `e2e/phase1.spec.ts` |
+| T05 | B · S26–S27, E56 | Sign in as F2 and SB before G2. Request F1 and A records directly. | No disclosure or mutation. SA sees only approved fields. | Passed locally, `tests/journey.test.ts` and `e2e/phase1.spec.ts` |
+| T06 | C · S17–S18 | Decline A1, inspect SB inbox, grant G2, inspect again. | No B record before new consent. Two attempts under one case afterward. | Passed locally, `tests/journey.test.ts` and `e2e/phase1.spec.ts` |
+| T07 | C · S16–S17 | F1 withdraws while SA has an old form open. Try reply. | Reply rejected. Refresh removes snapshot. | Passed locally, `tests/journey.test.ts` |
+| T08 | B · S20 | Offer visit, then confirm once and retry. | Zero starts at offer, one on confirmation and still one after retry. | Passed locally, `tests/journey.test.ts` and `e2e/phase1.spec.ts` |
+| T09 | A · S23 | F2 enters age 15 at B2, tries past date or blank language, then T+7 and Bangla. | Invalid attempts blocked. SB receives one enquiry with no official approval. | Passed locally, `tests/journey.test.ts` and `e2e/phase1.spec.ts` |
+| T10 | A · E56–E57 | Follow core flow at 360px, at 200% zoom and by keyboard and screen reader. | Focus and status understandable. No lost action or horizontal page overflow. | Passed for 360px, 200% text and keyboard, `e2e/phase1.spec.ts` and `e2e/release.spec.ts`. Screen reader by a person: not run |
+| T11 | C · E59 | Reload separate staff and family sessions, sign out, sign back in. | Current data persist and previous account's private view clears. | Passed locally, `e2e/release.spec.ts` |
+| T12 | B · S17 | Race two different replies with same original version. | One reply wins and the other must refresh. | Passed locally, `tests/journey.test.ts` |
+| T13 | B · S19 | Advance to T+49 hours, then T+30 days after grant. | First overdue only, then expired with no access or success. | Passed locally, `tests/journey.test.ts` |
+| T14 | A · S10 | Require unsupported step-free route on A1 variant and unknown on B1. | No confirmed fit. Widening area retains all requirements. | Passed locally, `tests/journey.test.ts` |
+| T15 | C · S05, S22 | Guest without phone finds D1. W1 has no assignment. | Public institutional help is available. W1 cannot submit for the child. | Passed locally, `tests/support.test.ts` and `e2e/phase2.spec.ts` |
 | T16 | B · E15–E19 | Compare P1 with R1 and R2. Accept R2 without officer action. | R1 blocked by overlap. R2 pending approval. | Passed locally, `tests/scribes.test.ts` and `e2e/phase4.spec.ts` |
 | T17 | C · E21–E28 | Submit only one 14:00 answer, then both and correct. Change room revision. | Pending values hidden. Shared mistake caught. Two confirmations expire after change. | Passed locally, `tests/agreements.test.ts` and `e2e/phase5.spec.ts` |
 | T18 | B · E41–E43 | Use the travel example and 620 cost with 500 funds. | Five minutes remain and BDT 120 is missing. | Passed locally, `tests/exams.test.ts` and `e2e/phase3.spec.ts` |
 | T19 | C · E36–E40 | Withdraw a scribe for one shift without an approved replacement. | Other shifts remain and the gap goes to O1. No automatic handover. | Passed locally, `tests/scribes.test.ts` and `e2e/phase4.spec.ts` |
-| T20 | B · S20, S28 | Compare a same-day case with a separate cohort of ten mature cases and four timely starts. | First rate unavailable. Second is 40%, irrespective of repeat attempts. | Not run |
-| T21 | C · S12, S27 | Change a staff assignment or suspend branch authority while inbox is open. | Next read and write lose access. Old page cannot reply. | Not run |
+| T20 | B · S20, S28 | Compare a same-day case with a separate cohort of ten mature cases and four timely starts. | First rate unavailable. Second is 40%, irrespective of repeat attempts. | Passed locally, `tests/support.test.ts` and `tests/rules.test.ts` |
+| T21 | C · S12, S27 | Change a staff assignment or suspend branch authority while inbox is open. | Next read and write lose access. Old page cannot reply. | Passed locally, `tests/journey.test.ts` |
 
 ## Test isolation
 

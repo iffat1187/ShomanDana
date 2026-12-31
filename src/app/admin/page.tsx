@@ -51,7 +51,7 @@ export default async function Admin() {
       </section>
       <section className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="people">
         <div><h2 id="people">কে কী করতে পারে</h2><p className="text-soft">ভূমিকা এখান থেকে বদলানো যায় না, নিজেরটিও নয়। অ্যাকাউন্ট বন্ধ করলে সে সঙ্গে সঙ্গে বের হয়ে যায়।</p></div>
-        <div className="card relative overflow-x-auto"><table className="table min-w-[36rem]"><thead><tr><th scope="col">অ্যাকাউন্ট</th><th scope="col">ভূমিকা</th><th scope="col">অবস্থা</th><th scope="col"><span className="sr-only">কাজ</span></th></tr></thead>
+        <div className="card relative overflow-x-auto" role="region" aria-label="অ্যাকাউন্টের টেবিল" tabIndex={0}><table className="table min-w-[36rem]"><thead><tr><th scope="col">অ্যাকাউন্ট</th><th scope="col">ভূমিকা</th><th scope="col">অবস্থা</th><th scope="col"><span className="sr-only">কাজ</span></th></tr></thead>
           <tbody>{people.map((p) => <tr key={p.id}><td><strong>{p.alias}</strong><br /><code>{p.username}</code></td><td>{ROLES[p.role]}</td><td><Badge tone={p.active ? "good" : "bad"}>{p.active ? "চালু" : "বন্ধ"}</Badge></td>
             <td>{p.role !== "admin" && <ActionForm action={account} tone="line" small submit={<>{p.active ? "বন্ধ করুন" : "চালু করুন"}<span className="sr-only">: {p.alias}</span></>} hidden={{ profileId: p.id, active: p.active ? "no" : "yes" }} />}</td></tr>)}</tbody></table></div>
         {log.length > 0 && <div><h3>সাম্প্রতিক পরিবর্তন</h3><ul className="mt-2 grid gap-1">{log.map((l) => <li key={l.id}>{l.action} <span className="text-soft">· {showDayTime(l.at)}</span></li>)}</ul></div>}

@@ -44,7 +44,7 @@ function Person({ r }: { r: Roster }) {
   const rows = [{ key: "c", who: "পরীক্ষার্থী", bookingId: "", at: r.candidateAt }, ...r.people.map((p) => ({ key: p.id, who: `${PAIR_ROLES[p.role]} শ্রুতিলেখক ${p.code}`, bookingId: p.id, at: p.arrived }))];
   return (
     <article className={`card grid gap-4 ${r.helpMissing || r.reported ? "!border-2 !border-rust" : ""}`}>
-      <div className="flex flex-wrap items-start justify-between gap-2"><div><h3>আবেদন {r.reference}</h3><p className="text-soft">{r.title} · {showTime(r.reportAt)} থেকে {showTime(finishOf(r))} · {r.place}</p></div>
+      <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="text-[1.2rem]">আবেদন {r.reference}</h2><p className="text-soft">{r.title} · {showTime(r.reportAt)} থেকে {showTime(finishOf(r))} · {r.place}</p></div>
         <Badge tone={r.helpMissing || r.reported ? "bad" : r.candidateAt ? "good" : "plain"}>{r.reported ? "সাহায্য চেয়েছেন" : r.helpMissing ? "সহায়তা আসেনি" : r.candidateAt ? "পৌঁছেছেন" : "অপেক্ষায়"}</Badge></div>
       <ul className="grid gap-3">{rows.map((p) => {
         const a = r.arrivals.find((x) => (x.bookingId ?? "") === p.bookingId);

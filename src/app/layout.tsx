@@ -39,7 +39,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <html lang="bn" data-text={jar.get("sd_text")?.value} data-contrast={jar.get("sd_contrast")?.value} data-theme={dark ? "dark" : "light"}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="btn btn-main fixed start-3 top-3 z-50 -translate-y-24 focus:translate-y-0">মূল লেখায় যান</a>
-        <p className="bg-amber px-4 py-1.5 text-center text-[.93rem] font-semibold text-[#132f43]">কাল্পনিক তথ্য • বাস্তব প্রতিষ্ঠানে পাঠানো হচ্ছে না</p>
+        <aside aria-label="নমুনা তথ্যের নোটিশ" className="bg-amber px-4 py-1.5 text-center text-[.93rem] font-semibold text-[#132f43]">কাল্পনিক তথ্য • বাস্তব প্রতিষ্ঠানে পাঠানো হচ্ছে না</aside>
         <header className="no-print relative border-b border-line bg-card">
           <div className="wrap flex flex-wrap items-center gap-x-2 gap-y-2 py-2.5 lg:gap-x-4">
             <Link href="/" className="me-auto flex items-center gap-2 text-[1.3rem] sm:text-[1.45rem] font-bold font-head"><WingMark className="h-9 w-10" />সমান ডানা</Link>
