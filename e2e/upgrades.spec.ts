@@ -125,3 +125,90 @@ test("H3 another kind of service is refused with a reason, and signing out clear
   await expect(page.getByText("আপনি বের হয়ে গেছেন।")).toBeVisible();
   await expect(page.getByRole("region", { name: "তুলনার তালিকা" })).toHaveCount(0);
 });
+
+const mySpace = async (page: Page, who: string) => { await signIn(page, who); await page.goto("/cases"); };
+
+test("H4 a guest confirms saving after sign-in, and one opening gives one message", async ({ page }) => {
+  // A guest is sent to sign in, comes back and still has to press save.
+  await page.goto("/");
+  await page.getByRole("radio", { name: /থেরাপি/ }).check();
+  await page.getByRole("button", { name: "সেবা খুঁজুন" }).click();
+  await card(page, /চলাচলে সহায়তা/).getByRole("button", { name: /^সেবা সংরক্ষণ করুন/ }).click();
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await page.getByRole("button", { name: /মীনার পরিবার/ }).click();
+  await page.getByRole("main").getByRole("button", { name: "প্রবেশ করুন" }).click();
+  await expect(page.getByText("প্রবেশ হয়েছে, এখনো সংরক্ষণ হয়নি")).toBeVisible();
+  await page.getByRole("button", { name: /^সেবা সংরক্ষণ করুন/ }).click();
+  await expect(page.getByRole("button", { name: /^সংরক্ষণ থেকে সরান/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^আসন খালি হলে জানাবেন/ })).toBeVisible();
+
+  const open = async (seat: string) => {
+    await signIn(page, "rehab-c");
+    const service = page.getByRole("listitem").filter({ hasText: "চলাচলে সহায়তা" }).filter({ has: page.getByRole("combobox") }).last();
+    await service.getByRole("combobox").selectOption(seat);
+    await service.getByRole("button").click();
+    await expect(page.getByText("আসনের তথ্য আজকের তারিখে হালনাগাদ হয়েছে।")).toBeVisible();
+  };
+  await open("open"); await open("open");
+  await mySpace(page, "family2");
+  await expect(page.getByRole("heading", { name: "আসনের নতুন খবর, ১টি" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "আমার সহায়তা (১)" }).first()).toBeVisible();
+  await page.getByRole("link", { name: /^অবস্থা দেখুন/ }).click();
+  await expect(page.getByRole("link", { name: "এই সেবায় অনুরোধ করুন" })).toBeVisible();
+  await page.goto("/cases");
+  await page.getByRole("button", { name: /^দেখেছি/ }).click();
+  await expect(page.getByRole("heading", { name: /আসনের নতুন খবর/ })).toHaveCount(0);
+
+  // Saved without asking for news, so nothing arrives.
+  await mySpace(page, "family1");
+  await expect(page.getByRole("link", { name: "চলাচলে সহায়তা" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /আসনের নতুন খবর/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^সরান.*চলাচলে সহায়তা/ }).click();
+  await expect(page.getByText("এখনো কিছু সংরক্ষণ করেননি।", { exact: false })).toBeVisible();
+
+  await open("waitlist"); await open("open");
+  await mySpace(page, "family2");
+  await expect(page.getByRole("heading", { name: "আসনের নতুন খবর, ১টি" })).toBeVisible();
+  await page.getByRole("button", { name: /^আসনের খবর বন্ধ করুন/ }).click();
+  await expect(page.getByText("আসন খুললে জানানো হবে")).toHaveCount(0);
+  await open("waitlist");
+});
+
+test("H2 setup can wait, is kept with permission, fills the search and can be erased", async ({ page }) => {
+  await mySpace(page, "family1");
+  await page.getByRole("button", { name: "এখন নয়" }).click();
+  await expect(page.getByRole("button", { name: "এখন নয়" })).toHaveCount(0);
+  await page.getByRole("button", { name: "পছন্দ রাখুন" }).click();
+  await page.getByLabel("শিশুর বয়সের পরিসর").selectOption("6-10");
+  await page.getByLabel("এলাকা").selectOption("savar");
+  await page.getByLabel("কী সাহায্য দরকার").selectOption("education");
+  await page.getByLabel("ছবি দিয়ে যোগাযোগ").check();
+  await page.getByLabel("সর্বোচ্চ খরচ, টাকায়").fill("500");
+  await page.getByRole("button", { name: "পছন্দ রাখুন" }).click();
+  await expect(page.getByText("রাখার অনুমতি দিতে ঘরে টিক দিন")).toBeVisible();
+  await page.getByLabel(/রাখতে রাজি/).check();
+  await page.getByRole("button", { name: "পছন্দ রাখুন" }).click();
+  const ideas = page.getByRole("region", { name: "আপনার পছন্দের সঙ্গে মেলে" });
+  await expect(ideas.getByRole("listitem").filter({ has: page.getByRole("heading") })).toHaveCount(2);
+  await expect(ideas.getByText(/^বয়স ৬ থেকে ১২ বছর হতে হয়/)).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByRole("radio", { name: /স্কুল ও শিক্ষা/ })).toBeChecked();
+  await expect(page.getByLabel("শিশুর বয়স")).toHaveValue("");
+  await page.getByLabel("সর্বোচ্চ খরচ, টাকায়").fill("300");
+  await page.reload();
+  await expect(page.getByLabel("সর্বোচ্চ খরচ, টাকায়")).toHaveValue("300");
+
+  // The other family sees its own choices, never these.
+  await signIn(page, "family2");
+  await page.goto("/");
+  await expect(page.getByRole("radio", { name: /শিক্ষার খরচে সাহায্য/ })).toBeChecked();
+  await expect(page.getByLabel("সর্বোচ্চ খরচ, টাকায়")).toHaveValue("");
+
+  await mySpace(page, "family1");
+  await page.setViewportSize({ width: 360, height: 740 });
+  await noSideScroll(page);
+  await page.getByRole("button", { name: "পছন্দ মুছুন" }).click();
+  await expect(page.getByRole("button", { name: "পছন্দ বদলান" })).toHaveCount(0);
+  await expect(ideas).toHaveCount(0);
+});

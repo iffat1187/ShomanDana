@@ -8,7 +8,7 @@ export const PUBLIC_NAV: Links = [["/", "সেবা খুঁজুন"], ["/s
 
 /** What each signed-in person needs, and nothing else. */
 export const ROLE_NAV: Record<Role, Links> = {
-  family: [["/cases", "আমার অনুরোধ"], ["/plan", "পরিকল্পনা"], ["/", "সেবা খুঁজুন"], ["/scribes", "শ্রুতিলেখক"], ...HELP, ...DOCS],
+  family: [["/cases", "আমার সহায়তা"], ["/plan", "পরিকল্পনা"], ["/", "সেবা খুঁজুন"], ["/scribes", "শ্রুতিলেখক"], ...HELP, ...DOCS],
   staff: [["/inbox", "অনুরোধের তালিকা"], ["/", "সেবা খুঁজুন"], ...DOCS],
   worker: [["/work", "আমার কাজ"], ["/", "সেবা খুঁজুন"], ...HELP, ...DOCS],
   verifier: [["/review", "যাচাই"], ["/", "সেবা খুঁজুন"], ...DOCS],

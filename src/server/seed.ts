@@ -168,15 +168,25 @@ async function writeSamples(q: Queryable, now: Date) {
   await cost(therapy, "হুইলচেয়ার মেরামত", "cost", null, "once", true);
 }
 
+/** Private lists for the demo families only. A family that signed in with Google keeps its own. */
+async function writeFamilySpace(q: Queryable, now: Date) {
+  const demo = "select id from profiles where role = 'family' and google_key is null";
+  for (const table of ["family_prefs", "saved_services"]) await q.query(`delete from ${table} where profile_id in (${demo})`);
+  await q.query(`insert into family_prefs(profile_id, age_band, area, goal, period, updated_at) select id, '15-17', 'savar', 'fee_help', 'month', $1 from profiles where username = 'family2'`, [now]);
+  // Seat news is on for the waiting list at C only. Nothing is sent until a seat really opens.
+  await q.query(`insert into saved_services(profile_id, service_id, alert, saved_at) select p.id, s.id, s.code = 'C2', $1 from profiles p, services s where p.username = 'family2' and s.code in ('C2','B2')`, [now]);
+}
+
 const LOCK = "select pg_advisory_xact_lock(20261231)";
 /** Raise this when the sample data changes, so older local databases pick it up. */
-const SAMPLE_VERSION = 6;
+const SAMPLE_VERSION = 7;
 
 async function writeAll(q: Queryable, now: Date) {
   await writeCatalogue(q, now);
   await writeAccounts(q);
   await writeSamples(q, now);
   await writeExams(q, now);
+  await writeFamilySpace(q, now);
   await q.query("insert into demo_state(version) values ($1) on conflict (id) do update set version = excluded.version", [SAMPLE_VERSION]);
 }
 
@@ -196,7 +206,11 @@ export async function seedIfEmpty(db: Db, now: Date): Promise<boolean> {
     await q.query(LOCK);
     const [state] = await q.query<{ version: number }>("select version from demo_state");
     if (state && state.version >= SAMPLE_VERSION) return false;
-    await writeAll(q, now);
+    // Version 7 only adds samples, so nothing a family wrote since version 6 is touched.
+    if (state?.version === 6) {
+      await writeFamilySpace(q, now);
+      await q.query("update demo_state set version = $1", [SAMPLE_VERSION]);
+    } else await writeAll(q, now);
     return true;
   });
 }

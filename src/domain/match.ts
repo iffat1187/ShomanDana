@@ -59,6 +59,9 @@ export function standingBlocks(s: ServiceFacts, now: Date): string[] {
   return blocks;
 }
 
+/** Checked, authorized and with a recently confirmed free seat. */
+export const openNow = (s: ServiceFacts, now: Date) => !standingBlocks(s, now).length && currentCapacity(s, now) === "open";
+
 function capacityBlock(s: ServiceFacts, now: Date): string | null {
   switch (currentCapacity(s, now)) {
     case "open": return null;

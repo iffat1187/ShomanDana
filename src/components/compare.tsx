@@ -8,9 +8,11 @@ import { toBangla } from "@/domain/format";
 import { costGap } from "@/domain/match";
 import { KINDS, type Kind } from "@/domain/options";
 import { compareServices, type CompareResult } from "@/server/actions/family";
+import type { Viewer } from "@/server/family";
 import { CostGap } from "./aid";
 import { draftProblem, readDraft, searchForm, type Draft } from "./draft";
 import { GROUPS, Reasons } from "./result-card";
+import { SaveButton } from "./save-button";
 import { dropTab, readTab, writeTab, type Back } from "./tab";
 import { Badge, Empty, Notice } from "./ui";
 
@@ -73,7 +75,7 @@ function Value({ cell }: { cell: Cell }) {
   return <span className="flex gap-1.5"><Icon aria-hidden className={`mt-1.5 size-4 shrink-0 ${color}`} />{cell.text}</span>;
 }
 
-export function CompareView() {
+export function CompareView({ viewer }: { viewer: Viewer }) {
   const [picks, setPicks] = usePicks();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [response, setResponse] = useState<{ key: string; result: CompareResult } | null>(null);
@@ -114,6 +116,7 @@ export function CompareView() {
       <CostGapIf match={m} draft={draft} />
       {m.result.group === "now" && !draftProblem(m.service, draft) && <Link href={`/apply/${m.service.id}`} className="btn btn-main btn-small">অনুরোধ করুন<span className="sr-only">: {m.service.title}</span></Link>}
       <Link href={`/services/${m.service.id}`} className="btn btn-line btn-small">বিস্তারিত<span className="sr-only">: {m.service.title}</span></Link>
+      <SaveButton service={m.service} guest={viewer.who === "guest"} start={viewer.saved[m.service.id]} />
       <button type="button" className="link min-h-11" onClick={() => remove(m.service.id)}>সরিয়ে দিন<span className="sr-only">: {m.service.title}</span></button>
     </div>
   );

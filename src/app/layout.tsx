@@ -27,8 +27,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const jar = await cookies();
   const dark = jar.get("sd_theme")?.value === "dark";
   const items = actor ? ROLE_NAV[actor.role] : PUBLIC_NAV;
-  const unread = actor && items.some(([href]) => href === "/updates") ? await countUnread(await getDb(), actor) : 0;
-  const links = items.map(([href, label]) => <NavLink key={href} href={href}>{href === "/updates" && unread ? `${label} (${toBangla(unread)})` : label}</NavLink>);
+  // A family's news is on its own first page. Other roles have an updates page.
+  const news = actor?.role === "family" ? "/cases" : "/updates";
+  const unread = actor && items.some(([href]) => href === news) ? await countUnread(await getDb(), actor) : 0;
+  const links = items.map(([href, label]) => <NavLink key={href} href={href}>{href === news && unread ? `${label} (${toBangla(unread)})` : label}</NavLink>);
   // Families report to a safety officer. Candidates have their own help page.
   const problem = !actor || actor.role === "family" ? "/report" : actor.role === "candidate" ? "/help" : null;
   const account = actor ? (

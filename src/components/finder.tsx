@@ -6,6 +6,7 @@ import { toBangla } from "@/domain/format";
 import { costGap } from "@/domain/match";
 import { AREAS, KINDS, NEEDS, PERIODS, keysOf, type Need } from "@/domain/options";
 import { searchServices, type SearchResult } from "@/server/actions/family";
+import type { Viewer } from "@/server/family";
 import { keep } from "./theme-toggle";
 import { CostGap } from "./aid";
 import { CompareButton } from "./compare";
@@ -13,6 +14,7 @@ import { readDraft, saveDraft, searchForm, type Draft } from "./draft";
 import { Choices, SelectField, TextField } from "./fields";
 import { KIND_SCENES } from "./art/scenes";
 import { ResultCard } from "./result-card";
+import { SaveButton } from "./save-button";
 import { dropTab, readTab, writeTab, type Back } from "./tab";
 import { Notice } from "./ui";
 
@@ -27,7 +29,9 @@ const TEXT = {
 
 const BLANK: Draft = { kind: "", age: "", area: "", needs: [], budget: "", period: "month" };
 
-export function Finder({ lang: initial = "bn", canPick = false }: { lang?: "bn" | "en"; canPick?: boolean }) {
+const NOBODY: Viewer = { who: null, saved: {} };
+
+export function Finder({ lang: initial = "bn", viewer = NOBODY, prefs }: { lang?: "bn" | "en"; viewer?: Viewer; prefs?: Draft }) {
   const [lang, setLang] = useState(initial);
   const [step, setStep] = useState<number | null>(null);
   const [d, setD] = useState<Draft>(BLANK);
@@ -51,7 +55,7 @@ export function Finder({ lang: initial = "bn", canPick = false }: { lang?: "bn" 
   // The saved answers live in the browser, so they are read after the page loads.
   // Someone coming back from a result gets the same search again, checked afresh.
   const restore = useEffectEvent(() => {
-    const saved = { ...BLANK, ...readDraft() }, back = readTab<Back>("back");
+    const saved = { ...BLANK, ...prefs, ...readDraft() }, back = readTab<Back>("back");
     setD(saved);
     if (back) { dropTab("back"); target.current = back.id; search(back.widened, saved); }
   });
@@ -151,7 +155,8 @@ export function Finder({ lang: initial = "bn", canPick = false }: { lang?: "bn" 
         {result?.matches?.map((m) => (
           <ResultCard key={m.service.id} match={m} href={`/services/${m.service.id}`} onLeave={() => leave(m.service.id)}>
             {costGap(m.result) > 0 && <CostGap service={m.service} gap={costGap(m.result)} draft={d} widened={result.widened} lang={lang} />}
-            {canPick && <CompareButton service={m.service} lang={lang} />}
+            {viewer.who && <CompareButton service={m.service} lang={lang} />}
+            {viewer.who && <SaveButton service={m.service} guest={viewer.who === "guest"} start={viewer.saved[m.service.id]} lang={lang} />}
           </ResultCard>
         ))}
         {result?.matches && !result.widened && d.area && ready === 0 && (
@@ -167,7 +172,8 @@ export function Finder({ lang: initial = "bn", canPick = false }: { lang?: "bn" 
         )}
       </section>}
     </div>
-    {!searched && <p className="-mt-4 text-soft">খুঁজতে অ্যাকাউন্ট, ফোন বা রোগের সনদ লাগে না। আপনার লেখা কোথাও জমা হয় না।</p>}
+    {!searched && prefs && <p className="-mt-4 text-soft">আপনার রাখা পছন্দ আগে থেকে বসানো আছে। এখানে বদলালে শুধু এই খোঁজ বদলাবে।</p>}
+    {!searched && !prefs && <p className="-mt-4 text-soft">খুঁজতে অ্যাকাউন্ট, ফোন বা রোগের সনদ লাগে না। আপনার লেখা কোথাও জমা হয় না।</p>}
     </form>
   );
 }

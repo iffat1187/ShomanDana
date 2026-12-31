@@ -3,7 +3,10 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { cookies } from "next/headers";
 import { HeroScene, KIND_SCENES, Stitch } from "@/components/art/scenes";
 import { Finder } from "@/components/finder";
+import { toBangla } from "@/domain/format";
 import { currentActor } from "@/server/auth";
+import { getDb } from "@/server/db";
+import { getPrefs, viewer } from "@/server/family";
 
 const STEPS = [
   ["খুঁজুন", "বয়স, এলাকা আর দরকারি সুবিধা বলুন। কেন মিলল আর কী জানা নেই, দুটোই দেখবেন।"],
@@ -14,7 +17,8 @@ const STEPS = [
 
 export default async function Home() {
   const lang = (await cookies()).get("sd_lang")?.value === "en" ? "en" : "bn";
-  const actor = await currentActor();
+  const actor = await currentActor(), db = await getDb();
+  const prefs = actor?.role === "family" ? await getPrefs(db, actor) : null;
   return (
     <>
       <section className="relative isolate overflow-hidden bg-(--a-sky)">
@@ -25,7 +29,7 @@ export default async function Home() {
           <p className="mt-5"><a href="#find" className="btn btn-main">খোঁজা শুরু করুন<ArrowDown aria-hidden className="size-5" /></a></p>
         </div>
       </section>
-      <div id="find" className="wrap mt-10 scroll-mt-4"><Finder lang={lang} canPick={!actor || actor.role === "family"} /></div>
+      <div id="find" className="wrap mt-10 scroll-mt-4"><Finder lang={lang} viewer={await viewer(db, actor)} prefs={prefs ? { kind: prefs.goal, area: prefs.area, needs: prefs.needs, budget: prefs.budget === null ? "" : toBangla(prefs.budget), period: prefs.period } : undefined} /></div>
       <Stitch className="mx-auto mt-16" />
 
       <section className="wrap mt-8" aria-labelledby="how">

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CompareButton } from "@/components/compare";
 import { RequestLink } from "@/components/request-link";
 import { KIND_SCENES } from "@/components/art/scenes";
+import { SaveButton } from "@/components/save-button";
 import { SelectField, TextArea } from "@/components/fields";
 import { ActionForm } from "@/components/form";
 import { Reasons, fee } from "@/components/result-card";
@@ -15,6 +16,7 @@ import { correct } from "@/server/actions/support";
 import { currentActor } from "@/server/auth";
 import { getService } from "@/server/catalogue";
 import { getDb } from "@/server/db";
+import { viewer } from "@/server/family";
 import { isId } from "@/server/form";
 import { doubtedFields, myCorrections } from "@/server/support";
 
@@ -22,7 +24,7 @@ export const metadata: Metadata = { title: "সেবার বিস্তা�
 
 const CAPACITY = { open: "আসন আছে", waitlist: "অপেক্ষমাণ তালিকা চলছে", closed: "আসন নেই", unknown: "জানা নেই" };
 
-export default async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ServicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ save?: string }> }) {
   const { id } = await params;
   const db = await getDb();
   const s = isId(id) ? await getService(db, id) : null;
@@ -30,6 +32,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
   const actor = await currentActor();
   const now = new Date();
   const family = actor?.role === "family" ? actor : null;
+  const me = await viewer(db, actor), confirmSave = (await searchParams).save && family && !(s.id in me.saved);
   const [doubted, mine] = await Promise.all([doubtedFields(db, s.id), family ? myCorrections(db, family, s.id) : []]);
   const verdict = serviceAvailability(s, now);
   const open = verdict.group === "now";
@@ -38,6 +41,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
   return (
     <div className="wrap py-9">
       <PageHead title={s.title}>{s.orgName}, {s.branchLabel} · {KINDS[s.kind].label}</PageHead>
+      {confirmSave && <div className="mb-5"><Notice title="প্রবেশ হয়েছে, এখনো সংরক্ষণ হয়নি"><p>রাখতে চাইলে এই পেজের “সেবা সংরক্ষণ করুন” চাপুন।</p></Notice></div>}
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
         <div className="grid gap-6">
           <section className="card grid gap-4"><p className="text-[1.08rem]">{s.summary}</p>
@@ -83,7 +87,8 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
             <RequestLink service={s} />
           )}
           {open && s.kind === "scribe" && <Link href="/scribes" className="btn btn-line">আগে শ্রুতিলেখক দেখুন</Link>}
-          {(!actor || family) && <CompareButton service={{ id: s.id, title: s.title, kind: s.kind }} />}
+          {me.who && <SaveButton service={s} guest={me.who === "guest"} start={me.saved[s.id]} />}
+          {me.who && <CompareButton service={{ id: s.id, title: s.title, kind: s.kind }} />}
           <Link href="/#find" className="link">অন্য সেবা দেখুন</Link>
           {s.check && <p className="border-t border-line pt-3 text-[.93rem] text-soft">প্রমাণ দেখা হয়েছে {showDay(s.check.checkedAt)}, মেয়াদ {showDay(s.check.validUntil)} পর্যন্ত। যাচাইয়ের আওতা: {s.check.scope}।</p>}
         </aside>
