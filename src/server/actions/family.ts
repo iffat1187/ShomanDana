@@ -4,14 +4,14 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form";
 import { dhakaDay } from "@/domain/format";
 import { COMPARE_MAX } from "@/domain/compare";
-import { assess, findServices, serviceAvailability, type Criteria, type Match } from "@/domain/match";
+import { assess, findServices, type Criteria, type Match } from "@/domain/match";
 import { AREAS, KINDS, LANGUAGES, NEEDS, PERIODS, SHARED_FIELDS, STUDENT_LEVELS } from "@/domain/options";
-import { findScribes, type ScribeMatch } from "@/domain/scribe";
 import { actionActor } from "../auth";
-import { getService, listScribes, listServices, type Service } from "../catalogue";
+import { getService, listServices, type Service } from "../catalogue";
 import { getDb } from "../db";
 import { Refusal } from "../errors";
 import { Reader, attempt, isId } from "../form";
+import { matchSchools, scribeSchools, type ScribeBranch } from "../places";
 import { confirmOutcome, revokeRequest, sendRequest, type NewNeed } from "../requests";
 
 const AGE = "০ থেকে ১৭ বছরের মধ্যে বয়স লিখুন";
@@ -56,8 +56,9 @@ export async function compareServices(data: FormData): Promise<CompareResult> {
   return { matches: found.map((service) => ({ service, result: assess(service, asked.criteria, now) })) };
 }
 
-export type ScribeResult = { found?: ScribeMatch[]; serviceId?: string; error?: string; fields?: Record<string, string> };
+export type ScribeResult = { schools?: ScribeBranch[]; at?: Date; error?: string; fields?: Record<string, string> };
 
+/** Every school that can take the request, each with its own scribes. No position is ever sent here. */
 export async function searchScribes(data: FormData): Promise<ScribeResult> {
   const r = new Reader(data);
   const examOn = r.day("examOn", "পরীক্ষার তারিখ দিন");
@@ -72,14 +73,13 @@ export async function searchScribes(data: FormData): Promise<ScribeResult> {
   }
   const db = await getDb();
   const now = new Date();
-  const schools = (await listServices(db, "scribe")).filter((s) => serviceAvailability(s, now).group === "now");
+  const schools = await scribeSchools(db, now);
   if (!schools.length) return { error: "এখন কোনো স্কুল শ্রুতিলেখকের অনুরোধ নিচ্ছে না। পরীক্ষা অফিসে যোগাযোগ করুন।" };
-  const service = schools.find((s) => s.languages.includes(language));
-  if (!service) {
+  if (!schools.some((s) => s.languages.includes(language))) {
     const error = `এখন কোনো স্কুল ${LANGUAGES[language]} পরীক্ষার অনুরোধ নিচ্ছে না। পরীক্ষা অফিসে যোগাযোগ করুন।`;
     return { error, fields: { language: error } };
   }
-  return { serviceId: service.id, found: findScribes(await listScribes(db, service.branchId), { examOn, level, language }) };
+  return { schools: await matchSchools(db, schools, { examOn, level, language }), at: now };
 }
 
 export async function send(_: FormState, data: FormData): Promise<FormState> {

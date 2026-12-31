@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/apply-form";
-import { PageHead } from "@/components/ui";
+import { Notice, PageHead } from "@/components/ui";
 import { addDays, dhakaDay, toBangla } from "@/domain/format";
 import { serviceAvailability } from "@/domain/match";
 import { pageActor } from "@/server/auth";
@@ -29,6 +30,8 @@ export default async function Apply({ params, searchParams }: { params: Promise<
   return (
     <div className="wrap py-9">
       <PageHead title="কী তথ্য যাবে?">{service.orgName}, {service.title}</PageHead>
+      {/* A scribe from another school is never carried over, not even by a changed address. */}
+      {q.scribe && !scribe && <div className="mb-5"><Notice tone="warn" title="বেছে নেওয়া শ্রুতিলেখক এই স্কুলের নন"><p>তাঁকে এই অনুরোধে রাখা হয়নি। <Link href="/scribes" className="link">আবার শ্রুতিলেখক দেখুন</Link>, অথবা স্কুলকেই একজন খুঁজে দিতে বলুন।</p></Notice></div>}
       <ApplyForm
         service={{ id: service.id, kind: service.kind, org: service.orgName, branch: service.branchLabel, minAge: service.minAge, maxAge: service.maxAge,
           languages: service.languages, feeBdt: service.feeBdt, feePeriod: service.feePeriod }}

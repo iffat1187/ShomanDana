@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BranchMap } from "@/components/branch-map";
 import { CompareButton } from "@/components/compare";
 import { RequestLink } from "@/components/request-link";
 import { KIND_SCENES } from "@/components/art/scenes";
@@ -61,6 +62,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
           </section>
           <section className="card grid gap-3"><h2>যাওয়ার আগে</h2><p>{s.visitNote}</p>
             <Facts rows={[["ঢোকার পথ", s.entrance ?? "জানা নেই, আগে জেনে নিন"], ["যাওয়ার রাস্তা", s.route ?? "জানা নেই, আগে জেনে নিন"], ["শৌচাগার", s.toilet ?? "জানা নেই, আগে জেনে নিন"], ["যোগাযোগ", s.contactHint]]} />
+            {s.point && <details><summary className="link w-fit">মানচিত্রে এলাকা দেখুন</summary><div className="mt-3"><BranchMap label={`${s.orgName}-এর মানচিত্র`} className="h-[16rem]" places={[{ id: s.branchId, point: s.point, title: s.orgName, note: `${s.branchLabel}, ${AREAS[s.area]}` }]} /></div></details>}
             {s.accessCheckedOn && <p className="text-[.93rem] text-soft">ঢোকার পথ ও রাস্তা দেখা হয়েছে {showDay(s.accessCheckedOn)}</p>}
           </section>
           <section className="card grid gap-3"><h2>কোনো তথ্য ভুল?</h2>
@@ -86,7 +88,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
           {open && (!actor || actor.role === "family") && (
             <RequestLink service={s} />
           )}
-          {open && s.kind === "scribe" && <Link href="/scribes" className="btn btn-line">আগে শ্রুতিলেখক দেখুন</Link>}
+          {open && s.kind === "scribe" && <Link href={`/scribes?branch=${s.branchId}`} className="btn btn-line">আগে শ্রুতিলেখক দেখুন</Link>}
           {me.who && <SaveButton service={s} guest={me.who === "guest"} start={me.saved[s.id]} />}
           {me.who && <CompareButton service={{ id: s.id, title: s.title, kind: s.kind }} />}
           <Link href="/#find" className="link">অন্য সেবা দেখুন</Link>

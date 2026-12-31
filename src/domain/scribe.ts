@@ -7,6 +7,8 @@ import { LANGUAGES, SCRIBE_LEVELS, STUDENT_LEVELS, keysOf, type Language, type S
 const LIMIT: Record<StudentLevel, ScribeLevel> = { "6": "5", "7": "6", "8": "7", "9": "8", ssc: "8", hsc: "10" };
 const RANK = Object.fromEntries(keysOf(SCRIBE_LEVELS).map((l) => [l, l === "hsc" ? 12 : Number(l)])) as Record<ScribeLevel, number>;
 
+export const rankOf = (l: ScribeLevel) => RANK[l];
+
 export function highestScribeLevel(student: StudentLevel): ScribeLevel {
   return LIMIT[student];
 }

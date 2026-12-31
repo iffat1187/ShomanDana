@@ -4,13 +4,13 @@ type Links = [string, string][];
 const DOCS: Links = [["/docs", "ব্যবহার ও পরীক্ষা"]];
 const HELP: Links = [["/resources", "উপকরণ"], ["/guide", "প্রশ্ন করুন"]];
 
-export const PUBLIC_NAV: Links = [["/", "সেবা খুঁজুন"], ["/scribes", "শ্রুতিলেখক"], ["/exams", "পরীক্ষা"], ...HELP, ...DOCS];
+export const PUBLIC_NAV: Links = [["/", "সেবা খুঁজুন"], ["/institutions", "প্রতিষ্ঠান"], ["/scribes", "শ্রুতিলেখক"], ["/exams", "পরীক্ষা"], ...HELP, ...DOCS];
 
 /** What each signed-in person needs, and nothing else. */
 export const ROLE_NAV: Record<Role, Links> = {
-  family: [["/cases", "আমার সহায়তা"], ["/plan", "পরিকল্পনা"], ["/", "সেবা খুঁজুন"], ["/scribes", "শ্রুতিলেখক"], ...HELP, ...DOCS],
+  family: [["/cases", "আমার সহায়তা"], ["/plan", "পরিকল্পনা"], ["/", "সেবা খুঁজুন"], ["/institutions", "প্রতিষ্ঠান"], ["/scribes", "শ্রুতিলেখক"], ...HELP, ...DOCS],
   staff: [["/inbox", "অনুরোধের তালিকা"], ["/", "সেবা খুঁজুন"], ...DOCS],
-  worker: [["/work", "আমার কাজ"], ["/", "সেবা খুঁজুন"], ...HELP, ...DOCS],
+  worker: [["/work", "আমার কাজ"], ["/", "সেবা খুঁজুন"], ["/institutions", "প্রতিষ্ঠান"], ...HELP, ...DOCS],
   verifier: [["/review", "যাচাই"], ["/", "সেবা খুঁজুন"], ...DOCS],
   safety: [["/safety", "অভিযোগ"], ...DOCS],
   candidate: [["/exam-home", "আমার পরীক্ষা"], ["/calendar", "সময়সূচি"], ["/updates", "আপডেট"], ["/results", "ফল ও পরের ধাপ"], ["/help", "সাহায্য"], ["/exams", "বিজ্ঞপ্তি"], ...DOCS],
