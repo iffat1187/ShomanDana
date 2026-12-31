@@ -39,7 +39,7 @@ For a completed working feature, record its reproducible behavior, allowed and d
 
 ### Handoff
 
-- Confirmed work: planning documents only. All 90 product features planned. No application tests run.
-- Unverified: hosting, environment, accounts, credentials, team availability and final release.
-- Current blocker for coding: no build instruction in the documentation phase.
-- Next step if authorized: inspect the project, confirm available storage and authentication, then implement the first discovery-to-reply journey. Preserve the existing Markdown.
+- Build plan: [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). One branch and one pull request per phase. The owner tests each phase before the next.
+- Phase 1 is built on `phase-1`. Setup and test commands are in the README. Status per feature is in FEATURES.md; change it with `python3 scripts/mark.py "evidence" ID ID=in_progress`.
+- Decisions that differ from the proposals above: own session cookies and Neon instead of Supabase, forms use Next.js server actions instead of the listed API paths, Learning D has a staff login, only the Admin (and a nightly job) can reset the demo.
+- Next: phase 2.

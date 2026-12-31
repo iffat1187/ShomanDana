@@ -29,10 +29,11 @@ export type ServiceFacts = {
   check: { status: "verified" | "pending" | "suspended"; scope: string; checkedAt: Date; validUntil: string } | null;
 };
 
+/** Null means the family skipped the question or is not sure. */
 export type Criteria = {
-  kind: Kind;
-  age: number;
-  area: Area;
+  kind: Kind | null;
+  age: number | null;
+  area: Area | null;
   needs: Need[];
   budget: number | null;
   period: Period;
@@ -73,7 +74,8 @@ export function assess(s: ServiceFacts, c: Criteria, now: Date): Assessment {
   const blocks = standingBlocks(s, now);
   let budgetGap = 0;
 
-  if (c.age < s.minAge || c.age > s.maxAge) blocks.push(`বয়স ${toBangla(s.minAge)} থেকে ${toBangla(s.maxAge)} বছর হতে হবে`);
+  if (c.age === null) asks.push(`বয়স ${toBangla(s.minAge)} থেকে ${toBangla(s.maxAge)} বছর হতে হয়`);
+  else if (c.age < s.minAge || c.age > s.maxAge) blocks.push(`বয়স ${toBangla(s.minAge)} থেকে ${toBangla(s.maxAge)} বছর হতে হবে`);
   else fits.push(`বয়স ${toBangla(s.minAge)}–${toBangla(s.maxAge)}-এর মধ্যে`);
 
   for (const need of c.needs) {
@@ -95,7 +97,7 @@ export function assess(s: ServiceFacts, c: Criteria, now: Date): Assessment {
   const capacity = capacityBlock(s, now);
   if (capacity) (currentCapacity(s, now) === "unknown" ? asks : blocks).push(capacity);
 
-  if (c.area !== s.area) fits.push(`${AREAS[s.area]} এলাকায়`);
+  if (c.area && c.area !== s.area) fits.push(`${AREAS[s.area]} এলাকায়`);
   return { group: blocks.length ? "blocked" : asks.length ? "ask" : "now", fits, asks, blocks, budgetGap };
 }
 
@@ -111,10 +113,10 @@ export function findServices(
   all: ServiceFacts[], c: Criteria, now: Date, opts: { widen?: boolean; exclude?: string[] } = {},
 ): Match[] {
   return all
-    .filter((s) => s.published && s.kind === c.kind)
-    .filter((s) => opts.widen || s.area === c.area)
+    .filter((s) => s.published && (!c.kind || s.kind === c.kind))
+    .filter((s) => opts.widen || !c.area || s.area === c.area)
     .filter((s) => !opts.exclude?.includes(s.id))
-    .filter((s) => c.age >= s.minAge && c.age <= s.maxAge)
+    .filter((s) => c.age === null || (c.age >= s.minAge && c.age <= s.maxAge))
     .map((service) => ({ service, result: assess(service, c, now) }))
     .sort((a, b) =>
       ORDER[a.result.group] - ORDER[b.result.group] ||

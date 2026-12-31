@@ -17,7 +17,7 @@ const csp = [
 const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
-  outputFileTracingIncludes: { "/**": ["./db/migrations/*.sql"] },
+  outputFileTracingIncludes: { "/**": ["./db/migrations/*.sql", "./docs/FEATURES.md"] },
   async headers() {
     return [
       {

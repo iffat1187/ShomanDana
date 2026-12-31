@@ -1,0 +1,106 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { FormState } from "@/components/form";
+import { dhakaDay } from "@/domain/format";
+import { findServices, type Match } from "@/domain/match";
+import { AREAS, KINDS, LANGUAGES, NEEDS, PERIODS, SHARED_FIELDS, STUDENT_LEVELS } from "@/domain/options";
+import { findScribes, type ScribeMatch } from "@/domain/scribe";
+import { actionActor } from "../auth";
+import { listScribes, listServices } from "../catalogue";
+import { getDb } from "../db";
+import { Refusal } from "../errors";
+import { Reader, attempt } from "../form";
+import { confirmOutcome, revokeRequest, sendRequest, type NewNeed } from "../requests";
+
+const AGE = "০ থেকে ১৭ বছরের মধ্যে বয়স লিখুন";
+const BUDGET = "টাকার অঙ্ক শুধু সংখ্যায় লিখুন";
+
+export type SearchResult = { matches?: Match[]; widened?: boolean; error?: string; fields?: Record<string, string> };
+
+/** Public search. Nothing typed here is stored or logged. */
+export async function searchServices(data: FormData): Promise<SearchResult> {
+  const r = new Reader(data);
+  const kind = r.maybe("kind", KINDS) ?? null;
+  const age = data.get("age") ? r.whole("age", 0, 17, AGE) : null;
+  const area = r.maybe("area", AREAS) ?? null;
+  const needs = r.many("needs", NEEDS);
+  const budget = r.maybeWhole("budget", BUDGET);
+  const period = r.maybe("period", PERIODS) ?? "month";
+  const widen = r.on("widen");
+  try {
+    r.check();
+  } catch (error) {
+    if (error instanceof Refusal) return { error: error.message, fields: error.fields };
+    throw error;
+  }
+  const all = await listServices(await getDb(), kind ?? undefined);
+  return { matches: findServices(all, { kind, age, area, needs, budget, period }, new Date(), { widen }), widened: widen };
+}
+
+export type ScribeResult = { found?: ScribeMatch[]; serviceId?: string; error?: string; fields?: Record<string, string> };
+
+export async function searchScribes(data: FormData): Promise<ScribeResult> {
+  const r = new Reader(data);
+  const examOn = r.day("examOn", "পরীক্ষার তারিখ দিন");
+  if (examOn && examOn <= dhakaDay(new Date())) r.fail("examOn", "আজকের পরের একটি তারিখ দিন");
+  const level = r.one("level", STUDENT_LEVELS, "শিক্ষার্থীর শ্রেণি বেছে নিন");
+  const language = r.one("language", LANGUAGES, "লেখার ভাষা বেছে নিন");
+  try {
+    r.check();
+  } catch (error) {
+    if (error instanceof Refusal) return { error: error.message, fields: error.fields };
+    throw error;
+  }
+  const db = await getDb();
+  const [service] = await listServices(db, "scribe");
+  if (!service) return { found: [] };
+  return { serviceId: service.id, found: findScribes(await listScribes(db, service.branchId), { examOn, level, language }) };
+}
+
+export async function send(_: FormState, data: FormData): Promise<FormState> {
+  return attempt(async () => {
+    const actor = await actionActor("family");
+    const r = new Reader(data);
+    const caseId = r.optionalId("caseId");
+    let need: NewNeed | undefined;
+    if (!caseId) {
+      const exam = r.on("exam");
+      need = {
+        age: r.whole("age", 0, 17, AGE), area: r.one("area", AREAS, "এলাকা বেছে নিন"), needs: r.many("needs", NEEDS),
+        budget: r.maybeWhole("budget", BUDGET), period: r.maybe("period", PERIODS) ?? "month",
+        ...(exam && { examOn: r.day("examOn", "পরীক্ষার তারিখ দিন"), language: r.maybe("language", LANGUAGES), level: r.maybe("level", STUDENT_LEVELS) }),
+      };
+    }
+    r.check();
+    const receipt = await sendRequest(await getDb(), actor, {
+      requestId: r.requestId(), serviceId: r.id("serviceId"), caseId, need, scribeId: r.optionalId("scribeId"),
+      consent: r.on("consent"), fields: r.many("fields", SHARED_FIELDS),
+    }, new Date());
+    redirect(`/cases/${receipt.caseId}?sent=1`);
+  });
+}
+
+export async function revoke(_: FormState, data: FormData): Promise<FormState> {
+  return attempt(async () => {
+    const actor = await actionActor("family");
+    const r = new Reader(data);
+    if (!r.on("confirm")) throw new Refusal(422, "তুলে নেওয়ার আগে ঘরে টিক দিন।");
+    await revokeRequest(await getDb(), actor, r.id("referralId"), { requestId: r.requestId(), version: r.whole("version", 1, 9999, "পেজটি নতুন করে খুলুন") }, new Date());
+    revalidatePath("/cases", "layout");
+    return "অনুমতি তুলে নেওয়া হয়েছে।";
+  });
+}
+
+export async function outcome(_: FormState, data: FormData): Promise<FormState> {
+  return attempt(async () => {
+    const actor = await actionActor("family");
+    const r = new Reader(data);
+    await confirmOutcome(await getDb(), actor, r.id("caseId"), {
+      requestId: r.requestId(), referralId: r.id("referralId"), version: r.whole("version", 1, 9999, "পেজটি নতুন করে খুলুন"),
+      outcome: r.one("outcome", { started: 1, not_started: 1 }, "একটি উত্তর বেছে নিন"),
+    }, new Date());
+    revalidatePath("/cases", "layout");
+    return "আপনার উত্তর রাখা হয়েছে।";
+  });
+}

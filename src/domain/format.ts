@@ -46,14 +46,19 @@ export function isDay(value: string): boolean {
 }
 
 const dayFormat = new Intl.DateTimeFormat("bn-BD", { timeZone: ZONE, day: "numeric", month: "long", year: "numeric" });
-const dayTimeFormat = new Intl.DateTimeFormat("bn-BD", {
-  timeZone: ZONE, day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true, dayPeriod: "short",
-});
-
 export function showDay(value: Date | string): string {
   return dayFormat.format(typeof value === "string" ? new Date(`${value}T06:00:00+06:00`) : value);
 }
 
+/** The part of day comes first, the way time is said in Bangla: সকাল ১১:৩৮. */
+export function showTime(at: Date): string {
+  const [h, m] = toDhakaInput(at).slice(11).split(":").map(Number) as [number, number];
+  const part = h < 4 ? "রাত" : h < 6 ? "ভোর" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকেল" : h < 20 ? "সন্ধ্যা" : "রাত";
+  return `${part} ${toBangla(h % 12 || 12)}:${toBangla(String(m).padStart(2, "0"))}`;
+}
+
+const shortDay = new Intl.DateTimeFormat("bn-BD", { timeZone: ZONE, day: "numeric", month: "long" });
+
 export function showDayTime(at: Date): string {
-  return dayTimeFormat.format(at);
+  return `${shortDay.format(at)}, ${showTime(at)}`;
 }

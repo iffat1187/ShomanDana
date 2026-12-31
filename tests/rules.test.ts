@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dhakaDay, fromDhakaInput, isDay, parseWhole, toBangla } from "@/domain/format";
+import { addDays, dhakaDay, fromDhakaInput, isDay, parseWhole, showDayTime, toBangla } from "@/domain/format";
 import { startRate } from "@/domain/impact";
 import { findScribes, highestScribeLevel, scribeBlocks, type ScribeFacts } from "@/domain/scribe";
 
@@ -14,6 +14,7 @@ describe("numbers and dates", () => {
   it("uses the Dhaka calendar day", () => {
     expect(dhakaDay(new Date("2026-12-31T18:30:00Z"))).toBe("2027-01-01");
     expect(addDays("2027-02-27", 2)).toBe("2027-03-01");
+    expect(showDayTime(new Date("2026-12-31T05:38:00Z"))).toBe("৩১ ডিসেম্বর, সকাল ১১:৩৮");
     expect(isDay("2027-02-30")).toBe(false);
     expect(fromDhakaInput("2027-01-05T10:00")?.toISOString()).toBe("2027-01-05T04:00:00.000Z");
     expect(fromDhakaInput("2027-02-30T10:00")).toBeNull();

@@ -6,6 +6,7 @@ import {
   type Need, type Period, type ReferralState, type SharedField, type StudentLevel,
 } from "@/domain/options";
 import { scribeBlocks } from "@/domain/scribe";
+import { sharedFields } from "@/domain/shared";
 import { getService, listScribes, lockService } from "./catalogue";
 import type { Db, Queryable } from "./db";
 import { Refusal, changed, notFound } from "./errors";
@@ -33,13 +34,6 @@ type CaseRow = {
   state: CaseState; exam_on: string | null; writing_language: Language | null; student_level: StudentLevel | null;
   opened_at: Date; started_at: Date | null; version: number;
 };
-
-/** The exact list a family reviews before sending. Nothing else leaves the case. */
-export function sharedFields(kind: Kind, hasScribe: boolean): SharedField[] {
-  return kind === "scribe"
-    ? ["age_band", "needs", "exam_on", "writing_language", "student_level", ...(hasScribe ? ["scribe" as const] : [])]
-    : ["age_band", "needs"];
-}
 
 const fingerprint = (action: string, input: unknown) => createHash("sha256").update(JSON.stringify([action, input])).digest("hex");
 

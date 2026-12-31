@@ -3,7 +3,8 @@ import { openPglite, openPostgres, migrate, type Db } from "@/server/db";
 import { resetDemo } from "@/server/seed";
 import type { Actor } from "@/server/sessions";
 import { listServices } from "@/server/catalogue";
-import { sharedFields, type NewNeed, type SendInput } from "@/server/requests";
+import { sharedFields } from "@/domain/shared";
+import { type NewNeed, type SendInput } from "@/server/requests";
 import type { Kind } from "@/domain/options";
 
 export const T0 = new Date("2027-01-04T04:00:00Z"); // 10 AM in Dhaka

@@ -63,7 +63,7 @@ export async function openPglite(dir?: string): Promise<Engine> {
 }
 
 export async function migrate(db: Engine): Promise<string[]> {
-  const dir = path.join(process.cwd(), "db", "migrations");
+  const dir = path.join(/* turbopackIgnore: true */ process.cwd(), "db", "migrations");
   const files = (await fs.readdir(dir)).filter((f) => f.endsWith(".sql")).sort();
   await db.script("create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())");
   const done = new Set((await db.query<{ name: string }>("select name from schema_migrations")).map((r) => r.name));
@@ -81,7 +81,7 @@ async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) return openPostgres(url);
   if (process.env.VERCEL) throw new Error("DATABASE_URL is not set on this deployment.");
-  const db = await openPglite(path.join(process.cwd(), ".data", "pglite"));
+  const db = await openPglite(path.join(/* turbopackIgnore: true */ process.cwd(), process.env.DATA_DIR ?? path.join(".data", "pglite")));
   await migrate(db);
   const { seedIfEmpty } = await import("./seed");
   await seedIfEmpty(db, new Date());

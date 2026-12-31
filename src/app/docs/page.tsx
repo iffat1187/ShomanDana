@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Badge, PageHead, type Tone } from "@/components/ui";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/domain/demo";
+import { readFeatures } from "@/server/tracker";
+
+export const metadata: Metadata = { title: "ব্যবহার ও পরীক্ষা" };
+
+const WALK: [string, string][] = [
+  ["family1", "প্রথম পেজে “স্কুল ও শিক্ষা”, বয়স ৮, সাভার, “ছবি দিয়ে যোগাযোগ”, মাসে ৫০০ টাকা দিয়ে খুঁজুন। প্রথম ফল থেকে স্কুল ক-এ সম্মতি দিয়ে অনুরোধ পাঠান।"],
+  ["school-a", "অনুরোধটি খুলে কারণ “আসন পূর্ণ” দিয়ে উত্তর দিন। এখানে শিশুর নাম, সঠিক বয়স বা বাজেট দেখা যাবে না।"],
+  ["family1", "“আমার অনুরোধ” খুলুন। একই অনুরোধে স্কুল খ বেছে নতুন করে সম্মতি দিন।"],
+  ["school-b", "সাক্ষাতের একটি সময় দিন।"],
+  ["family1", "“সেবা শুরু হয়েছে” চাপুন। এই ধাপের আগে অনুরোধটি সফল হিসেবে গোনা হয় না।"],
+];
+
+const STATUS: Record<string, [Tone, string]> = {
+  working: ["good", "চলছে"], simulated: ["warn", "অনুকরণ"], "in progress": ["warn", "আংশিক"], planned: ["plain", "পরিকল্পনায়"], blocked: ["bad", "আটকে আছে"],
+};
+
+export default async function Docs() {
+  const features = await readFeatures();
+  const count = (s: string) => features.filter((f) => f.status === s).length;
+  const bn = (n: number) => n.toLocaleString("bn-BD");
+  const groups = [...new Set(features.map((f) => f.group))];
+  return (
+    <div className="wrap max-w-5xl py-9">
+      <PageHead title="যেভাবে পরীক্ষা করবেন">অ্যাকাউন্ট, ধাপে ধাপে পরীক্ষা, কোন ফিচার চলছে আর কী কী সীমা আছে।</PageHead>
+      <nav aria-label="এই পেজে" className="mb-9 flex flex-wrap gap-x-6 gap-y-2">
+        {[["en", "In English"], ["accounts", "অ্যাকাউন্ট"], ["walk", "৫ ধাপের পরীক্ষা"], ["scribe", "শ্রুতিলেখক"], ["features", "সব ফিচার"], ["limits", "সীমা"], ["made", "যা দিয়ে তৈরি"]].map(([id, t]) => <a key={id} href={`#${id}`} className="link">{t}</a>)}
+      </nav>
+      <div className="grid gap-12">
+        <section id="en" lang="en" className="card grid gap-3"><h2>In English</h2>
+          <p>Shoman Dana (“equal wings”) helps families of underserved children in Bangladesh find a school, therapy, a way back to learning, or an exam scribe. A family sends a request with consent to one institution at a time. If that institution says no, the same request moves on to another with fresh consent. Only the family can confirm that help really started.</p>
+          <p>It addresses SDG 10, target 10.2: inclusion for all, whatever a person’s age, disability or economic status. Everyone in it is fictional and nothing is sent to a real institution.</p>
+          <p>To test it, use the accounts below with the password <code>{DEMO_PASSWORD}</code> and follow the five steps. Each step names the account to use.</p>
+        </section>
+        <section id="accounts" className="grid gap-3"><h2>পরীক্ষার অ্যাকাউন্ট</h2>
+          <p>সব অ্যাকাউন্টের পাসওয়ার্ড <code className="rounded bg-mint px-1.5 py-0.5">{DEMO_PASSWORD}</code>। <Link href="/login" className="link">প্রবেশের পেজে</Link> নাম চাপলেই বসে যায়।</p>
+          <div className="card overflow-x-auto"><table className="table"><thead><tr><th scope="col">নাম</th><th scope="col">কে</th><th scope="col">কী পরীক্ষা করবেন</th></tr></thead>
+            <tbody>{DEMO_ACCOUNTS.map((a) => <tr key={a.username}><td><code>{a.username}</code></td><td>{a.alias}</td><td>{a.use}</td></tr>)}</tbody></table></div>
+        </section>
+        <section id="walk" className="grid gap-3"><h2>৫ ধাপের পরীক্ষা</h2><p>দুটি ব্রাউজার বা একটি ব্যক্তিগত উইন্ডো থাকলে পরিবার ও স্কুল একসঙ্গে খোলা রাখা যায়।</p>
+          <ol className="grid gap-3">{WALK.map(([who, text], i) => <li key={i} className="card flex gap-4"><span className="font-head text-2xl font-bold text-teal">{bn(i + 1)}</span><p><code className="rounded bg-mint px-1.5 py-0.5">{who}</code> {text}</p></li>)}</ol>
+          <p>অন্যের তথ্য বন্ধ কি না দেখতে family1-এর অনুরোধের ঠিকানা কপি করে family2 দিয়ে খুলুন। পেজটি পাওয়া যাবে না।</p>
+        </section>
+        <section id="scribe" className="grid gap-3"><h2>শ্রুতিলেখক খোঁজা</h2>
+          <p><Link href="/scribes" className="link">শ্রুতিলেখক পেজে</Link> একটি তারিখ, “এসএসসি” আর বাংলা দিন। দশম শ্রেণি ও এইচএসসির শ্রুতিলেখক বাদ পড়বেন, কারণসহ। একজনকে বেছে family2 দিয়ে অনুরোধ পাঠান, তারপর school-b দিয়ে “এই শ্রুতিলেখক সেদিন পারবেন না” জানান। পরিবার তখন পরের জনকে বাছতে পারবে।</p>
+          <p className="text-soft">শ্রেণির সীমা ২০২৫ সালের শ্রুতিলেখক নীতিমালার তফসিল ১ থেকে নেওয়া।</p>
+        </section>
+        <section id="features" className="grid gap-4"><h2>সব ফিচারের অবস্থা</h2>
+          <p>মোট {bn(features.length)}টি ফিচারের মধ্যে {bn(count("working"))}টি চলছে, {bn(count("simulated"))}টি বাইরের কাজের অনুকরণ, {bn(count("in progress"))}টি আংশিক আর {bn(count("planned"))}টি পরিকল্পনায়। তালিকাটি রিপোজিটরির <code>docs/FEATURES.md</code> থেকে সরাসরি আসে, তাই ইংরেজিতে লেখা।</p>
+          {groups.map((g) => (
+            <details key={g} className="card"><summary className="flex flex-wrap items-center justify-between gap-3"><h3 lang="en">{g}</h3><span className="link">তালিকা দেখুন</span></summary>
+              <div className="mt-3 overflow-x-auto"><table className="table"><thead><tr><th scope="col">নম্বর</th><th scope="col">ফিচার</th><th scope="col">অবস্থা</th></tr></thead>
+                <tbody>{features.filter((f) => f.group === g).map((f) => { const [tone, label] = STATUS[f.status] ?? ["plain", f.status] as [Tone, string]; return <tr key={f.id}><td>{f.id}</td><td lang="en">{f.name}</td><td><Badge tone={tone}>{label}</Badge></td></tr>; })}</tbody></table></div>
+            </details>
+          ))}
+        </section>
+        <section id="limits" className="grid gap-3"><h2>সীমা ও গোপনীয়তা</h2>
+          <ul className="grid list-disc gap-2 ps-5">
+            <li>সব প্রতিষ্ঠান, শিশু, শ্রুতিলেখক, খরচ ও প্রমাণপত্র কাল্পনিক। কোনো বাস্তব প্রতিষ্ঠানে কিছু পাঠানো হয় না।</li>
+            <li>প্রতিষ্ঠানের যাচাই এখানে নমুনা তথ্য। বাস্তবে চালাতে হলে অনুমোদিত প্রতিষ্ঠান, আইনি সম্মতির নিয়ম ও শিশু সুরক্ষার পর্যালোচনা লাগবে।</li>
+            <li>শ্রুতিলেখকের অনুরোধ মানে শিক্ষা বোর্ডের অনুমোদন নয়।</li>
+            <li>থেরাপির তথ্য শুধু সেবার খোঁজ। এটি রোগ নির্ণয় বা চিকিৎসার পরামর্শ নয়।</li>
+            <li>প্রতি রাতে নমুনা তথ্য আগের অবস্থায় ফেরে, তাই পরীক্ষার অনুরোধ মুছে যেতে পারে।</li>
+          </ul>
+        </section>
+        <section id="made" className="grid gap-3"><h2>যা দিয়ে তৈরি</h2>
+          <ul className="grid list-disc gap-2 ps-5">
+            <li>Next.js, React, TypeScript, Tailwind CSS আর PostgreSQL। নিজের কম্পিউটারে PGlite চলে, তাই আলাদা ডেটাবেস লাগে না।</li>
+            <li>আইকন Lucide, ফন্ট Anek Bangla ও Noto Sans Bengali। দৃশ্যের ছবিগুলো এই প্রকল্পের জন্য কোডে আঁকা।</li>
+            <li>AI ব্যবহার: OpenAI Codex পরিকল্পনার নথি সাজাতে সাহায্য করেছে। Anthropic-এর Claude গবেষণা, পরিকল্পনা, কোড, আঁকা ও পরীক্ষায় সাহায্য করেছে। অ্যাপটি নিজে কোনো AI মডেলে তথ্য পাঠায় না।</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
