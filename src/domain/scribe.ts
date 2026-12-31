@@ -11,6 +11,8 @@ export function highestScribeLevel(student: StudentLevel): ScribeLevel {
   return LIMIT[student];
 }
 
+export const levelAllowed = (scribe: ScribeLevel, student: StudentLevel) => RANK[scribe] <= RANK[LIMIT[student]];
+
 export type ScribeFacts = {
   id: string;
   code: string;
@@ -29,7 +31,7 @@ export type ScribeMatch = { scribe: ScribeFacts; reasons: string[] };
 export function scribeBlocks(s: ScribeFacts, need: ExamNeed): string[] {
   const reasons: string[] = [];
   if (!s.active) reasons.push("এখন সহায়তা দিচ্ছেন না");
-  if (RANK[s.level] > RANK[LIMIT[need.level]]) {
+  if (!levelAllowed(s.level, need.level)) {
     reasons.push(`${STUDENT_LEVELS[need.level]}র পরীক্ষায় শ্রুতিলেখক সর্বোচ্চ ${SCRIBE_LEVELS[LIMIT[need.level]]}র হতে পারেন`);
   }
   if (!s.languages.includes(need.language)) reasons.push(`${LANGUAGES[need.language]} লেখেন না`);

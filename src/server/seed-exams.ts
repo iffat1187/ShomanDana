@@ -7,18 +7,20 @@ const CENTRES = [
   { code: "M", name: "মিরপুর কেন্দ্র (কাল্পনিক)", area: "mirpur", gate: null, path: null, toilet: null, ramp: null, checked: null },
 ];
 
+const RULE = "শ্রুতিলেখক নীতিমালা ২০২৫, তফসিল ১";
+
 const EXAMS = [
-  { code: "X1", title: "এসএসসি নির্বাচনী পরীক্ষা (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70,
+  { code: "X1", title: "এসএসসি নির্বাচনী পরীক্ষা (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70, rule: RULE,
     notices: [
       { by: 2, fee: 300, ago: 9, source: "নমুনা বিজ্ঞপ্তি ১২/ক", text: "প্রথম বিজ্ঞপ্তি।" },
       { by: 4, fee: 300, ago: 2, source: "নমুনা সংশোধনী ১২/খ", text: "আবেদনের সময় দুই দিন বাড়ানো হয়েছে।" }] },
-  { code: "X2", title: "অষ্টম শ্রেণির বৃত্তি পরীক্ষা (নমুনা)", authority: "নমুনা বৃত্তি পর্ষদ", area: "dhamrai", officer: "officer1", ages: [12, 16], level: "8", attendance: null,
+  { code: "X2", title: "অষ্টম শ্রেণির বৃত্তি পরীক্ষা (নমুনা)", authority: "নমুনা বৃত্তি পর্ষদ", area: "dhamrai", officer: "officer1", ages: [12, 16], level: "8", attendance: null, rule: null,
     notices: [{ by: 12, fee: 0, ago: 5, source: "নমুনা বিজ্ঞপ্তি ৭", text: "উপস্থিতির শর্ত বিজ্ঞপ্তিতে লেখা নেই।" }] },
-  { code: "X3", title: "কারিগরি ভর্তি পরীক্ষা (নমুনা)", authority: "নমুনা কারিগরি প্রতিষ্ঠান", area: "mirpur", officer: "officer2", ages: [15, 25], level: "ssc", attendance: null,
+  { code: "X3", title: "কারিগরি ভর্তি পরীক্ষা (নমুনা)", authority: "নমুনা কারিগরি প্রতিষ্ঠান", area: "mirpur", officer: "officer2", ages: [15, 25], level: "ssc", attendance: null, rule: null,
     notices: [{ by: 9, fee: 500, ago: 6, source: "নমুনা বিজ্ঞপ্তি ৩৩", text: "ফি জমা দিতে হবে আবেদনের দিনেই।" }] },
-  { code: "X4", title: "নবম শ্রেণির মূল্যায়ন (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer2", ages: [13, 18], level: "9", attendance: 60,
+  { code: "X4", title: "নবম শ্রেণির মূল্যায়ন (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer2", ages: [13, 18], level: "9", attendance: 60, rule: RULE,
     notices: [{ by: -2, fee: null, ago: 20, source: "নমুনা বিজ্ঞপ্তি ৪", text: "ফির অঙ্ক বিজ্ঞপ্তিতে লেখা নেই।" }] },
-  { code: "X0", title: "এসএসসি প্রাক্‌-নির্বাচনী, আগের টার্ম (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70,
+  { code: "X0", title: "এসএসসি প্রাক্‌-নির্বাচনী, আগের টার্ম (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70, rule: RULE,
     notices: [{ by: -100, fee: 300, ago: 130, source: "নমুনা বিজ্ঞপ্তি ২", text: "শেষ হয়ে যাওয়া পরীক্ষা।" }] },
 ];
 
@@ -39,17 +41,23 @@ const TRAVEL = [
   { code: "T2", kind: "transport", name: "উত্তর কেন্দ্রের সহায়তা অটো (কাল্পনিক)", centre: "N", detail: "বাসস্ট্যান্ড থেকে গেট পর্যন্ত, চালক প্রশিক্ষণ পাওয়া", cost: 40, reviewed: true },
 ];
 
+const HELPERS = [
+  { code: "শ্রু-০১", login: "scribe1", skills: ["dictation", "tables"], travel: 60, note: "স্কুলের প্রত্যয়নপত্র, ৮ম শ্রেণি", state: "waiting", busy: [{ day: 7, from: "11:20", to: "13:30", why: "আরেকজনের পরীক্ষায় কথা দেওয়া" }] },
+  { code: "শ্রু-০২", login: "scribe2", skills: ["dictation", "read_aloud", "typing"], travel: 45, note: "স্কুলের প্রত্যয়নপত্র, ৮ম শ্রেণি", state: "verified", busy: [{ day: 7, from: "12:00", to: "18:00", why: "মায়ের সঙ্গে হাসপাতালে যেতে হবে" }] },
+  { code: "শ্রু-০৫", login: "scribe3", skills: ["read_aloud"], travel: 30, note: "স্কুলের প্রত্যয়নপত্র, ৬ষ্ঠ শ্রেণি", state: "verified", busy: [] },
+];
+
 /** Fictional exams counted from the day of the last reset. */
 export async function writeExams(q: Queryable, now: Date) {
   const today = dhakaDay(now);
   const at = (day: number, time: string) => new Date(`${addDays(today, day)}T${time}:00+06:00`);
-  for (const table of ["journeys", "own_papers", "travel_options", "exams", "centres"]) await q.query(`delete from ${table}`);
+  for (const table of ["updates", "scribe_blocks", "journeys", "own_papers", "travel_options", "exams", "centres"]) await q.query(`delete from ${table}`);
   for (const c of CENTRES) {
     await q.query("insert into centres(code, name, area, gate, path, toilet, ramp, checked_on) values ($1,$2,$3,$4,$5,$6,$7,$8)", [c.code, c.name, c.area, c.gate, c.path, c.toilet, c.ramp, c.checked === null ? null : addDays(today, c.checked)]);
   }
   for (const e of EXAMS) {
-    await q.query("insert into exams(code, title, authority, area, officer_id, min_age, max_age, level, attendance) select $1,$2,$3,$4,id,$6,$7,$8,$9 from profiles where username = $5",
-      [e.code, e.title, e.authority, e.area, e.officer, e.ages[0], e.ages[1], e.level, e.attendance]);
+    await q.query("insert into exams(code, title, authority, area, officer_id, min_age, max_age, level, attendance, scribe_rule) select $1,$2,$3,$4,id,$6,$7,$8,$9,$10 from profiles where username = $5",
+      [e.code, e.title, e.authority, e.area, e.officer, e.ages[0], e.ages[1], e.level, e.attendance, e.rule]);
     for (const [i, n] of e.notices.entries()) {
       await q.query("insert into exam_notices(exam_id, revision, apply_by, fee_bdt, summary, source, published_at) select id,$2,$3,$4,$5,$6,$7 from exams where code = $1", [e.code, i + 1, addDays(today, n.by), n.fee, n.text, n.source, at(-n.ago, "10:00")]);
     }
@@ -67,10 +75,10 @@ export async function writeExams(q: Queryable, now: Date) {
   }
 
   // One candidate mid-way through an application, with last term's entry to reuse.
-  const entry = async (code: string, state: string, steps: string[], docs: object, format: string, ago: number) => (await q.query<{ id: string }>(
-    `insert into entries(id, candidate_id, exam_id, state, steps_done, documents, question_format, at)
-     select gen_random_uuid(), p.id, e.id, $2, $3, $4::jsonb, $5, $6 from profiles p, exams e where p.username = 'candidate1' and e.code = $1 returning id`,
-    [code, state, steps, JSON.stringify(docs), format, at(-ago, "12:00")]))[0]!.id;
+  const entry = async (code: string, state: string, steps: string[], docs: object, format: string, ago: number, who = "candidate1", language = "bn") => (await q.query<{ id: string }>(
+    `insert into entries(id, candidate_id, exam_id, state, steps_done, documents, question_format, at, writing_language)
+     select gen_random_uuid(), p.id, e.id, $2, $3, $4::jsonb, $5, $6, $8 from profiles p, exams e where p.username = $7 and e.code = $1 returning id`,
+    [code, state, steps, JSON.stringify(docs), format, at(-ago, "12:00"), who, language]))[0]!.id;
   const have = { registration: "have", photo: "have", disability: "have", consent: "have" };
   const old = await entry("X0", "accepted", ["notice", "card"], have, "large", 110);
   const current = await entry("X1", "draft", ["notice"], { registration: "have", photo: "have", disability: "missing" }, "large", 1);
@@ -83,4 +91,17 @@ export async function writeExams(q: Queryable, now: Date) {
   await adjust(current, "extra_time", 30, true);
   await adjust(current, "ground_floor", null, true);
   await adjust(current, "written_instructions", null, false);
+
+  // A second candidate writes the same first paper in English, so two people need scribes at once.
+  const other = await entry("X1", "accepted", ["notice"], have, "print", 3, "candidate2", "en");
+  await q.query("insert into entry_papers(entry_id, paper_id, seen_revision) select $1, id, 1 from papers where code = 'P1'", [other]);
+  await adjust(other, "extra_time", 15, true);
+  await q.query("insert into nominations(entry_id, office_help, at) values ($1, true, $2)", [other, at(-1, "11:00")]);
+
+  for (const s of HELPERS) {
+    await q.query(
+      `update scribes set profile_id = (select id from profiles where username = $2), skills = $3, travel_minutes = $4, evidence_note = $5, evidence_state = $6, evidence_until = $7, active = true where code = $1`,
+      [s.code, s.login, s.skills, s.travel, s.note, s.state, s.state === "verified" ? addDays(today, 200) : null]);
+    for (const b of s.busy) await q.query("insert into scribe_blocks(id, scribe_id, start_at, end_at, reason) select gen_random_uuid(), id, $2, $3, $4 from scribes where code = $1", [s.code, at(b.day, b.from), at(b.day, b.to), b.why]);
+  }
 }

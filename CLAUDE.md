@@ -42,6 +42,7 @@ For a completed working feature, record its reproducible behavior, allowed and d
 - Build plan: [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). One branch and one pull request per phase. The owner tests each phase before the next.
 - Phase 1 is merged (pull request 2). Phase 2 is built on `phase-2`: worker, verifier and safety roles, corrections, plans, guide and materials, in `src/server/support.ts`. Setup and test commands are in the README. Status per feature is in FEATURES.md; change it with `python3 scripts/mark.py "evidence" ID ID=in_progress`.
 - Phase 3 is built on `phase-3`: exam notices, applications, timetable, travel and the exam office, in `src/server/exams.ts` and `src/domain/exam.ts`. Approved extra minutes are read from the office decision and added only in `finishOf`.
+- Phase 4 is built on `phase-4`: scribe login, invitations per paper, office approval, withdrawal, handover and gaps, in `src/server/scribes.ts` and `src/domain/pairing.ts`. A corrected notice or new extra time calls `reopenBookings`, so old answers never count for a new time. Actions share `src/server/change.ts`. `tell` in `src/server/updates.ts` stores messages.
 - Decisions that differ from the proposals above: own session cookies and Neon instead of Supabase, forms use Next.js server actions instead of the listed API paths, Learning D has a staff login, only the Admin (and a nightly job) can reset the demo.
 - Raise `SAMPLE_VERSION` in `src/server/seed.ts` when sample data changes, so existing local databases update themselves.
-- Next: phase 4.
+- Next: phase 5.

@@ -80,9 +80,9 @@ describe("an application", () => {
     const now = await x.getEntry(db, c1, e.id);
     expect(now.state).toBe("submitted");
     await expect(x.setDocuments(db, c1, e.id, {})).rejects.toEqual(denied(409));
-    await expect(x.decideEntry(db, o2, e.id, { version: now.version, state: "accepted", note: "" })).rejects.toEqual(denied(404));
-    await expect(x.decideEntry(db, o1, e.id, { version: now.version - 1, state: "accepted", note: "" })).rejects.toEqual(denied(409));
-    await x.decideEntry(db, o1, e.id, { version: now.version, state: "accepted", note: "ঠিক আছে" });
+    await expect(x.decideEntry(db, o2, e.id, { version: now.version, state: "accepted", note: "" }, T0)).rejects.toEqual(denied(404));
+    await expect(x.decideEntry(db, o1, e.id, { version: now.version - 1, state: "accepted", note: "" }, T0)).rejects.toEqual(denied(409));
+    await x.decideEntry(db, o1, e.id, { version: now.version, state: "accepted", note: "ঠিক আছে" }, T0);
     expect((await x.getEntry(db, c1, e.id)).state).toBe("accepted");
   });
   it("decides each support on its own", async () => {

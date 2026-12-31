@@ -41,6 +41,7 @@ test("an office correction reaches the candidate's timetable and next journey", 
   await expect(page.getByText("হাতে ৫ মিনিট থাকবে")).toBeVisible();
 
   await signIn(page, "officer1");
+  await page.getByRole("link", { name: "বিজ্ঞপ্তি ও সংশোধন" }).click();
   const row = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "বাংলা", exact: true }) });
   await row.getByText(/সংশোধন দিন/).click();
   await row.getByLabel("কক্ষ").fill("১৫");

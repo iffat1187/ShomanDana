@@ -114,7 +114,9 @@ A request sent here is not approval by the exam authority. The app says so clear
 | `/journey` | Travel time and cost between two exams, without an account |
 | `/exam-home`, `/entries/[id]` | A candidate's next task, application, supports and centre access |
 | `/calendar`, `/calendar/print` | Exam timetable, clashes, changed notices and a printed copy |
-| `/office/review` | Exam office: applications, supports, questions and corrected notices |
+| `/entries/[id]/support` | Supports, choice of main and standby scribe, practice and a private request to change |
+| `/scribe/invites`, `/scribe/calendar`, `/scribe/profile` | A scribe's invitations, duties, busy times and skills |
+| `/office/review` | Exam office: applications, scribe matching and approval, and corrected notices |
 | `/docs` | Guide for judges, demo logins, tests and limits |
 
 The site is in Bangla first and designed for phones, keyboards and screen readers. The drawings were made for this project in code.

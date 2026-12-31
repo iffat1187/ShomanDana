@@ -5,11 +5,13 @@ import { ActionForm } from "@/components/form";
 import { Badge, Empty, Notice, PageHead } from "@/components/ui";
 import { addDays, dhakaDay, showDay, showDayTime, toBangla } from "@/domain/format";
 import { standingBlocks } from "@/domain/match";
-import { CORRECTION_FIELDS } from "@/domain/options";
+import { CORRECTION_FIELDS, SCRIBE_LEVELS } from "@/domain/options";
+import { evidence as scribeEvidence } from "@/server/actions/scribes";
 import { decide, evidence } from "@/server/actions/support";
 import { pageActor } from "@/server/auth";
 import { listServices } from "@/server/catalogue";
 import { getDb } from "@/server/db";
+import { evidenceQueue } from "@/server/scribes";
 import { affiliation, openCorrections } from "@/server/support";
 
 export const metadata: Metadata = { title: "যাচাই" };
@@ -18,7 +20,7 @@ export default async function Review() {
   const actor = await pageActor("/review", "verifier");
   const db = await getDb();
   const now = new Date();
-  const [reports, services, own] = await Promise.all([openCorrections(db, actor), listServices(db), affiliation(db, actor)]);
+  const [reports, services, own, scribes] = await Promise.all([openCorrections(db, actor), listServices(db), affiliation(db, actor), evidenceQueue(db, actor)]);
   const soon = addDays(dhakaDay(now), 14);
   const sorted = [...services].sort((a, b) => standingBlocks(b, now).length - standingBlocks(a, now).length);
   return (
@@ -43,6 +45,9 @@ export default async function Review() {
           ))}
         </div>
       </section>
+      {scribes.length > 0 && <section aria-labelledby="scribes"><h2 id="scribes" className="mb-1">শ্রুতিলেখকের শ্রেণির প্রমাণ</h2><p className="mb-4 text-soft">এই লেখা শুধু আপনি দেখেন। পরীক্ষা অফিস শুধু ফল জানে।</p>
+        <ul className="grid gap-4 md:grid-cols-2">{scribes.map((s) => <li key={s.id} className="card grid gap-3"><h3>{s.code}</h3><p>নিজের দেওয়া শ্রেণি: <strong>{SCRIBE_LEVELS[s.level]}</strong></p><p>প্রমাণ: {s.note}</p>
+          <ActionForm action={scribeEvidence} small submit="ফল রাখুন" hidden={{ id: s.id }}><SelectField id={`e-${s.id}`} label="ফল" name="result" empty="বেছে নিন" options={{ ok: "কাগজের সঙ্গে শ্রেণি মিলেছে", no: "মেলেনি" }} /></ActionForm></li>)}</ul></section>}
       <section aria-labelledby="proof"><h2 id="proof" className="mb-4">সেবার প্রমাণ</h2>
         <ul className="grid gap-3">
           {sorted.map((s) => {
