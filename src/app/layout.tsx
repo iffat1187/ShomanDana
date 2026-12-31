@@ -1,0 +1,59 @@
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import { LogIn, LogOut, Menu } from "lucide-react";
+import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { NavLink } from "@/components/nav-link";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { WingMark } from "@/components/wings";
+import { currentActor } from "@/server/auth";
+import { signOut } from "@/server/actions/account";
+import { PUBLIC_NAV, ROLE_NAV } from "./nav";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "সমান ডানা", template: "%s | সমান ডানা" },
+  description: "শিশুর জন্য উপযুক্ত স্কুল, থেরাপি বা শ্রুতিলেখক খুঁজুন, নিজের সম্মতিতে অনুরোধ পাঠান, আর সেবা সত্যিই শুরু হওয়া পর্যন্ত খোঁজ রাখুন।",
+};
+export const viewport: Viewport = { themeColor: "#075e54" };
+
+export default async function Layout({ children }: { children: ReactNode }) {
+  const actor = await currentActor();
+  const jar = await cookies();
+  const dark = jar.get("sd_theme")?.value === "dark";
+  const items = [...(actor ? ROLE_NAV[actor.role] : []), ...PUBLIC_NAV];
+  const links = items.map(([href, label]) => <NavLink key={href} href={href}>{label}</NavLink>);
+  const account = actor ? (
+    <form action={signOut} className="flex flex-wrap items-center gap-2">
+      <span className="text-[.93rem] text-soft">{actor.alias}</span>
+      <button className="btn btn-line btn-small"><LogOut aria-hidden className="size-4" />বের হোন</button>
+    </form>
+  ) : <Link href="/login" className="btn btn-main btn-small"><LogIn aria-hidden className="size-4" />প্রবেশ করুন</Link>;
+  return (
+    <html lang="bn" data-text={jar.get("sd_text")?.value} data-contrast={jar.get("sd_contrast")?.value} data-theme={dark ? "dark" : "light"}>
+      <body className="flex min-h-dvh flex-col">
+        <a href="#main" className="btn btn-main fixed start-3 top-3 z-50 -translate-y-24 focus:translate-y-0">মূল লেখায় যান</a>
+        <p className="bg-amber px-4 py-1.5 text-center text-[.93rem] font-semibold text-[#132f43]">কাল্পনিক তথ্য • বাস্তব প্রতিষ্ঠানে পাঠানো হচ্ছে না</p>
+        <header className="no-print relative border-b border-line bg-card">
+          <div className="wrap flex flex-wrap items-center gap-x-2 gap-y-2 py-2.5 lg:gap-x-4">
+            <Link href="/" className="me-auto flex items-center gap-2 text-[1.3rem] sm:text-[1.45rem] font-bold font-head"><WingMark className="h-9 w-10" />সমান ডানা</Link>
+            <nav aria-label="প্রধান মেনু" className="hidden flex-wrap items-center gap-1 lg:flex">{links}</nav>
+            <ThemeToggle dark={dark} />
+            <div className="hidden lg:block">{account}</div>
+            <details className="lg:hidden">
+              <summary className="btn btn-line btn-small w-fit"><Menu aria-hidden className="size-5" />মেনু</summary>
+              <nav aria-label="মেনু" className="absolute inset-x-0 z-40 mt-2.5 grid gap-1 border-b border-line bg-card p-4">{links}<div className="px-3 pt-2">{account}</div></nav>
+            </details>
+          </div>
+        </header>
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+        <footer className="no-print mt-14 border-t border-line bg-card">
+          <div className="wrap flex flex-wrap justify-between gap-x-10 gap-y-3 py-7 text-[.95rem] text-soft">
+            <p className="max-w-xl">সমান ডানা একটি হ্যাকাথন প্রোটোটাইপ। এখানকার প্রতিষ্ঠান, মানুষ ও খরচ সবই কাল্পনিক। এটি চিকিৎসা বা আইনি পরামর্শ দেয় না।</p>
+            <p><Link href="/settings" className="link">দেখার সুবিধা</Link><br />জাতিসংঘের টেকসই উন্নয়ন লক্ষ্য ১০.২: সবার অন্তর্ভুক্তি</p>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

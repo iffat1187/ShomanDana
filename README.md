@@ -14,6 +14,7 @@ SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/
 | --- | --- |
 | [CLAUDE.md](CLAUDE.md) | Project instructions and the latest handoff |
 | [Product requirements](docs/PRD.md) | Scope, journeys and all 90 features |
+| [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Seven phases, with every feature placed in one |
 | [Feature tracker](docs/FEATURES.md) | Priority, status and evidence for each feature |
 | [Roles](docs/ROLES.md) | Who may see and do what |
 | [Architecture](docs/ARCHITECTURE.md) | System boundaries and API contracts |
@@ -22,6 +23,26 @@ SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/
 | [UI design](docs/UI_DESIGN.md) | Pages, layout and accessibility |
 | [Demo data and tests](docs/DEMO_DATA.md) | Fictional scenario and checks T01 to T21 |
 | [Original Bangla plan](docs/ShishuSetu-Shoman-Dana-5h-Plan-BN.md) | The first full plan |
+
+## Run it on your computer
+
+You need [Node.js 22 or newer](https://nodejs.org). There is no database to install and no `.env` file to fill in.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The sign-in page lists the sample accounts and fills in the shared demo password `dana-demo-2026`.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Rule, permission and database tests |
+| `npm run build && npm run e2e` | The main journeys in a real browser. Run `npx playwright install chromium` once first. |
+| `npm run lint` and `npm run typecheck` | Code checks |
+| `npm run db:reset` | Puts the demo data back to the start. Stop the app first. |
+
+Local data is kept in the `.data` folder. Set `DATABASE_URL` to use a PostgreSQL server instead.
 
 ## The problem
 
@@ -39,7 +60,7 @@ So our main question is not how many schools are listed. It is whether the child
 - Families who need help with education costs
 - Staff at schools and support centres who answer requests
 
-## How it will work
+## How it works
 
 1. **Search.** The family enters the kind of help, area, age, needs and budget. No diagnosis or child's name is asked for.
 2. **Compare.** Each result shows its cost, whether it is taking requests, and why it does or does not fit.
@@ -67,55 +88,40 @@ The class limits come from Bangladesh's 2025 scribe policy:
 | SSC | Class 8 |
 | HSC | Class 10 |
 
-The first version will not handle approval by the exam authority. The app will say so clearly.
+A request sent here is not approval by the exam authority. The app says so clearly.
 
-## Planned first version
+## Pages
 
 | Page | Purpose |
 | --- | --- |
 | `/` | Search and results |
+| `/scribes` | Scribes free on an exam date |
 | `/services/:id` | Service details, source and date checked |
 | `/login` | Demo accounts |
 | `/apply/:id` | Review and consent |
-| `/cases` | The family's requests |
-| `/cases/:id` | Timeline, next option and outcome |
+| `/cases`, `/cases/:id` | The family's requests, timeline, next option and outcome |
 | `/inbox` | Requests sent to the staff member's own branch |
+| `/admin` | Totals and demo reset |
+| `/settings` | Text size, contrast, colours and language |
 | `/docs` | Guide for judges, demo logins, tests and limits |
 
-There are three kinds of user:
-
-- **Guest:** searches without an account.
-- **Family:** sends requests, withdraws consent and confirms the outcome.
-- **Institution staff:** see and answer only requests sent to their own branch.
-
-The site will be in Bangla first and designed for phones, keyboards and screen readers.
+The site is in Bangla first and designed for phones, keyboards and screen readers. The drawings were made for this project in code.
 
 ## Demo data
 
-All institutions, services, prices, scribes and people in the demo will be **fictional**. Every page will say so. Requests will never be sent to a real institution, and the demo must not be used to enter a real child's information.
+All institutions, services, prices, scribes and people in the demo are **fictional**. Every page says so. Requests are never sent to a real institution, and the demo must not be used to enter a real child's information.
 
-## Planned technology
+## Technology
 
 | Part | Choice |
 | --- | --- |
 | Web app and server | Next.js, TypeScript, Tailwind CSS |
-| Live database | PostgreSQL on Neon |
+| Live database (planned) | PostgreSQL on Neon |
 | Local database | PGlite, so no database setup is needed |
-| Hosting | Vercel |
+| Hosting (planned) | Vercel |
 
-Setup steps, test commands, demo logins, and the live site and video links will be added here as each part starts working.
-
-## Build plan
-
-- [ ] Foundation: database, demo data, login and first live version
-- [ ] Search, results and service details
-- [ ] Consent, requests and the staff inbox
-- [ ] Next option, visits, withdrawal and family confirmation
-- [ ] Scribe finding, return to school and education cost help
-- [ ] Accessibility, automated tests and `/docs`
-
-After the first version: social worker and verifier roles, verified real institutions, a full exam scribe approval process, and an AI guide.
+The live site and video links will be added here when they are ready.
 
 ## Use of AI
 
-OpenAI Codex helped organize the planning documents. Claude, an AI assistant by Anthropic, helped with research, planning, this README and the application code. The first version of the app will not include AI features. We will list all AI help and libraries used here and in `/docs`.
+OpenAI Codex helped organize the planning documents. Claude, an AI assistant by Anthropic, helped with research, planning, this README and the application code. The app itself sends no data to an AI model. Libraries: Next.js, React, Tailwind CSS, node-postgres, PGlite, Lucide icons, Anek Bangla and Noto Sans Bengali fonts, Vitest and Playwright.
