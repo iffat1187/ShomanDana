@@ -3,11 +3,23 @@ import { cookies } from "next/headers";
 import { notFound as missing, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Role } from "@/domain/demo";
-import { getDb } from "./db";
+import { getDb, type Db } from "./db";
 import { Refusal } from "./errors";
-import { readSession, type Actor } from "./sessions";
+import { SESSION_HOURS, endSession, readSession, type Actor } from "./sessions";
 
 export const COOKIE = "sd_session";
+export const TRIP = "sd_google";
+
+export const cookieRules = () => ({
+  httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production" && Boolean(process.env.VERCEL), path: "/",
+});
+
+/** Replaces any earlier session in this browser. */
+export async function keepSession(db: Db, session: { token: string }) {
+  const jar = await cookies();
+  await endSession(db, jar.get(COOKIE)?.value);
+  jar.set(COOKIE, session.token, { ...cookieRules(), maxAge: SESSION_HOURS * 3600 });
+}
 
 export const HOME: Record<Role, string> = {
   family: "/cases", staff: "/inbox", admin: "/admin",
