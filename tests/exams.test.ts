@@ -54,7 +54,7 @@ describe("an application", () => {
     const e = await entryFor("X1");
     for (const who of [c2, o1, family]) await expect(x.getEntry(db, who, e.id)).rejects.toEqual(denied(404));
     await expect(x.setDocuments(db, c2, e.id, have)).rejects.toEqual(denied(404));
-    await expect(x.saveCard(db, c2, (await paper("P1")).id, { centre: "ক", room: "১", reportAt: T0 })).rejects.toEqual(denied(404));
+    await expect(x.saveCard(db, c2, (await paper("P1")).id, { centre: "ক", room: "১", reportAt: T0 }, 1)).rejects.toEqual(denied(404));
     await expect(x.startEntry(db, family, e.examId, randomUUID(), T0)).rejects.toEqual(denied(404));
   });
   it("reuses preferences but never an approval", async () => {
@@ -94,9 +94,43 @@ describe("an application", () => {
     expect([await state("ground_floor"), await state("written_instructions")]).toEqual(["approved", "declined"]);
     await expect(x.decideAdjustment(db, o1, e.id, { kind: "written_instructions", state: "approved", minutes: null, answer: "" }, T0)).rejects.toEqual(denied(409));
   });
+  it("requires current matches on every paper, even with an old manual completion flag", async () => {
+    const e = await entryFor("X1");
+    const done = async () => x.stepsDone({ ...e, steps: ["card"] }, [], await x.timetable(db, c1)).card;
+    expect(await done()).toBe(false);
+    expect(x.stepsDone({ ...e, steps: ["card"] }, [], []).card).toBe(false);
+    const p = await paper("P1");
+    const correct = { centre: p.centre, room: "12", reportAt: p.reportAt };
+    await x.saveCard(db, c1, p.id, correct, 1);
+    expect(await done()).toBe(false);
+    for (const [code, room] of [["P2", "৩"], ["P3", "১২"]] as const) {
+      const other = await paper(code);
+      await x.saveCard(db, c1, other.id, { centre: other.centre, room, reportAt: other.reportAt }, 1);
+    }
+    expect(await done()).toBe(true);
+    await x.saveCard(db, c1, p.id, { ...correct, room: "৯৯" }, 1);
+    expect(await done()).toBe(false);
+    expect((await paper("P1")).card?.differences).toEqual(["room"]);
+    await x.saveCard(db, c1, p.id, correct, 1);
+    await x.revisePaper(db, o1, ...await change("P1", { meeting: "পাশের গেট" }), T0);
+    expect(await done()).toBe(false);
+    expect((await paper("P2")).card).toMatchObject({ revision: 1, differences: [] });
+    await expect(x.saveCard(db, c1, p.id, correct, 1)).rejects.toEqual(denied(409));
+    await x.saveCard(db, c1, p.id, correct, 2);
+    expect(await done()).toBe(true);
+  });
+  it("reopens an accepted candidate's card task when a previously checked paper changes", async () => {
+    const p = await paper("P1", c2);
+    const pending = async () => (await x.todos(db, c2, T0)).some((t) => t.href === `/entries/${p.entryId}#card`);
+    expect(await pending()).toBe(true);
+    await x.saveCard(db, c2, p.id, { centre: p.centre, room: "১২", reportAt: p.reportAt }, 1);
+    expect(await pending()).toBe(false);
+    await x.revisePaper(db, o1, ...await change("P1", { room: "১৫" }), T0);
+    expect(await pending()).toBe(true);
+  });
   it("keeps a different admit card beside the saved timetable", async () => {
     const p = await paper("P1");
-    await x.saveCard(db, c1, p.id, { centre: p.centre, room: "১৫", reportAt: p.reportAt });
+    await x.saveCard(db, c1, p.id, { centre: p.centre, room: "১৫", reportAt: p.reportAt }, p.revision!);
     expect(await paper("P1")).toMatchObject({ place: "কক্ষ ১২", card: { room: "১৫" } });
   });
 });
@@ -111,6 +145,9 @@ describe("timetable and travel", () => {
     expect(checkGaps([a, b], [])[0]!.state).toBe("unknown");
     expect(budget({ fare: 220, helper: 220, food: 180, stay: 0 }, 500)).toMatchObject({ total: 620, short: 120, unknown: [] });
     expect(budget({ fare: 220 }, 500).unknown).toHaveLength(3);
+    expect(budget({ fare: 220 }, 500).left).toBeNull();
+    expect(budget({ fare: 620 }, 500)).toMatchObject({ left: null, short: 120 });
+    expect(budget({ fare: 220, helper: 0, food: 0, stay: 0 }, 500).left).toBe(280);
   });
   it("adds, edits and removes one paper without touching the others", async () => {
     const before = await x.timetable(db, c1), id = randomUUID(), at = (h: number) => new Date(T0.getTime() + 8 * DAY + h * 3_600_000);

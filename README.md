@@ -4,7 +4,7 @@
 
 Shoman Dana ("equal wings") helps families of underserved children in Bangladesh find a suitable school, support service or exam scribe, send a request with their consent, and get another option if the first one is full. It keeps following the request until the family says the help has really started.
 
-> **Status: built and tested locally, not live yet.** Of the 90 planned features, 87 work, 2 are labelled simulations and 1 is partly done. [FEATURES.md](docs/FEATURES.md) has the evidence for each.
+> **Live: [shomandana.vercel.app](https://shomandana.vercel.app)**. Demo logins are on [/docs](https://shomandana.vercel.app/docs). Of the 90 planned features, 87 work, 2 are labelled simulations and 1 is partly done. [FEATURES.md](docs/FEATURES.md) has the evidence for each.
 
 SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/goals/goal10), target 10.2.
 
@@ -135,11 +135,11 @@ All institutions, services, prices, scribes and people in the demo are **fiction
 | Part | Choice |
 | --- | --- |
 | Web app and server | Next.js, TypeScript, Tailwind CSS |
-| Live database (planned) | PostgreSQL on Neon |
+| Live database | PostgreSQL on Neon |
 | Local database | PGlite, so no database setup is needed |
-| Hosting (planned) | Vercel |
+| Hosting | Vercel |
 
-The live site and video links will be added here when they are ready.
+Live site: https://shomandana.vercel.app. The video link will be added here when it is ready.
 
 ## Use of AI
 

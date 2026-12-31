@@ -1,0 +1,22 @@
+"use client";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { draftProblem, readDraft, type Draft, type RequestService } from "./draft";
+import { Notice } from "./ui";
+
+/** Keep the request link hidden until this tab's search answers are available. */
+export function RequestLink({ service }: { service: RequestService }) {
+  const [draft, setDraft] = useState<Draft | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setDraft(readDraft()); }, []);
+  if (!draft) return null;
+  const problem = draftProblem(service, draft);
+  if (problem) return (
+    <Notice tone="warn">
+      <p>{problem}</p>
+      <Link className="link" href={service.kind === "scribe" ? "/scribes" : "/#find"}>আবার খুঁজুন</Link>
+    </Notice>
+  );
+  return <Link href={`/apply/${service.id}`} className="btn btn-main">এই সেবায় অনুরোধ করুন<ArrowRight aria-hidden className="size-5" /></Link>;
+}

@@ -2,19 +2,20 @@
 import { EyeOff, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { parseWhole, showDay, taka, toBangla } from "@/domain/format";
-import { AREAS, LANGUAGES, NEEDS, PERIODS, SHARED_FIELDS, STUDENT_LEVELS, ageBand, type Kind, type Need } from "@/domain/options";
+import { AREAS, LANGUAGES, NEEDS, PERIODS, SHARED_FIELDS, STUDENT_LEVELS, ageBand, type Need } from "@/domain/options";
 import { sharedFields } from "@/domain/shared";
 import { send } from "@/server/actions/family";
-import { readDraft, saveDraft, type Draft } from "./draft";
+import { draftProblem, readDraft, saveDraft, type Draft, type RequestService } from "./draft";
 import { Choices, SelectField, TextField } from "./fields";
 import { ActionForm } from "./form";
 
 type Props = {
-  service: { id: string; kind: Kind; org: string; branch: string; minAge: number; maxAge: number };
+  service: RequestService & { org: string; branch: string; minAge: number; maxAge: number };
+  unavailable?: string;
   scribe?: { id: string; code: string }; tomorrow: string; until: string; existing: (Draft & { caseId: string }) | null;
 };
 
-export function ApplyForm({ service, scribe, tomorrow, until, existing }: Props) {
+export function ApplyForm({ service, unavailable, scribe, tomorrow, until, existing }: Props) {
   const exam = service.kind === "scribe";
   const [d, setD] = useState<Draft>(existing ?? { age: "", area: "savar", needs: [], budget: "", period: "month", examOn: "", language: exam ? "bn" : "", level: "" });
   const [agreed, setAgreed] = useState(false);
@@ -26,6 +27,7 @@ export function ApplyForm({ service, scribe, tomorrow, until, existing }: Props)
   }, [existing]);
   // Any change to what will be shared needs a fresh look and a fresh tick.
   const set = (change: Draft) => { setD((old) => ({ ...old, ...change })); setAgreed(false); if (!existing) saveDraft(change); };
+  const problem = unavailable ?? draftProblem(service, d);
   const age = parseWhole(d.age ?? "");
   const fields = sharedFields(service.kind, Boolean(scribe));
   const value: Record<string, string> = {
@@ -37,7 +39,7 @@ export function ApplyForm({ service, scribe, tomorrow, until, existing }: Props)
   const kept = ["নাম ও ফোন", "সঠিক বয়স", "এলাকা", "রোগের নাম বা সনদ", ...(d.budget ? [`বাজেট${parseWhole(d.budget) === null ? "" : `, ${taka(parseWhole(d.budget)!)}`}`] : ["বাজেট"]), ...(existing ? ["আগের প্রতিষ্ঠানের উত্তর"] : [])];
 
   return (
-    <ActionForm action={send} disabled={!agreed} submit={<><Send aria-hidden className="size-5" />সম্মতি দিয়ে পাঠান</>}
+    <ActionForm action={send} disabled={!agreed || Boolean(problem)} submit={<><Send aria-hidden className="size-5" />সম্মতি দিয়ে পাঠান</>}
       className="grid items-start gap-6 lg:grid-cols-2 lg:[&>div:last-child]:col-start-2"
       hidden={{ serviceId: service.id, ...(existing && { caseId: existing.caseId }), ...(scribe && { scribeId: scribe.id }), ...(exam && { exam: "yes" }) }}>
       <section className="card grid gap-4" aria-labelledby="mine">
@@ -63,6 +65,7 @@ export function ApplyForm({ service, scribe, tomorrow, until, existing }: Props)
             )}
           </>
         )}
+        {problem && <p role="alert" className="font-semibold text-rust">{problem}</p>}
         {exam && !scribe && <p className="text-soft">নির্দিষ্ট শ্রুতিলেখক বাছা হয়নি। স্কুল একজন খুঁজে দেখবে।</p>}
       </section>
       <section className="card grid gap-4 !border-2 !border-teal" aria-labelledby="goes">
@@ -73,7 +76,7 @@ export function ApplyForm({ service, scribe, tomorrow, until, existing }: Props)
         <div className="rounded-xl bg-plain p-3.5"><p className="flex items-center gap-2 font-semibold"><EyeOff aria-hidden className="size-5" />এগুলো যাবে না</p><p>{kept.join(", ")}</p></div>
         <p className="text-soft">উদ্দেশ্য: এই সেবা পাওয়া যাবে কি না জানা। সম্মতি {showDay(until)} পর্যন্ত থাকবে। এর আগে যেকোনো সময় তুলে নিতে পারবেন।</p>
         {fields.map((f) => <input key={f} type="hidden" name="fields" value={f} />)}
-        <label className="chip !items-start py-2.5"><input type="checkbox" name="consent" value="yes" className="mt-1.5" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />ওপরের তথ্যগুলো শুধু এই প্রতিষ্ঠানে পাঠাতে সম্মতি দিচ্ছি</label>
+        <label className="chip !items-start py-2.5"><input type="checkbox" name="consent" value="yes" className="mt-1.5" disabled={Boolean(problem)} checked={agreed && !problem} onChange={(e) => setAgreed(e.target.checked)} />ওপরের তথ্যগুলো শুধু এই প্রতিষ্ঠানে পাঠাতে সম্মতি দিচ্ছি</label>
       </section>
     </ActionForm>
   );

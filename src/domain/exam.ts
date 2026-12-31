@@ -108,7 +108,7 @@ export function budget(costs: Costs, funds: number | null): { total: number; unk
   const keys = Object.keys(COST_LINES) as CostKey[];
   const total = keys.reduce((n, k) => n + (costs[k] ?? 0), 0);
   const unknown = keys.filter((k) => costs[k] === null || costs[k] === undefined).map((k) => COST_LINES[k]);
-  return { total, unknown, short: funds === null ? null : Math.max(0, total - funds), left: funds === null ? null : Math.max(0, funds - total) };
+  return { total, unknown, short: funds === null ? null : Math.max(0, total - funds), left: funds === null || unknown.length ? null : Math.max(0, funds - total) };
 }
 
 // ---- Admit card and notices ----

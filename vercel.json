@@ -1,5 +1,5 @@
 {
   "regions": ["sin1"],
-  "git": { "deploymentEnabled": { "phase-*": false } },
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
   "crons": [{ "path": "/api/cron/reset", "schedule": "0 20 * * *" }]
 }

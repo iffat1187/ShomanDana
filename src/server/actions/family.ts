@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form";
 import { dhakaDay } from "@/domain/format";
-import { findServices, type Match } from "@/domain/match";
+import { findServices, serviceAvailability, type Match } from "@/domain/match";
 import { AREAS, KINDS, LANGUAGES, NEEDS, PERIODS, SHARED_FIELDS, STUDENT_LEVELS } from "@/domain/options";
 import { findScribes, type ScribeMatch } from "@/domain/scribe";
 import { actionActor } from "../auth";
@@ -53,8 +53,14 @@ export async function searchScribes(data: FormData): Promise<ScribeResult> {
     throw error;
   }
   const db = await getDb();
-  const [service] = await listServices(db, "scribe");
-  if (!service) return { found: [] };
+  const now = new Date();
+  const schools = (await listServices(db, "scribe")).filter((s) => serviceAvailability(s, now).group === "now");
+  if (!schools.length) return { error: "এখন কোনো স্কুল শ্রুতিলেখকের অনুরোধ নিচ্ছে না। পরীক্ষা অফিসে যোগাযোগ করুন।" };
+  const service = schools.find((s) => s.languages.includes(language));
+  if (!service) {
+    const error = `এখন কোনো স্কুল ${LANGUAGES[language]} পরীক্ষার অনুরোধ নিচ্ছে না। পরীক্ষা অফিসে যোগাযোগ করুন।`;
+    return { error, fields: { language: error } };
+  }
   return { serviceId: service.id, found: findScribes(await listScribes(db, service.branchId), { examOn, level, language }) };
 }
 

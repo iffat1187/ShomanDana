@@ -34,7 +34,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
               const left = slack(finishOf(p.from), p.to.reportAt, r), cost = budget(r.costs, r.funds);
               return (
                 <li key={r.id} className={`card grid content-start gap-3 ${r.chosen ? "!border-2 !border-teal" : ""}`}><div className="flex flex-wrap items-center justify-between gap-2"><h3>{r.label}</h3>{r.chosen && <Badge tone="good">এটি নিয়েছি</Badge>}</div>
-                  <Facts rows={[["সময়", <span key="t" className={left < 0 ? "font-bold text-rust" : ""}>{left < 0 ? `${toBangla(-left)} মিনিট কম` : `${toBangla(left)} মিনিট থাকে`}</span>], ["খরচ", `${taka(cost.total)}${cost.unknown.length ? " + অজানা" : ""}`], ["টাকা", cost.short === null ? "হাতের টাকা লেখা নেই" : cost.short ? `${taka(cost.short)} কম` : `${taka(cost.left!)} থাকবে`]]} />
+                  <Facts rows={[["সময়", <span key="t" className={left < 0 ? "font-bold text-rust" : ""}>{left < 0 ? `${toBangla(-left)} মিনিট কম` : `${toBangla(left)} মিনিট থাকে`}</span>], ["খরচ", `${taka(cost.total)}${cost.unknown.length ? " + অজানা" : ""}`], ["টাকা", cost.short === null ? "হাতের টাকা লেখা নেই" : cost.short ? `${cost.unknown.length ? "অন্তত " : ""}${taka(cost.short)} কম` : cost.left === null ? "পুরো খরচ জানা নেই" : `${taka(cost.left)} থাকবে`]]} />
                   <div className="flex flex-wrap gap-3">{!r.chosen && <ActionForm action={pickJourney} small className="" submit={<>এটি নেব<span className="sr-only">: {r.label}</span></>} hidden={{ id: r.id }} />}<ActionForm action={dropJourney} small tone="line" className="" submit={<>মুছুন<span className="sr-only">: {r.label}</span></>} hidden={{ id: r.id }} /></div></li>
               );
             })}</ul></section>

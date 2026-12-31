@@ -7,7 +7,7 @@ import { EntryTabs } from "@/components/entry-tabs";
 import { SelectField, TextField } from "@/components/fields";
 import { ActionForm } from "@/components/form";
 import { Badge, Notice, PageHead } from "@/components/ui";
-import { DOCUMENTS, ENTRY_STATES, FORMATS, PAPER_FIELDS, STEPS, cardDifferences, stepDue, type Step } from "@/domain/exam";
+import { DOCUMENTS, ENTRY_STATES, FORMATS, PAPER_FIELDS, STEPS, stepDue, type Step } from "@/domain/exam";
 import { showDay, showDayTime, taka, toDhakaInput } from "@/domain/format";
 import { LANGUAGES, keysOf } from "@/domain/options";
 import { card, choices, documents, fee, reuse, step, submit } from "@/server/actions/exams";
@@ -35,7 +35,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
   const e = await orMissing(getEntry(db, actor, id));
   const [adjustments, all, table, exam] = await Promise.all([listAdjustments(db, id), listEntries(db, actor), timetable(db, actor), getExam(db, e.examId)]);
   const papers = table.filter((p) => p.entryId === id);
-  const done = stepsDone(e, adjustments);
+  const done = stepsDone(e, adjustments, papers);
   const due = (s: Step) => stepDue(s, e.applyBy, papers[0]?.reportAt ?? null);
   const locked = e.state === "submitted" || e.state === "accepted";
   const older = all.filter((o) => o.id !== id && o.at < e.at);
@@ -82,19 +82,22 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
         <Part id="card" done={done.card} due={due("card")}>
           <p>প্রবেশপত্রে যা লেখা তা দিন। বিজ্ঞপ্তির সঙ্গে না মিললে জানানো হবে, আপনার সময়সূচি বদলাবে না।</p>
           {papers.map((p) => {
-            const diff = p.card ? cardDifferences({ centre: p.centre, room: p.place.replace("কক্ষ ", ""), reportAt: p.reportAt }, p.card) : null;
+            const diff = p.card?.differences;
+            const stale = p.card && p.card.revision !== p.revision;
             return (
-              <details key={p.id} open={Boolean(diff?.length)} className="border-t border-line pt-3"><summary className="flex flex-wrap items-center gap-2 font-semibold">{p.title}{diff && <Badge tone={diff.length ? "bad" : "good"}>{diff.length ? "মিলছে না" : "মিলেছে"}</Badge>}</summary>
+              <details key={p.id} open={Boolean(stale || diff?.length)} className="border-t border-line pt-3"><summary className="flex flex-wrap items-center gap-2 font-semibold">{p.title}
+                {stale ? <Badge tone="warn">বর্তমান বিজ্ঞপ্তির সঙ্গে আবার মেলান</Badge> : diff ? <Badge tone={diff.length ? "bad" : "good"}>{diff.length ? "মিলছে না" : "মিলেছে"}</Badge> : <Badge>মেলানো বাকি</Badge>}
+              </summary>
                 <div className="mt-3 grid gap-4">
                   {diff && diff.length > 0 && <Notice tone="bad" title="অফিসে জিজ্ঞাসা করুন"><ul>{diff.map((k) => <li key={k}>{PAPER_FIELDS[k]}: বিজ্ঞপ্তিতে <strong>{k === "reportAt" ? showDayTime(p.reportAt) : k === "room" ? p.place.replace("কক্ষ ", "") : p.centre}</strong>, প্রবেশপত্রে <strong>{k === "reportAt" ? showDayTime(p.card!.reportAt) : p.card![k]}</strong></li>)}</ul></Notice>}
-                  <ActionForm action={card} submit="মিলিয়ে দেখুন" tone="line" hidden={{ id: p.id }}>
+                  <ActionForm key={p.revision} action={card} submit="মিলিয়ে দেখুন" tone="line" hidden={{ id: p.id, revision: p.revision! }}>
                     <div className="grid gap-4 sm:grid-cols-3"><TextField id={`c-${p.id}`} label="কেন্দ্র" name="centre" defaultValue={p.card?.centre ?? p.centre} /><TextField id={`r-${p.id}`} label="কক্ষ" name="room" defaultValue={p.card?.room} /><TextField id={`t-${p.id}`} label="পৌঁছানোর সময়" name="reportAt" type="datetime-local" defaultValue={p.card ? toDhakaInput(p.card.reportAt) : undefined} /></div>
                   </ActionForm></div>
               </details>
             );
           })}
           {!papers.length && <p className="text-soft">সময়সূচিতে এই পরীক্ষার কোনো বিষয় নেই।</p>}
-          <ActionForm action={step} tone="line" small submit={done.card ? "আবার মেলাব" : "সব মিলিয়ে নিয়েছি"} hidden={{ entryId: id, step: "card", done: done.card ? "no" : "yes" }} />
+          {papers.length > 0 && <p role="status">{done.card ? "সব পত্রের তথ্য মিলেছে।" : "প্রতিটি পত্রের তথ্য বর্তমান বিজ্ঞপ্তির সঙ্গে মিললে এই ধাপ শেষ হবে।"}</p>}
         </Part>
       </ol>
     </div>

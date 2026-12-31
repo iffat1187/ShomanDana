@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, beforeEach, describe, expect, it, afterAll } from "vitest";
 import { DAY, addDays, dhakaDay, hours } from "@/domain/format";
-import { findServices, type Criteria } from "@/domain/match";
+import { findServices, serviceAvailability, type Criteria } from "@/domain/match";
 import { findScribes } from "@/domain/scribe";
 import { getService, listScribes, listServices } from "@/server/catalogue";
 import type { Db } from "@/server/db";
@@ -53,6 +53,7 @@ describe("finding services", () => {
     const at400 = findServices(all, { ...search, budget: 400 }, T0);
     expect(codes(at400)).toEqual(["A1:now", "B1:blocked"]);
     expect(at400[1]!.result.budgetGap).toBe(50);
+    await expect(sendRequest(db, f1, await sendInput(db, "B1", { need: { ...MEENA, budget: 400 } }), T0)).rejects.toEqual(status(422));
     expect(codes(findServices(all, { ...search, budget: 0 }, T0))).toEqual(["A1:blocked", "B1:blocked"]);
     expect(codes(findServices(all, { ...search, kind: "materials", needs: [], budget: 0 }, T0))).toEqual(["A2:ask"]);
     expect(codes(findServices(all, { ...search, kind: "reentry", needs: [], budget: 0 }, T0))).toEqual(["D1:now"]);
@@ -174,6 +175,16 @@ describe("finding a scribe", () => {
   const scribes = async () => listScribes(db, (await getService(db, await serviceId(db, "B2")))!.branchId);
   const ask = async (who: Actor, extra = {}) => sendRequest(db, who, await sendInput(db, "B2", { need: { ...exam, needs: [] }, ...extra }, "scribe"), T0);
 
+  it("requires an open, current school service before offering any scribes", async () => {
+    const school = (await getService(db, await serviceId(db, "B2")))!;
+    expect(serviceAvailability(school, T0).group).toBe("now");
+    for (const capacity of ["closed", "unknown", "waitlist"] as const) {
+      expect(serviceAvailability({ ...school, capacity }, T0).group).not.toBe("now");
+    }
+    expect(serviceAvailability({ ...school, published: false }, T0).group).toBe("blocked");
+    expect(serviceAvailability({ ...school, check: null }, T0).group).toBe("blocked");
+    expect(serviceAvailability(school, later(8 * DAY)).group).not.toBe("now");
+  });
   it("offers only free scribes within the class limit, with reasons for the rest", async () => {
     const found = findScribes(await scribes(), exam);
     expect(found.filter((f) => !f.reasons.length).map((f) => f.scribe.code)).toEqual(["শ্রু-০১", "শ্রু-০২", "শ্রু-০৫"]);
@@ -183,6 +194,8 @@ describe("finding a scribe", () => {
   it("T09 rejects a past date or a missing language, then sends one request", async () => {
     await expect(ask(f2, { need: { ...exam, needs: [], examOn: dhakaDay(T0) } })).rejects.toEqual(status(422));
     await expect(ask(f2, { need: { ...exam, needs: [], language: undefined } })).rejects.toEqual(status(422));
+    const bilingual = (await scribes()).find((s) => s.languages.includes("en"))!;
+    await expect(ask(f2, { scribeId: bilingual.id, need: { ...exam, needs: [], language: "en" } })).rejects.toEqual(status(422));
     await ask(f2);
     const [item] = await listInbox(db, sb, T0);
     expect(item!.shared).toMatchObject({ examOn, language: "bn", level: "ssc" });

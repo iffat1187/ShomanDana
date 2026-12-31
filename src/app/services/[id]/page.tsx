@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { RequestLink } from "@/components/request-link";
 import { KIND_SCENES } from "@/components/art/scenes";
 import { SelectField, TextArea } from "@/components/fields";
 import { ActionForm } from "@/components/form";
 import { Reasons, fee } from "@/components/result-card";
 import { Badge, Facts, Notice, PageHead } from "@/components/ui";
 import { showDay, toBangla } from "@/domain/format";
-import { assess, currentCapacity } from "@/domain/match";
+import { serviceAvailability, currentCapacity } from "@/domain/match";
 import { AREAS, CORRECTION_FIELDS, CORRECTION_STATES, KINDS, LANGUAGES, NEEDS, keysOf, type Language } from "@/domain/options";
 import { correct } from "@/server/actions/support";
 import { currentActor } from "@/server/auth";
@@ -30,8 +30,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
   const now = new Date();
   const family = actor?.role === "family" ? actor : null;
   const [doubted, mine] = await Promise.all([doubtedFields(db, s.id), family ? myCorrections(db, family, s.id) : []]);
-  // The child's age is checked on the next page, so it is left out here.
-  const verdict = assess(s, { kind: s.kind, age: s.minAge, area: s.area, needs: [], budget: null, period: s.feePeriod }, now);
+  const verdict = serviceAvailability(s, now);
   const open = verdict.group === "now";
   const unknown = keysOf(NEEDS).filter((n) => !s.supports.includes(n) && !s.missing.includes(n));
   const Scene = KIND_SCENES[s.kind];
@@ -80,7 +79,7 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
           <Reasons result={{ ...verdict, fits: open ? ["প্রতিষ্ঠান ও সেবার প্রমাণ যাচাই করা", "আসনের তথ্য সাম্প্রতিক"] : [] }} />
           {!open && <Notice tone="warn"><p>এই অবস্থায় অনুরোধ পাঠানো বন্ধ।</p></Notice>}
           {open && (!actor || actor.role === "family") && (
-            <Link href={`/apply/${s.id}`} className="btn btn-main">এই সেবায় অনুরোধ করুন<ArrowRight aria-hidden className="size-5" /></Link>
+            <RequestLink service={{ id: s.id, kind: s.kind, languages: s.languages, feeBdt: s.feeBdt, feePeriod: s.feePeriod }} />
           )}
           {open && s.kind === "scribe" && <Link href="/scribes" className="btn btn-line">আগে শ্রুতিলেখক দেখুন</Link>}
           <Link href="/#find" className="link">অন্য সেবা দেখুন</Link>

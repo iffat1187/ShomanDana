@@ -1,6 +1,6 @@
 import { dhakaDay } from "@/domain/format";
 import {
-  ADJUSTMENTS, DECISIONS, DOCUMENTS, STEPS, changedFields, stepDue, type Adjustment, type Card, type Costs, type Criteria, type Decision, type DocumentKey, type EntryState, type Leg,
+  ADJUSTMENTS, DECISIONS, DOCUMENTS, STEPS, cardDifferences, changedFields, stepDue, type Adjustment, type Card, type Costs, type Criteria, type Decision, type DocumentKey, type EntryState, type Leg,
   type PaperVersion, type QuestionFormat, type Slot, type Step, type Todo,
 } from "@/domain/exam";
 import type { Language } from "@/domain/options";
@@ -122,10 +122,10 @@ export async function reuseEntry(db: Db, actor: Actor, id: string, fromId: strin
   });
 }
 
-export async function setStep(db: Db, actor: Actor, id: string, step: "notice" | "card", done: boolean) {
+export async function setNoticeRead(db: Db, actor: Actor, id: string, done: boolean) {
   await db.tx(async (q) => {
     await own(q, actor, id);
-    await q.query("update entries set steps_done = case when $3 then array_append(array_remove(steps_done, $2::text), $2::text) else array_remove(steps_done, $2::text) end where id = $1", [id, step, done]);
+    await q.query("update entries set steps_done = case when $2 then array_append(array_remove(steps_done, 'notice'), 'notice') else array_remove(steps_done, 'notice') end where id = $1", [id, done]);
   });
 }
 
@@ -170,23 +170,28 @@ export async function dropAdjustment(db: Db, actor: Actor, id: string, kind: Adj
 
 // ---- Timetable (E10, E41, E46) ----
 
-export type MyPaper = Slot & { id: string; own: boolean; paperId?: string; entryId?: string; exam?: string; code?: string; revision?: number; seen?: number; centreId?: string; card: Card | null };
+type CheckedCard = Card & { revision: number | null; differences: ReturnType<typeof cardDifferences> };
+export type MyPaper = Slot & { id: string; own: boolean; paperId?: string; entryId?: string; exam?: string; code?: string; revision?: number; seen?: number; centreId?: string; card: CheckedCard | null };
 
 /** Approved extra minutes come from the office decision each time, so they survive any change to the timetable. */
 export async function timetable(db: Db, actor: Actor): Promise<MyPaper[]> {
   only(actor, "candidate");
-  const listed = await db.query<PaperVersion & { id: string; paperId: string; entryId: string; exam: string; code: string; subject: string; centreId: string; seen: number; extra: number; cc: string | null; cr: string | null; ct: Date | null }>(
+  const listed = await db.query<PaperVersion & { id: string; paperId: string; entryId: string; exam: string; code: string; subject: string; centreId: string; seen: number; extra: number; cc: string | null; cr: string | null; ct: Date | null; cardRevision: number | null }>(
     `select ep.id, p.id as "paperId", t.id as "entryId", e.title as exam, p.code, p.subject, c.id as "centreId", ep.seen_revision as seen, ep.card_centre as cc, ep.card_room as cr, ep.card_report_at as ct,
-       coalesce((select minutes from adjustments a where a.entry_id = t.id and a.kind = 'extra_time' and a.state = 'approved'), 0) as extra, ${VERSION}
+       ep.card_revision as "cardRevision", coalesce((select minutes from adjustments a where a.entry_id = t.id and a.kind = 'extra_time' and a.state = 'approved'), 0) as extra, ${VERSION}
      from entry_papers ep join entries t on t.id = ep.entry_id join exams e on e.id = t.exam_id join papers p on p.id = ep.paper_id
      join paper_versions v on v.paper_id = p.id and v.revision = p.revision join centres c on c.id = v.centre_id where t.candidate_id = $1`, [actor.id]);
   const mine = await db.query<{ id: string; subject: string; place: string; reportAt: Date; startAt: Date; endAt: Date; extra: number }>(
     `select id, subject, place, report_at as "reportAt", start_at as "startAt", end_at as "endAt", extra_minutes as extra from own_papers where candidate_id = $1`, [actor.id]);
   return [
-    ...listed.map((p): MyPaper => ({
-      key: `p:${p.paperId}`, id: p.id, own: false, paperId: p.paperId, entryId: p.entryId, exam: p.exam, code: p.code, title: p.subject, centre: p.centre, centreId: p.centreId, place: `কক্ষ ${p.room}`, meeting: p.meeting,
-      reportAt: p.reportAt, startAt: p.startAt, endAt: p.endAt, extra: p.extra, revision: p.revision, seen: p.seen, card: p.cc && p.cr && p.ct ? { centre: p.cc, room: p.cr, reportAt: p.ct } : null,
-    })),
+    ...listed.map((p): MyPaper => {
+      const card = p.cc && p.cr && p.ct ? { centre: p.cc, room: p.cr, reportAt: p.ct } : null;
+      return {
+        key: `p:${p.paperId}`, id: p.id, own: false, paperId: p.paperId, entryId: p.entryId, exam: p.exam, code: p.code, title: p.subject, centre: p.centre, centreId: p.centreId, place: `কক্ষ ${p.room}`, meeting: p.meeting,
+        reportAt: p.reportAt, startAt: p.startAt, endAt: p.endAt, extra: p.extra, revision: p.revision, seen: p.seen,
+        card: card && { ...card, revision: p.cardRevision, differences: cardDifferences(p, card) },
+      };
+    }),
     ...mine.map((p): MyPaper => ({ key: `o:${p.id}`, id: p.id, own: true, title: p.subject, centre: p.place, place: "", meeting: "", reportAt: p.reportAt, startAt: p.startAt, endAt: p.endAt, extra: p.extra, card: null })),
   ].sort((a, b) => a.reportAt.getTime() - b.reportAt.getTime());
 }
@@ -239,10 +244,17 @@ export async function markSeen(db: Db, actor: Actor, id: string) {
 }
 
 /** Keeps what the card says beside the timetable. The timetable itself is not touched. */
-export async function saveCard(db: Db, actor: Actor, id: string, card: Card) {
+export async function saveCard(db: Db, actor: Actor, id: string, card: Card, revision: number) {
   only(actor, "candidate");
-  const done = await db.query("update entry_papers ep set card_centre = $3, card_room = $4, card_report_at = $5 from entries t where t.id = ep.entry_id and ep.id = $1 and t.candidate_id = $2 returning ep.id", [id, actor.id, card.centre, card.room, card.reportAt]);
-  if (!done.length) throw notFound();
+  await db.tx(async (q) => {
+    const [paper] = await q.query<{ revision: number }>(
+      `select p.revision from entry_papers ep join entries t on t.id = ep.entry_id join papers p on p.id = ep.paper_id
+       where ep.id = $1 and t.candidate_id = $2 for share of p for update of ep`, [id, actor.id]);
+    if (!paper) throw notFound();
+    if (paper.revision !== revision) throw changed();
+    await q.query("update entry_papers set card_centre = $2, card_room = $3, card_report_at = $4, card_revision = $5 where id = $1",
+      [id, card.centre, card.room, card.reportAt, revision]);
+  });
 }
 
 // ---- Journeys (E42 to E44) ----
@@ -277,10 +289,12 @@ export async function dropJourney(db: Db, actor: Actor, id: string) {
 
 // ---- What to do next (E04, E05) ----
 
-export function stepsDone(e: Entry, adjustments: AdjustmentRow[]): Record<Step, boolean> {
+export function stepsDone(e: Entry, adjustments: AdjustmentRow[], timetable: MyPaper[]): Record<Step, boolean> {
+  const papers = timetable.filter((p) => p.entryId === e.id);
   return {
     notice: e.steps.includes("notice"), documents: keysOf(DOCUMENTS).every((d) => e.documents[d] === "have"), support: adjustments.length > 0,
-    fee: e.fee === 0 || Boolean(e.feeReportedAt), submit: e.state === "submitted" || e.state === "accepted", card: e.steps.includes("card"),
+    fee: e.fee === 0 || Boolean(e.feeReportedAt), submit: e.state === "submitted" || e.state === "accepted",
+    card: papers.length > 0 && papers.every((p) => p.card && p.card.revision === p.revision && !p.card.differences.length),
   };
 }
 
@@ -291,7 +305,7 @@ export async function todos(db: Db, actor: Actor, now: Date): Promise<Todo[]> {
     const mine = papers.filter((p) => p.entryId === e.id);
     const first = mine[0]?.reportAt ?? null;
     if (mine.length && mine.every((p) => p.endAt < now)) continue;
-    const done = stepsDone(e, await listAdjustments(db, e.id));
+    const done = stepsDone(e, await listAdjustments(db, e.id), mine);
     for (const s of keysOf(STEPS)) {
       if (done[s] || (s === "card" && !done.submit)) continue;
       out.push({ step: s, title: `${STEPS[s].label}, ${e.exam}`, owner: STEPS[s].owner, due: stepDue(s, e.applyBy, first), href: s === "support" ? `/entries/${e.id}/support` : `/entries/${e.id}#${s}`, help: s === "fee" || s === "documents" ? "স্কুলের অফিস" : "পরীক্ষা অফিসের সহায়তা ডেস্ক" });
