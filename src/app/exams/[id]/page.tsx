@@ -29,7 +29,7 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
   const late = e.applyBy < dhakaDay(new Date());
   return (
     <div className="wrap py-9">
-      <PageHead title={e.title}>{e.authority} · {EXAM_AREAS[e.area as keyof typeof EXAM_AREAS]}</PageHead>
+      <PageHead who="scribe" title={e.title}>{e.authority} · {EXAM_AREAS[e.area as keyof typeof EXAM_AREAS]}</PageHead>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
         <div className="grid gap-6">
           <section className="card grid gap-4"><h2>এখনকার বিজ্ঞপ্তি</h2><p>{e.summary}</p>

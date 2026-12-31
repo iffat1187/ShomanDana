@@ -26,7 +26,7 @@ export default async function Review() {
   return (
     <div className="wrap grid gap-12 py-9">
       <section>
-        <PageHead title="যাচাই">পরিবারের পাঠানো সংশোধন আর প্রতিটি সেবার প্রমাণের মেয়াদ। যে প্রতিষ্ঠানের সঙ্গে আপনার সম্পর্ক আছে, সেটির সিদ্ধান্ত আপনি নিতে পারবেন না।</PageHead>
+        <PageHead who="teacher" title="যাচাই">পরিবারের পাঠানো সংশোধন আর প্রতিটি সেবার প্রমাণের মেয়াদ। যে প্রতিষ্ঠানের সঙ্গে আপনার সম্পর্ক আছে, সেটির সিদ্ধান্ত আপনি নিতে পারবেন না।</PageHead>
         <h2 className="mb-4">সংশোধনের অনুরোধ, {toBangla(reports.length)}টি বাকি</h2>
         {!reports.length && <Empty title="কোনো সংশোধন বাকি নেই" />}
         <div className="grid items-start gap-5 lg:grid-cols-2">

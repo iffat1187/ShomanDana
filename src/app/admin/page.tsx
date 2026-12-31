@@ -28,7 +28,7 @@ export default async function Admin() {
   const rate = startRate(cases, now);
   return (
     <div className="wrap py-9">
-      <PageHead title="পরিচালনা">শুধু যোগফল। কোনো শিশুর তথ্য এই পেজে আসে না। আগের ১৮টি কাল্পনিক অনুরোধও গোনা আছে।</PageHead>
+      <PageHead who="teacher" title="পরিচালনা">শুধু যোগফল। কোনো শিশুর তথ্য এই পেজে আসে না। আগের ১৮টি কাল্পনিক অনুরোধও গোনা আছে।</PageHead>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="অনুরোধ" value={toBangla(cases.length)} note="একটি প্রয়োজনে একবারই গোনা" />
         <Stat label="প্রতিষ্ঠানে পাঠানো" value={toBangla(r!.n)} note="আগের নমুনা বাদে, বিকল্পসহ" />
@@ -46,7 +46,7 @@ export default async function Admin() {
             <td>{p.role !== "admin" && <ActionForm action={account} tone="line" small submit={<>{p.active ? "বন্ধ করুন" : "চালু করুন"}<span className="sr-only">: {p.alias}</span></>} hidden={{ profileId: p.id, active: p.active ? "no" : "yes" }} />}</td></tr>)}</tbody></table></div>
         {log.length > 0 && <div><h3>সাম্প্রতিক পরিবর্তন</h3><ul className="mt-2 grid gap-1">{log.map((l) => <li key={l.id}>{l.action} <span className="text-soft">· {showDayTime(l.at)}</span></li>)}</ul></div>}
       </section>
-      <section className="card mt-10 grid max-w-2xl gap-3"><h2>ডেমো আবার শুরু করুন</h2>
+      <section className="card mt-10 grid gap-3"><h2>ডেমো আবার শুরু করুন</h2>
         <p>সব কাল্পনিক অনুরোধ মুছে যাবে, আর সেবা ও তারিখ আগের অবস্থায় ফিরবে। অ্যাকাউন্টগুলো থাকবে। এটি ফেরানো যায় না।</p>
         <ActionForm action={resetAll} tone="risk" submit="ডেমো আবার শুরু করুন" confirm="সব অনুরোধ মুছতে চাই" />
       </section>

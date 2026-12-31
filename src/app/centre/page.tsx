@@ -17,7 +17,7 @@ export default async function Centre() {
   const missing = today.filter((r) => r.helpMissing || r.reported).length;
   return (
     <div className="wrap grid gap-10 py-9">
-      <section><PageHead title={`আজকের তালিকা, ${toBangla(today.length)}জন`}>{centre}। যাঁর সহায়তা আসেনি তিনি আগে। নাম দেখানো হয় না, আবেদনের নম্বর দিয়ে মেলান।</PageHead>
+      <section><PageHead who="teacher" title={`আজকের তালিকা, ${toBangla(today.length)}জন`}>{centre}। যাঁর সহায়তা আসেনি তিনি আগে। নাম দেখানো হয় না, আবেদনের নম্বর দিয়ে মেলান।</PageHead>
         {!today.length && <Empty title="আজ এই কেন্দ্রে কোনো পরীক্ষা নেই" />}
         {missing > 0 && <div className="mb-5"><Notice tone="bad" title={`${toBangla(missing)}জনের সহায়তা এখনো নেই`}><p>আগে তাঁদের দেখুন। শ্রুতিলেখক বদলের সিদ্ধান্ত অফিসের।</p></Notice></div>}
         <div className="grid items-start gap-5 lg:grid-cols-2">{today.map((r) => <Person key={r.key} r={r} />)}</div>

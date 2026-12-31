@@ -17,7 +17,7 @@ export default async function Scribes({ searchParams }: { searchParams: Promise<
   const school = isId(branch) ? (await scribeSchools(db, now)).find((s) => s.branchId === branch) : undefined;
   return (
     <div className="wrap py-9">
-      <PageHead title="শ্রুতিলেখক খুঁজুন">পরীক্ষার দিন কে ফাঁকা আর কে নিয়মে মেলেন, এখানেই দেখুন। খুঁজতে অ্যাকাউন্ট লাগে না।</PageHead>
+      <PageHead who="scribe" title="শ্রুতিলেখক খুঁজুন">পরীক্ষার দিন কে ফাঁকা আর কে নিয়মে মেলেন, এখানেই দেখুন। খুঁজতে অ্যাকাউন্ট লাগে না।</PageHead>
       <ScribeFinder tomorrow={addDays(dhakaDay(now), 1)} centres={centres} only={school && { id: school.branchId, name: school.orgName }} />
       <section className="mt-12 grid items-start gap-6 md:grid-cols-2" aria-labelledby="rule">
         <div className="grid gap-2"><h2 id="rule">শ্রুতিলেখকের শ্রেণির নিয়ম</h2>

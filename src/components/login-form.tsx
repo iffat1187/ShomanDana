@@ -4,6 +4,8 @@ import { useState } from "react";
 import { signIn } from "@/server/actions/account";
 import { TextField } from "./fields";
 import { ActionForm } from "./form";
+import { Picture } from "./people";
+import { SideView } from "./scenery";
 
 function GoogleMark() {
   return (
@@ -23,8 +25,8 @@ export function LoginForm({ google, next, password, accounts }: { google: boolea
   const [secret, setSecret] = useState("");
   const [seen, setSeen] = useState(false);
   return (
-    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,24rem)_1fr]">
-      <div className="card">
+    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,26rem)_1fr]">
+      <div className="grid gap-6"><div className="card">
         <ActionForm action={signIn} submit="প্রবেশ করুন" hidden={{ next }}>
           <TextField label="ব্যবহারকারীর নাম" name="username" autoComplete="username" autoCapitalize="none" value={name} onChange={(e) => setName(e.target.value)} />
           <TextField label="পাসওয়ার্ড" name="password" type={seen ? "text" : "password"} autoComplete="current-password" value={secret} onChange={(e) => setSecret(e.target.value)} />
@@ -39,7 +41,7 @@ export function LoginForm({ google, next, password, accounts }: { google: boolea
             <p className="text-[.93rem] text-soft">পরিবারের একটি নতুন অ্যাকাউন্ট খুলবে। আপনার নাম, ইমেইল বা ছবি নেওয়া হয় না। এটি একটি ডেমো, তাই শিশুর আসল তথ্য লিখবেন না।</p>
           </div>
         )}
-      </div>
+      </div><SideView place="school"><Picture who="family" /></SideView></div>
       <section aria-labelledby="demo" className="grid gap-3">
         <h2 id="demo">পরীক্ষার জন্য তৈরি অ্যাকাউন্ট</h2>
         <p className="text-soft">একটি বেছে নিলে নাম ও পাসওয়ার্ড বসে যাবে। সব অ্যাকাউন্টের পাসওয়ার্ড <code className="rounded bg-mint px-1.5 py-0.5">{password}</code></p>

@@ -14,8 +14,8 @@ export default async function PrintCalendar() {
   const now = new Date();
   const papers = (await timetable(await getDb(), actor)).filter((p) => p.endAt > now);
   return (
-    <div className="wrap max-w-4xl py-9">
-      <PageHead title="আমার পরীক্ষার সময়সূচি" aside={<PrintButton />}>{actor.alias} · তৈরি {showDayTime(now)}</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="materials" title="আমার পরীক্ষার সময়সূচি" aside={<PrintButton />}>{actor.alias} · তৈরি {showDayTime(now)}</PageHead>
       <Notice tone="warn" title="পরীক্ষার আগের দিন আবার মিলিয়ে নিন"><p>এই কাগজ {showDayTime(now)} সময়ের তথ্য। এরপর বিজ্ঞপ্তি বদলালে কাগজ নিজে বদলাবে না।</p></Notice>
       <ol className="mt-6 grid gap-4">{papers.map((p) => (
         <li key={p.key} className="break-inside-avoid border-2 border-ink p-4"><h2>{p.title}</h2><p className="text-[1.15rem] font-bold">{showDay(p.reportAt)}</p>

@@ -17,8 +17,8 @@ export default async function Results() {
   const now = new Date(), today = dhakaDay(now);
   const rows = await finishedExams(await getDb(), actor, now);
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="ফল ও পুনর্বিবেচনা" aside={<Link href="/next" className="btn btn-line">পরের ধাপ</Link>}>ফল প্রকাশ করে শুধু পরীক্ষার কর্তৃপক্ষ। এই অ্যাপ ফল জানে না।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="reentry" title="ফল ও পুনর্বিবেচনা" aside={<Link href="/next" className="btn btn-line">পরের ধাপ</Link>}>ফল প্রকাশ করে শুধু পরীক্ষার কর্তৃপক্ষ। এই অ্যাপ ফল জানে না।</PageHead>
       {!rows.length && <Empty title="শেষ হওয়া কোনো পরীক্ষা নেই"><p>পরীক্ষা শেষ হলে এখানে আসবে।</p></Empty>}
       <div className="grid gap-7">{rows.map((r) => {
         const open = r.recheckUntil && r.recheckUntil >= today;

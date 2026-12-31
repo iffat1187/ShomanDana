@@ -1,9 +1,8 @@
-/** The mark: a shapla whose petals are two equal wings. */
+/** The mark: two equal wings with a petal between them. */
 export function WingMark({ className }: { className?: string }) {
-  const wing = "M31 52C17 50 6 40 4 22c8 7 14 9 20 9-6-5-9-11-10-19 10 9 17 22 17 40z";
   return (
-    <svg viewBox="0 0 64 60" className={className} aria-hidden focusable="false">
-      <path d={wing} fill="var(--color-teal)" /><path d={wing} fill="#EDAA42" transform="matrix(-1 0 0 1 64 0)" />
+    <svg viewBox="0 0 38 30" className={className} aria-hidden focusable="false">
+      <path d="M18 28C7 27 1 19 1 6c8 1 16 8 17 22Z" fill="#6fc0a6" /><path d="M20 28c11-1 17-9 17-22-8 1-16 8-17 22Z" fill="#f6a493" /><path d="M19 27c-5-7-5-17 0-25 5 8 5 18 0 25Z" fill="#f7c95c" />
     </svg>
   );
 }

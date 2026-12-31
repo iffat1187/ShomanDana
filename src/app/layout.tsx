@@ -5,8 +5,10 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { CompareTray } from "@/components/compare";
 import { NavLink } from "@/components/nav-link";
+import { Group } from "@/components/people";
 import { TabGuard } from "@/components/tab";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Landscape } from "@/components/scenery";
 import { WingMark } from "@/components/wings";
 import { toBangla } from "@/domain/format";
 import { currentActor } from "@/server/auth";
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
   title: { default: "সমান ডানা", template: "%s | সমান ডানা" },
   description: "প্রতি শিশুর শিক্ষা, সেবা ও সুযোগ এক ঠিকানায়। শিশুর জন্য উপযুক্ত স্কুল, থেরাপি বা শ্রুতিলেখক খুঁজুন, নিজের সম্মতিতে অনুরোধ পাঠান, আর সেবা সত্যিই শুরু হওয়া পর্যন্ত খোঁজ রাখুন।",
 };
-export const viewport: Viewport = { themeColor: "#075e54" };
+export const viewport: Viewport = { themeColor: "#0f6b5c" };
 
 export default async function Layout({ children }: { children: ReactNode }) {
   const actor = await currentActor();
@@ -44,10 +46,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <TabGuard who={actor?.id ?? ""} />
         <a href="#main" className="btn btn-main fixed start-3 top-3 z-50 -translate-y-24 focus:translate-y-0">মূল লেখায় যান</a>
-        <aside aria-label="নমুনা তথ্যের নোটিশ" className="bg-amber px-4 py-1.5 text-center text-[.93rem] font-semibold text-[#132f43]">কাল্পনিক তথ্য • বাস্তব প্রতিষ্ঠানে পাঠানো হচ্ছে না</aside>
-        <header className="no-print relative border-b border-line bg-card">
+        <aside aria-label="নমুনা তথ্যের নোটিশ" className="bg-sand px-4 py-1.5 text-center text-[.93rem] font-semibold">কাল্পনিক তথ্য • বাস্তব প্রতিষ্ঠানে পাঠানো হচ্ছে না</aside>
+        <header className="site-head no-print relative z-10 border-b border-line bg-paper">
           <div className="wrap flex flex-wrap items-center gap-x-2 gap-y-2 py-2.5 lg:gap-x-4">
-            <Link href="/" className="me-auto flex items-center gap-2 text-[1.3rem] sm:text-[1.45rem] font-bold font-head"><WingMark className="h-9 w-10" />সমান ডানা</Link>
+            <Link href="/" className="me-auto flex items-center gap-2 text-[1.3rem] sm:text-[1.5rem] font-bold font-head"><WingMark className="h-9 w-10" />সমান ডানা</Link>
             <nav aria-label="প্রধান মেনু" className="hidden flex-wrap items-center gap-1 lg:flex">{links}</nav>
             <ThemeToggle dark={dark} />
             <div className="hidden lg:block">{account}</div>
@@ -57,12 +59,13 @@ export default async function Layout({ children }: { children: ReactNode }) {
             </details>
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">{children}</main>
         {(!actor || actor.role === "family") && <CompareTray />}
-        <footer className="no-print mt-14 border-t border-line bg-card">
-          <div className="wrap flex flex-wrap justify-between gap-x-10 gap-y-3 py-7 text-[.95rem] text-soft">
+        <div className="shore no-print mt-10"><Landscape place="school"><div className="wrap"><Group /></div></Landscape></div>
+        <footer className="site-foot no-print">
+          <div className="wrap flex flex-wrap justify-between gap-x-10 gap-y-3 py-7 text-[.95rem]">
             <p className="max-w-xl">সমান ডানা একটি হ্যাকাথন প্রোটোটাইপ। এখানকার প্রতিষ্ঠান, মানুষ ও খরচ সবই কাল্পনিক। এটি চিকিৎসা বা আইনি পরামর্শ দেয় না।</p>
-            <p><Link href="/settings" className="link">দেখার সুবিধা</Link>{problem && <> · <Link href={problem} className="link">সমস্যা জানান</Link></>}<br />জাতিসংঘের টেকসই উন্নয়ন লক্ষ্য ১০.২: সবার অন্তর্ভুক্তি</p>
+            <p className="max-w-xl"><Link href="/settings" className="link">দেখার সুবিধা</Link>{problem && <> · <Link href={problem} className="link">সমস্যা জানান</Link></>}<br />জাতিসংঘের টেকসই উন্নয়ন লক্ষ্য ১০.২: সবার অন্তর্ভুক্তি<br /><span lang="en">3D people: Microsoft Rocketbox (MIT). Scene: three.js (MIT). Skies: Poly Haven (CC0). Trees: Babylon.js (CC BY 4.0).</span></p>
           </div>
         </footer>
       </body>

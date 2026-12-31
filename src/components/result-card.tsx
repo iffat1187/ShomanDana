@@ -4,7 +4,7 @@ import { ArrowRight, CalendarCheck, Check, HelpCircle, MapPin, Wallet, X } from 
 import { showDay, taka } from "@/domain/format";
 import type { Match, ServiceFacts } from "@/domain/match";
 import { AREAS, KINDS, PERIODS } from "@/domain/options";
-import { KIND_SCENES } from "./art/scenes";
+import { KindPicture } from "./people";
 import { Badge } from "./ui";
 
 export const GROUPS = { now: { tone: "good", label: "এখন আবেদন" }, ask: { tone: "warn", label: "আগে জেনে নিন" }, blocked: { tone: "bad", label: "এখন সম্ভব নয়" } } as const;
@@ -29,10 +29,9 @@ export function Reasons({ result }: { result: Match["result"] }) {
 
 export function ResultCard({ match, href, action = "বিস্তারিত দেখুন", onLeave, children }: { match: Match; href: string; action?: string; onLeave?: () => void; children?: ReactNode }) {
   const { service: s, result } = match;
-  const Scene = KIND_SCENES[s.kind];
   return (
     <article className="card overflow-hidden !p-0 md:grid md:grid-cols-[14rem_1fr]">
-      <div className="aspect-[400/170] md:aspect-auto"><Scene /></div>
+      <KindPicture kind={s.kind} className="max-md:aspect-[8/5]" />
       <div className="grid gap-3 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge tone={GROUPS[result.group].tone}>{GROUPS[result.group].label}</Badge>

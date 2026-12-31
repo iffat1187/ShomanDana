@@ -20,8 +20,8 @@ export default async function Next() {
   const [steps, past] = await Promise.all([nextSteps(db, actor), finishedExams(db, actor, now)]);
   const open = steps.filter((s) => !s.doneAt), done = steps.filter((s) => s.doneAt);
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="পরের ধাপ" aside={<Link href="/results" className="btn btn-line">ফল</Link>}>সাক্ষাৎকার, বিষয় বেছে নেওয়া, ভর্তি বা আবার পরীক্ষা, দিনসহ এখানে রাখুন।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="reentry" title="পরের ধাপ" aside={<Link href="/results" className="btn btn-line">ফল</Link>}>সাক্ষাৎকার, বিষয় বেছে নেওয়া, ভর্তি বা আবার পরীক্ষা, দিনসহ এখানে রাখুন।</PageHead>
       <div className="grid items-start gap-7 lg:grid-cols-[1.2fr_1fr]">
         <section aria-labelledby="todo" className="grid gap-3"><h2 id="todo">সামনে, {toBangla(open.length)}টি</h2>
           {!open.length && <p className="text-soft">এখনো কিছু রাখেননি।</p>}

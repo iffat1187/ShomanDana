@@ -27,8 +27,8 @@ export default async function Agreement({ params }: { params: Promise<{ id: stri
   const wrong = a.closed?.filter((r) => r.state === "mismatch") ?? [];
   const back = a.me === "candidate" ? `/entries/${a.entryId}/support` : "/scribe/invites";
   return (
-    <div className="wrap grid max-w-4xl gap-6 py-9">
-      <div><PageHead title={`নির্ভুল: ${a.title}`}>{a.exam}। দুজন আলাদা করে লিখবেন, পরে অফিসের বিজ্ঞপ্তির সঙ্গে মেলানো হবে।</PageHead><Link href={back} className="link">ফিরে যান</Link></div>
+    <div className="wrap grid gap-6 py-9">
+      <div><PageHead who="scribe" title={`নির্ভুল: ${a.title}`}>{a.exam}। দুজন আলাদা করে লিখবেন, পরে অফিসের বিজ্ঞপ্তির সঙ্গে মেলানো হবে।</PageHead><Link href={back} className="link">ফিরে যান</Link></div>
       {!a.live ? <Notice tone="bad" title="এই যাচাই আর চলে না"><p>{a.endReason ? END_REASONS[a.endReason] : a.expiresAt <= new Date() ? END_REASONS.expired : END_REASONS.changed}। আগের উত্তর ও নিশ্চিত করা আর গোনা হবে না। অফিস নতুন করে খুলবে।</p></Notice> : <>
         <ul className="grid gap-3 sm:grid-cols-2">{[["আপনি", a.sent || a.state !== "answering", a.confirmed], [other, a.otherSent || a.state !== "answering", a.otherConfirmed]].map(([who, sent, ok]) => (
           <li key={String(who)} className="card !py-4"><strong>{who}</strong><p className="text-soft">{sent ? "উত্তর দেওয়া হয়েছে" : "উত্তর বাকি"}{(a.state === "confirming" || a.state === "done") && (ok ? ", নিশ্চিত করেছেন" : ", নিশ্চিত করা বাকি")}</p></li>))}</ul>

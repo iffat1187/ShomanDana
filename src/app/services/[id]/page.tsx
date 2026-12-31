@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { picOf } from "@/components/people";
 import { BranchMap } from "@/components/branch-map";
 import { CompareButton } from "@/components/compare";
 import { RequestLink } from "@/components/request-link";
-import { KIND_SCENES } from "@/components/art/scenes";
 import { SaveButton } from "@/components/save-button";
 import { SelectField, TextArea } from "@/components/fields";
 import { ActionForm } from "@/components/form";
@@ -38,10 +38,9 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   const verdict = serviceAvailability(s, now);
   const open = verdict.group === "now";
   const unknown = keysOf(NEEDS).filter((n) => !s.supports.includes(n) && !s.missing.includes(n));
-  const Scene = KIND_SCENES[s.kind];
   return (
     <div className="wrap py-9">
-      <PageHead title={s.title}>{s.orgName}, {s.branchLabel} · {KINDS[s.kind].label}</PageHead>
+      <PageHead who={picOf(s.kind)} title={s.title}>{s.orgName}, {s.branchLabel} · {KINDS[s.kind].label}</PageHead>
       {confirmSave && <div className="mb-5"><Notice title="প্রবেশ হয়েছে, এখনো সংরক্ষণ হয়নি"><p>রাখতে চাইলে এই পেজের “সেবা সংরক্ষণ করুন” চাপুন।</p></Notice></div>}
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_21rem]">
         <div className="grid gap-6">
@@ -81,7 +80,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
           </section>
         </div>
         <aside className="card grid gap-4 overflow-hidden lg:sticky lg:top-4">
-          <div className="-mx-5 -mt-5 aspect-[400/200]"><Scene /></div>
+          
           <h2>এখন অনুরোধ করা যাবে?</h2>
           <Reasons result={{ ...verdict, fits: open ? ["প্রতিষ্ঠান ও সেবার প্রমাণ যাচাই করা", "আসনের তথ্য সাম্প্রতিক"] : [] }} />
           {!open && <Notice tone="warn"><p>এই অবস্থায় অনুরোধ পাঠানো বন্ধ।</p></Notice>}

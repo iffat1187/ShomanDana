@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { EntryTabs } from "@/components/entry-tabs";
 import { SelectField, TextField } from "@/components/fields";
 import { ActionForm } from "@/components/form";
-import { Badge, Notice, PageHead } from "@/components/ui";
+import { Beside, Badge, Notice, PageHead } from "@/components/ui";
 import { DOCUMENTS, ENTRY_STATES, FORMATS, PAPER_FIELDS, STEPS, stepDue, type Step } from "@/domain/exam";
 import { showDay, showDayTime, taka, toDhakaInput } from "@/domain/format";
 import { LANGUAGES, keysOf } from "@/domain/options";
@@ -40,8 +40,9 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
   const locked = e.state === "submitted" || e.state === "accepted";
   const older = all.filter((o) => o.id !== id && o.at < e.at);
   return (
-    <div className="wrap max-w-4xl py-9">
-      <PageHead title={e.exam} aside={<Badge tone={e.state === "accepted" ? "good" : e.state === "returned" ? "bad" : "warn"}>{ENTRY_STATES[e.state]}</Badge>}>আবেদনের শেষ তারিখ {showDay(e.applyBy)}</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="scribe" title={e.exam} aside={<Badge tone={e.state === "accepted" ? "good" : e.state === "returned" ? "bad" : "warn"}>{ENTRY_STATES[e.state]}</Badge>}>আবেদনের শেষ তারিখ {showDay(e.applyBy)}</PageHead>
+      <Beside who="materials">
       <EntryTabs id={id} now="" />
       {e.officeNote && <div className="mb-6"><Notice tone={e.state === "returned" ? "bad" : "good"} title="পরীক্ষা অফিসের কথা"><p>{e.officeNote}</p></Notice></div>}
       {!locked && older.length > 0 && (
@@ -100,6 +101,7 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
           {papers.length > 0 && <p role="status">{done.card ? "সব পত্রের তথ্য মিলেছে।" : "প্রতিটি পত্রের তথ্য বর্তমান বিজ্ঞপ্তির সঙ্গে মিললে এই ধাপ শেষ হবে।"}</p>}
         </Part>
       </ol>
+      </Beside>
     </div>
   );
 }

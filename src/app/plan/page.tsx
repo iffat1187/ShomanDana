@@ -47,7 +47,7 @@ export default async function Plan() {
   const groups = PARENT_GROUPS.filter((g) => !kinds.length || g.kinds.some((k) => kinds.includes(k)));
   return (
     <div className="wrap py-9">
-      <PageHead title="সহায়তা পরিকল্পনা">স্কুল, থেরাপি বা পরীক্ষা, প্রতিটি লক্ষ্যের নিজের কাজ, তারিখ আর খরচ। একটি থেমে গেলেও অন্যটি চলতে থাকে। এই পেজ শুধু আপনি দেখেন।</PageHead>
+      <PageHead who="family" title="সহায়তা পরিকল্পনা">স্কুল, থেরাপি বা পরীক্ষা, প্রতিটি লক্ষ্যের নিজের কাজ, তারিখ আর খরচ। একটি থেমে গেলেও অন্যটি চলতে থাকে। এই পেজ শুধু আপনি দেখেন।</PageHead>
       {goals.length > 0 && <section aria-labelledby="total" className="mb-8 grid gap-3"><h2 id="total">সব মিলিয়ে খরচ</h2><Totals lines={goals.flatMap((g) => g.costs)} /></section>}
       {!goals.length && <Empty title="এখনো কোনো লক্ষ্য নেই"><p>নিচে প্রথম লক্ষ্যটি লিখুন, যেমন “স্কুলে নিয়মিত যাওয়া”। শুরুর কয়েকটি কাজ নিজে থেকেই যোগ হবে।</p></Empty>}
       <div className="mt-6 grid gap-6">

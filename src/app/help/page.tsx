@@ -22,8 +22,8 @@ export default async function Help({ searchParams }: { searchParams: Promise<{ k
   const labels = Object.fromEntries(Object.entries(HELP).map(([k, v]) => [k, v.label]));
   const kind = Object.hasOwn(HELP, ask.kind ?? "") ? (ask.kind as HelpKind) : undefined;
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="সাহায্য চাই">অপরিচিত কারও সঙ্গে সরাসরি কথা বলতে হবে না। প্রতিটি অনুরোধ একজন নির্দিষ্ট কর্মকর্তা দেখেন।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="therapy" title="সাহায্য চাই">অপরিচিত কারও সঙ্গে সরাসরি কথা বলতে হবে না। প্রতিটি অনুরোধ একজন নির্দিষ্ট কর্মকর্তা দেখেন।</PageHead>
       <div className="grid items-start gap-7 lg:grid-cols-2">
         {entries.length ? <ActionForm className="card grid gap-5" action={help} submit="সাহায্য চাই">
           <SelectField label="কোন পরীক্ষা" name="entryId" options={Object.fromEntries(entries.map((e) => [e.id, e.exam]))} defaultValue={entries.some((e) => e.id === ask.entry) ? ask.entry : entries[0]!.id} />

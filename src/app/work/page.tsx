@@ -24,7 +24,7 @@ export default async function Work() {
   return (
     <div className="wrap grid gap-12 py-9">
       <section>
-        <PageHead title="আমার কাজ">{actor.alias} · {toBangla(items.length)}টি পরিবার এখন আপনাকে অনুমতি দিয়ে রেখেছে। মেয়াদ শেষ হলে বা অনুমতি তুলে নিলে অনুরোধটি এখান থেকে সরে যায়।</PageHead>
+        <PageHead who="talk" title="আমার কাজ">{actor.alias} · {toBangla(items.length)}টি পরিবার এখন আপনাকে অনুমতি দিয়ে রেখেছে। মেয়াদ শেষ হলে বা অনুমতি তুলে নিলে অনুরোধটি এখান থেকে সরে যায়।</PageHead>
         {!items.length && <Empty title="এখন কোনো পরিবারের অনুমতি নেই"><p>পরিবার নিজের অনুরোধের পেজ থেকে অনুমতি দিলে এখানে আসবে।</p></Empty>}
         <div className="grid items-start gap-5 lg:grid-cols-2">
           {items.map((w) => (

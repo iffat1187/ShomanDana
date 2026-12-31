@@ -23,7 +23,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="wrap py-9">
       {bye && <ClearDraft />}
-      <PageHead title="প্রবেশ করুন">{target?.startsWith("/apply") ? "অনুরোধ পাঠাতে পরিবারের অ্যাকাউন্টে প্রবেশ করুন। আপনার খোঁজার উত্তরগুলো রয়ে গেছে।" : "অনুরোধ পাঠাতে বা উত্তর দিতে অ্যাকাউন্ট লাগে। শুধু সেবা খুঁজতে লাগে না।"}</PageHead>
+      <PageHead who="reentry" title="প্রবেশ করুন">{target?.startsWith("/apply") ? "অনুরোধ পাঠাতে পরিবারের অ্যাকাউন্টে প্রবেশ করুন। আপনার খোঁজার উত্তরগুলো রয়ে গেছে।" : "অনুরোধ পাঠাতে বা উত্তর দিতে অ্যাকাউন্ট লাগে। শুধু সেবা খুঁজতে লাগে না।"}</PageHead>
       {bye && <div className="mb-5"><Notice tone="good" title="আপনি বের হয়ে গেছেন।" /></div>}
       {google && Object.hasOwn(GOOGLE, google) && <div className="mb-5" role="alert"><Notice tone="warn"><p>{GOOGLE[google as keyof typeof GOOGLE]}</p></Notice></div>}
       <LoginForm google={Boolean(googleKeys())} next={target ?? ""} password={DEMO_PASSWORD} accounts={DEMO_ACCOUNTS.map((a) => ({ username: a.username, alias: a.alias, use: a.use }))} />

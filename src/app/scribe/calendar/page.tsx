@@ -25,8 +25,8 @@ export default async function ScribeCalendar() {
   ].sort((a, b) => a.from.getTime() - b.from.getTime());
   const days = [...new Set(rows.map((r) => dhakaDay(r.from)))];
   return (
-    <div className="wrap max-w-5xl py-9">
-      <PageHead title="আমার সময়">যে সময় পারবেন না তা লিখে রাখুন। তখন আমন্ত্রণ আসবে না।</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="scribe" title="আমার সময়">যে সময় পারবেন না তা লিখে রাখুন। তখন আমন্ত্রণ আসবে না।</PageHead>
       <div className="grid items-start gap-7 lg:grid-cols-[1.35fr_1fr]">
         <div className="grid gap-7">{!rows.length && <Empty title="সামনে কিছু লেখা নেই" />}
           {days.map((day) => (

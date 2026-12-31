@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ScribePart } from "@/components/scribe-part";
 import { EntryTabs } from "@/components/entry-tabs";
 import { ActionForm } from "@/components/form";
-import { Badge, Notice, PageHead } from "@/components/ui";
+import { Beside, Badge, Notice, PageHead } from "@/components/ui";
 import { ADJUSTMENTS, DECISIONS } from "@/domain/exam";
 import { toBangla } from "@/domain/format";
 import { keysOf } from "@/domain/options";
@@ -26,8 +26,9 @@ export default async function Support({ params }: { params: Promise<{ id: string
   const now = new Date();
   const [rows, pair, agreements] = await Promise.all([listAdjustments(db, id), pairing(db, actor, id, now), myAgreements(db, actor, now)]);
   return (
-    <div className="wrap max-w-4xl py-9">
-      <PageHead title="সুবিধা ও অনুমোদন">{e.exam}</PageHead>
+    <div className="wrap py-9">
+      <PageHead who="scribe" title="সুবিধা ও অনুমোদন">{e.exam}</PageHead>
+      <Beside who="teacher">
       <EntryTabs id={id} now="/support" />
       <ScribePart entryId={id} data={pair} agreements={agreements} now={now} />
       <h2 className="mb-3 mt-10">অন্য সুবিধা</h2>
@@ -41,6 +42,7 @@ export default async function Support({ params }: { params: Promise<{ id: string
             {r?.state === "asked" && <ActionForm action={ask} small tone="line" submit={<>আর লাগবে না<span className="sr-only">: {ADJUSTMENTS[k].label}</span></>} hidden={{ entryId: id, kind: k, drop: "yes" }} />}</li>
         );
       })}</ul>
+      </Beside>
     </div>
   );
 }
