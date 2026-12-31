@@ -53,7 +53,7 @@ export default async function Docs() {
         </section>
         <section id="accounts" className="grid gap-3"><h2>পরীক্ষার অ্যাকাউন্ট</h2>
           <p>সব অ্যাকাউন্টের পাসওয়ার্ড <code className="rounded bg-mint px-1.5 py-0.5">{DEMO_PASSWORD}</code>। <Link href="/login" className="link">প্রবেশের পেজে</Link> নাম চাপলেই বসে যায়।</p>
-          <div className="card overflow-x-auto"><table className="table"><thead><tr><th scope="col">নাম</th><th scope="col">কে</th><th scope="col">কী পরীক্ষা করবেন</th></tr></thead>
+          <div className="card overflow-x-auto" role="region" aria-label="অ্যাকাউন্টের টেবিল" tabIndex={0}><table className="table"><thead><tr><th scope="col">নাম</th><th scope="col">কে</th><th scope="col">কী পরীক্ষা করবেন</th></tr></thead>
             <tbody>{DEMO_ACCOUNTS.map((a) => <tr key={a.username}><td><code>{a.username}</code></td><td>{a.alias}</td><td>{a.use}</td></tr>)}</tbody></table></div>
         </section>
         <section id="walk" className="grid gap-3"><h2>৫ ধাপের পরীক্ষা</h2><p>দুটি ব্রাউজার বা একটি ব্যক্তিগত উইন্ডো থাকলে পরিবার ও স্কুল একসঙ্গে খোলা রাখা যায়।</p>
@@ -72,7 +72,7 @@ export default async function Docs() {
           <p>মোট {bn(features.length)}টি ফিচারের মধ্যে {bn(count("working"))}টি চলছে, {bn(count("simulated"))}টি বাইরের কাজের অনুকরণ, {bn(count("in progress"))}টি আংশিক আর {bn(count("planned"))}টি পরিকল্পনায়। তালিকাটি রিপোজিটরির <code>docs/FEATURES.md</code> থেকে সরাসরি আসে, তাই ইংরেজিতে লেখা।</p>
           {groups.map((g) => (
             <details key={g} className="card"><summary className="flex flex-wrap items-center justify-between gap-3"><h3 lang="en">{g}</h3><span className="link">তালিকা দেখুন</span></summary>
-              <div className="mt-3 overflow-x-auto"><table className="table"><thead><tr><th scope="col">নম্বর</th><th scope="col">ফিচার</th><th scope="col">অবস্থা</th></tr></thead>
+              <div className="mt-3 overflow-x-auto" role="region" aria-label={`ফিচারের টেবিল: ${g}`} tabIndex={0}><table className="table"><thead><tr><th scope="col">নম্বর</th><th scope="col">ফিচার</th><th scope="col">অবস্থা</th></tr></thead>
                 <tbody>{features.filter((f) => f.group === g).map((f) => { const [tone, label] = STATUS[f.status] ?? ["plain", f.status] as [Tone, string]; return <tr key={f.id}><td>{f.id}</td><td lang="en">{f.name}</td><td><Badge tone={tone}>{label}</Badge></td></tr>; })}</tbody></table></div>
             </details>
           ))}

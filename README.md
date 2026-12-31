@@ -4,7 +4,7 @@
 
 Shoman Dana ("equal wings") helps families of underserved children in Bangladesh find a suitable school, support service or exam scribe, send a request with their consent, and get another option if the first one is full. It keeps following the request until the family says the help has really started.
 
-> **Status: in development.** The planning documents are complete and the app is being built. [FEATURES.md](docs/FEATURES.md) shows what works today, with evidence for each feature.
+> **Status: built and tested locally, not live yet.** Of the 90 planned features, 87 work, 2 are labelled simulations and 1 is partly done. [FEATURES.md](docs/FEATURES.md) has the evidence for each.
 
 SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/goals/goal10), target 10.2.
 
@@ -22,6 +22,7 @@ SEU CS Spark 2026, Domain B: [SDG 10, Reduced Inequalities](https://sdgs.un.org/
 | [Algorithms](docs/ALGORITHMS.md) | Matching, second referral, agreement, travel and impact rules |
 | [UI design](docs/UI_DESIGN.md) | Pages, layout and accessibility |
 | [Demo data and tests](docs/DEMO_DATA.md) | Fictional scenario and checks T01 to T21 |
+| [Submission notes](docs/SUBMISSION.md) | Form details, video outline, check results and going live |
 | [Original Bangla plan](docs/ShishuSetu-Shoman-Dana-5h-Plan-BN.md) | The first full plan |
 
 ## Run it on your computer
