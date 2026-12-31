@@ -30,6 +30,7 @@ export default async function Home() {
         </div>
       </section>
       <div id="find" className="wrap mt-10 scroll-mt-4"><Finder lang={lang} viewer={await viewer(db, actor)} prefs={prefs ? { kind: prefs.goal, area: prefs.area, needs: prefs.needs, budget: prefs.budget === null ? "" : toBangla(prefs.budget), period: prefs.period } : undefined} /></div>
+      <p className="wrap mt-6"><Link href="/institutions" className="link">সব প্রতিষ্ঠান তালিকা ও মানচিত্রে দেখুন</Link></p>
       <Stitch className="mx-auto mt-16" />
 
       <section className="wrap mt-8" aria-labelledby="how">

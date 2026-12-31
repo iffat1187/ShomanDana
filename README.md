@@ -45,6 +45,7 @@ Google sign-in is optional. The button appears only when `GOOGLE_CLIENT_ID` and 
 | `npm run build && npm run e2e` | The main journeys in a real browser. Run `npx playwright install chromium` once first. |
 | `npm run lint` and `npm run typecheck` | Code checks |
 | `npm run db:reset` | Puts the demo data back to the start. Stop the app first. |
+| `npm run db:nearby` | Adds four more made-up branches to a local database, to try distances. |
 
 Local data is kept in the `.data` folder. Set `DATABASE_URL` to use a PostgreSQL server instead.
 
@@ -99,7 +100,8 @@ A request sent here is not approval by the exam authority. The app says so clear
 | Page | Purpose |
 | --- | --- |
 | `/` | Search and results |
-| `/scribes` | Scribes free on an exam date |
+| `/scribes` | Scribes free on an exam date, at every eligible school, nearest first |
+| `/institutions` | Institutions as a list and a map |
 | `/services/:id` | Service details, source and date checked |
 | `/login` | Demo accounts, and Google when it is set up |
 | `/apply/:id` | Review and consent |
@@ -148,4 +150,4 @@ Live site: https://shomandana.vercel.app. The video link will be added here when
 
 ## Use of AI
 
-OpenAI Codex helped organize the planning documents. Claude, an AI assistant by Anthropic, helped with research, planning, this README and the application code. The app itself sends no data to an AI model. Libraries: Next.js, React, Tailwind CSS, node-postgres, PGlite, Lucide icons, Anek Bangla and Noto Sans Bengali fonts, Vitest and Playwright.
+OpenAI Codex helped organize the planning documents. Claude, an AI assistant by Anthropic, helped with research, planning, this README and the application code. The app itself sends no data to an AI model. Libraries: Next.js, React, Tailwind CSS, node-postgres, PGlite, Lucide icons, Leaflet with OpenStreetMap map pictures, Anek Bangla and Noto Sans Bengali fonts, Vitest and Playwright.

@@ -104,3 +104,18 @@ html[data-contrast="high"][data-theme="dark"] { --color-paper: #000; --color-car
   body { background: #fff; }
   .card { border-color: #999; break-inside: avoid; }
 }
+
+/* The map. Leaflet's own styles come first, these fit it to the site. */
+.map { width: 100%; background: var(--color-plain); font-family: var(--font-sans); }
+.map .leaflet-control-attribution { font-size: 12px; background: #fff; color: #132f43; }
+.map .leaflet-control-attribution a { color: #075e54; text-decoration: underline; }
+.map .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+.pin svg { width: 100%; height: 100%; }
+.pin path { fill: #075e54; stroke: #fff; stroke-width: 2; }
+.pin circle { fill: #fff; }
+.pin-centre path { fill: #132f43; }
+.pin-centre circle { fill: #edaa42; }
+.pin-on { width: 46px !important; height: 58px !important; margin: -57px 0 0 -23px !important; }
+.pin-on path { fill: #a3341f; }
+.pin:focus-visible { outline: 3px solid #132f43; outline-offset: 2px; background: #fff; border-radius: 8px; }
+html[data-theme="dark"] .map .leaflet-tile-pane { filter: brightness(.72) contrast(1.1); }

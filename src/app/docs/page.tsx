@@ -107,6 +107,7 @@ export default async function Docs() {
         <section id="made" className="grid gap-3"><h2>যা দিয়ে তৈরি</h2>
           <ul className="grid list-disc gap-2 ps-5">
             <li>Next.js, React, TypeScript, Tailwind CSS আর PostgreSQL। নিজের কম্পিউটারে PGlite চলে, তাই আলাদা ডেটাবেস লাগে না।</li>
+            <li>মানচিত্র Leaflet দিয়ে, ছবি © OpenStreetMap contributors। প্রতিষ্ঠানের অবস্থান কাল্পনিক, দূরত্ব সরলরেখায় আনুমানিক। আপনার অবস্থান কোথাও পাঠানো বা রাখা হয় না।</li>
             <li>আইকন Lucide, ফন্ট Anek Bangla ও Noto Sans Bengali। দৃশ্যের ছবিগুলো এই প্রকল্পের জন্য কোডে আঁকা।</li>
             <li>AI ব্যবহার: OpenAI Codex পরিকল্পনার নথি সাজাতে সাহায্য করেছে। Anthropic-এর Claude গবেষণা, পরিকল্পনা, কোড, আঁকা ও পরীক্ষায় সাহায্য করেছে। অ্যাপটি নিজে কোনো AI মডেলে তথ্য পাঠায় না।</li>
           </ul>

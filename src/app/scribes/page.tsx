@@ -4,15 +4,21 @@ import { PageHead } from "@/components/ui";
 import { addDays, dhakaDay } from "@/domain/format";
 import { STUDENT_LEVELS, SCRIBE_LEVELS, keysOf } from "@/domain/options";
 import { highestScribeLevel } from "@/domain/scribe";
+import { getDb } from "@/server/db";
+import { isId } from "@/server/form";
+import { listCentrePoints, scribeSchools } from "@/server/places";
 
 export const metadata: Metadata = { title: "শ্রুতিলেখক খুঁজুন" };
 export const dynamic = "force-dynamic";
 
-export default function Scribes() {
+export default async function Scribes({ searchParams }: { searchParams: Promise<{ branch?: string }> }) {
+  const db = await getDb(), now = new Date();
+  const [{ branch }, centres] = await Promise.all([searchParams, listCentrePoints(db)]);
+  const school = isId(branch) ? (await scribeSchools(db, now)).find((s) => s.branchId === branch) : undefined;
   return (
     <div className="wrap py-9">
       <PageHead title="শ্রুতিলেখক খুঁজুন">পরীক্ষার দিন কে ফাঁকা আর কে নিয়মে মেলেন, এখানেই দেখুন। খুঁজতে অ্যাকাউন্ট লাগে না।</PageHead>
-      <ScribeFinder tomorrow={addDays(dhakaDay(new Date()), 1)} />
+      <ScribeFinder tomorrow={addDays(dhakaDay(now), 1)} centres={centres} only={school && { id: school.branchId, name: school.orgName }} />
       <section className="mt-12 grid items-start gap-6 md:grid-cols-2" aria-labelledby="rule">
         <div className="grid gap-2"><h2 id="rule">শ্রুতিলেখকের শ্রেণির নিয়ম</h2>
           <p>২০২৫ সালের শ্রুতিলেখক নীতিমালার তফসিল ১ অনুযায়ী শ্রুতিলেখক একটি নির্দিষ্ট শ্রেণির বেশি হতে পারেন না। এই অ্যাপ সেই সীমা পার হওয়া কাউকে অনুরোধ করতে দেয় না।</p>

@@ -24,3 +24,16 @@ Added on 31 December 2026 on top of the 90 planned features. They have their own
 ## Data
 
 Migration `0009_family_space.sql` adds `family_prefs`, `saved_services`, `service_alerts` and `services.opening`. It changes no existing row. A database with sample version 6 receives only the new samples. The nightly reset clears saved services and preferences of the demo families, and keeps those of families who signed in with Google.
+
+# Nearby scribes and institution map (N1, N2)
+
+| ID | What a person sees | Where | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| N1 | Scribes free on an exam date at every eligible school, nearest school first from a chosen centre, area or the device's position | `/scribes` | working with a stand-in for the device's position | `tests/nearby.test.ts`, `e2e/nearby.spec.ts` |
+| N2 | Institutions as a list and a map, with filters, distance and each branch's programmes | `/institutions`, `/services/:id` | working with stand-in map pictures | the same files |
+
+- **Privacy.** Only branches and exam centres have coordinates. A scribe is shown by code and school, never by place. The device's position is asked for only after a notice and a second press, stays in the page's memory, and is cleared on stop, on leaving or on sign-out. It is never sent, stored or drawn. Showing the map tells OpenStreetMap which area is viewed, so the map stays closed until the person opens it.
+- **Matching.** Date, language and level decide first. Distance only orders schools within the same group, so a near school with nobody free never passes one that can help. A request goes to the scribe's own school, and the server refuses a scribe from another branch.
+- **Distance** is a straight line, always marked as approximate. A branch without a published place stays in the list as "distance not known".
+- **Map.** Leaflet with OpenStreetMap pictures and visible credit. Pins are made up, so no directions are offered for them. OpenStreetMap's public server has no uptime promise. A larger service would need its own provider.
+- **Data.** Migration `0010_places.sql` adds places to `branches` and `centres` and changes no request or account. Sample version 8 fills them. `npm run db:nearby` adds four more made-up branches to a local database only and refuses when `DATABASE_URL` is set.

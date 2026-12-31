@@ -191,9 +191,19 @@ async function writeFamilySpace(q: Queryable, now: Date) {
   await q.query(`insert into saved_services(profile_id, service_id, alert, saved_at) select p.id, s.id, s.code = 'C2', $1 from profiles p, services s where p.username = 'family2' and s.code in ('C2','B2')`, [now]);
 }
 
+/** Made-up points near Savar for the map. */
+const BRANCH_POINTS: Record<string, [number, number]> = { A: [23.8478, 90.2571], B: [23.8667, 90.2752], C: [23.8402, 90.2719], D: [23.8571, 90.2455] };
+const CENTRE_POINTS: Record<string, [number, number]> = { N: [23.8801, 90.2688], S: [23.8349, 90.2602], M: [23.8069, 90.3687] };
+async function writePlaces(q: Queryable, now: Date) {
+  for (const [code, [lat, lng]] of Object.entries(BRANCH_POINTS)) {
+    await q.query("update branches set lat = $2, lng = $3, location_source = 'ডেমোর জন্য বানানো', location_demo = true, location_public = true, location_checked_on = $4 where code = $1", [code, lat, lng, dhakaDay(now)]);
+  }
+  for (const [code, [lat, lng]] of Object.entries(CENTRE_POINTS)) await q.query("update centres set lat = $2, lng = $3, location_demo = true where code = $1", [code, lat, lng]);
+}
+
 const LOCK = "select pg_advisory_xact_lock(20261231)";
 /** Raise this when the sample data changes, so older local databases pick it up. */
-const SAMPLE_VERSION = 7;
+const SAMPLE_VERSION = 8;
 
 async function writeAll(q: Queryable, now: Date) {
   await writeCatalogue(q, now);
@@ -201,6 +211,7 @@ async function writeAll(q: Queryable, now: Date) {
   await writeSamples(q, now);
   await writeExams(q, now);
   await writeFamilySpace(q, now);
+  await writePlaces(q, now);
   await q.query("insert into demo_state(version) values ($1) on conflict (id) do update set version = excluded.version", [SAMPLE_VERSION]);
 }
 
@@ -220,11 +231,14 @@ export async function seedIfEmpty(db: Db, now: Date): Promise<boolean> {
     await q.query(LOCK);
     const [state] = await q.query<{ version: number }>("select version from demo_state");
     if (state && state.version >= SAMPLE_VERSION) return false;
-    // Version 7 only adds samples, so nothing a family wrote since version 6 is touched.
-    if (state?.version === 6) {
-      await writeFamilySpace(q, now);
-      const [past] = await q.query<{ id: string }>("select id from profiles where username = 'history'");
-      if (past) await writePast(q, past.id, RECENT, now);
+    // Versions 7 and 8 only add samples and places, so nothing a family wrote since version 6 is touched.
+    if (state && state.version >= 6) {
+      await writePlaces(q, now);
+      if (state.version === 6) {
+        await writeFamilySpace(q, now);
+        const [past] = await q.query<{ id: string }>("select id from profiles where username = 'history'");
+        if (past) await writePast(q, past.id, RECENT, now);
+      }
       await q.query("update demo_state set version = $1", [SAMPLE_VERSION]);
     } else await writeAll(q, now);
     return true;
