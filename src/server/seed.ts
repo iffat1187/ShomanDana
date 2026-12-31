@@ -87,10 +87,10 @@ async function writeAccounts(q: Queryable) {
   const hash = await hashPassword(DEMO_PASSWORD);
   for (const a of DEMO_ACCOUNTS) {
     await q.query(
-      `insert into profiles(username, password_hash, alias, role, branch_id, affiliated_branch_id)
-       values ($1,$2,$3,$4,(select id from branches where code = $5),(select id from branches where code = $6))
-       on conflict (username) do update set alias = excluded.alias, active = true, affiliated_branch_id = excluded.affiliated_branch_id`,
-      [a.username, hash, a.alias, a.role, a.branch, a.affiliated ?? null]);
+      `insert into profiles(username, password_hash, alias, role, branch_id, affiliated_branch_id, centre_code)
+       values ($1,$2,$3,$4,(select id from branches where code = $5),(select id from branches where code = $6),$7)
+       on conflict (username) do update set alias = excluded.alias, active = true, affiliated_branch_id = excluded.affiliated_branch_id, centre_code = excluded.centre_code`,
+      [a.username, hash, a.alias, a.role, a.branch, a.affiliated ?? null, a.centre ?? null]);
   }
 }
 
@@ -170,7 +170,7 @@ async function writeSamples(q: Queryable, now: Date) {
 
 const LOCK = "select pg_advisory_xact_lock(20261231)";
 /** Raise this when the sample data changes, so older local databases pick it up. */
-const SAMPLE_VERSION = 5;
+const SAMPLE_VERSION = 6;
 
 async function writeAll(q: Queryable, now: Date) {
   await writeCatalogue(q, now);

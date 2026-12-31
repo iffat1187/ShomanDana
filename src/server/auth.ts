@@ -12,7 +12,7 @@ export const COOKIE = "sd_session";
 export const HOME: Record<Role, string> = {
   family: "/cases", staff: "/inbox", admin: "/admin",
   worker: "/work", verifier: "/review", safety: "/safety",
-  candidate: "/exam-home", officer: "/office/review", scribe: "/scribe/invites",
+  candidate: "/exam-home", officer: "/office/review", scribe: "/scribe/invites", centre: "/centre",
 };
 
 /** The signed-in person, always read from the server's own session record. */

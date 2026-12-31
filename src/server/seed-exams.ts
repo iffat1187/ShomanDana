@@ -1,4 +1,5 @@
 import { FIELD_KEYS } from "@/domain/agreement";
+import { ADJUSTMENTS } from "@/domain/exam";
 import { addDays, dhakaDay } from "@/domain/format";
 import type { Queryable } from "./db";
 
@@ -21,6 +22,8 @@ const EXAMS = [
     notices: [{ by: 9, fee: 500, ago: 6, source: "নমুনা বিজ্ঞপ্তি ৩৩", text: "ফি জমা দিতে হবে আবেদনের দিনেই।" }] },
   { code: "X4", title: "নবম শ্রেণির মূল্যায়ন (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer2", ages: [13, 18], level: "9", attendance: 60, rule: RULE,
     notices: [{ by: -2, fee: null, ago: 20, source: "নমুনা বিজ্ঞপ্তি ৪", text: "ফির অঙ্ক বিজ্ঞপ্তিতে লেখা নেই।" }] },
+  { code: "X6", title: "এসএসসি মডেল টেস্ট (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70, rule: RULE,
+    notices: [{ by: -8, fee: 0, ago: 25, source: "নমুনা বিজ্ঞপ্তি ১৮", text: "আজকের পরীক্ষা, কেন্দ্রের হাজিরা দেখার জন্য।" }] },
   { code: "X0", title: "এসএসসি প্রাক্‌-নির্বাচনী, আগের টার্ম (নমুনা)", authority: "নমুনা পরীক্ষা কর্তৃপক্ষ", area: "savar", officer: "officer1", ages: [14, 20], level: "ssc", attendance: 70, rule: RULE,
     notices: [{ by: -100, fee: 300, ago: 130, source: "নমুনা বিজ্ঞপ্তি ২", text: "শেষ হয়ে যাওয়া পরীক্ষা।" }] },
 ];
@@ -32,6 +35,7 @@ const PAPERS = [
   { exam: "X2", code: "P4", subject: "বাংলা ও গণিত", centre: "S", room: "১", meet: "মূল গেট", day: 16, at: ["09:30", "10:00", "12:00"] },
   { exam: "X3", code: "P5", subject: "ভর্তি পরীক্ষা", centre: "M", room: "২০৪", meet: "তথ্যকেন্দ্র", day: 20, at: ["14:30", "15:00", "16:00"] },
   { exam: "X4", code: "P6", subject: "সব বিষয়", centre: "N", room: "৫", meet: "অভ্যর্থনা ডেস্ক", day: 5, at: ["09:30", "10:00", "12:00"] },
+  { exam: "X6", code: "P7", subject: "বিজ্ঞান", centre: "N", room: "৭", meet: "মূল গেট", day: 0, at: ["09:30", "10:00", "12:00"] },
   { exam: "X0", code: "P0", subject: "বাংলা", centre: "N", room: "৪", meet: "অভ্যর্থনা ডেস্ক", day: -90, at: ["09:30", "10:00", "12:00"] },
 ];
 
@@ -52,7 +56,7 @@ const HELPERS = [
 export async function writeExams(q: Queryable, now: Date) {
   const today = dhakaDay(now);
   const at = (day: number, time: string) => new Date(`${addDays(today, day)}T${time}:00+06:00`);
-  for (const table of ["updates", "scribe_blocks", "journeys", "own_papers", "travel_options", "exams", "centres"]) await q.query(`delete from ${table}`);
+  for (const table of ["updates", "next_steps", "arrival_consents", "scribe_blocks", "journeys", "own_papers", "travel_options", "exams", "centres"]) await q.query(`delete from ${table}`);
   for (const c of CENTRES) {
     await q.query("insert into centres(code, name, area, gate, path, toilet, ramp, checked_on) values ($1,$2,$3,$4,$5,$6,$7,$8)", [c.code, c.name, c.area, c.gate, c.path, c.toilet, c.ramp, c.checked === null ? null : addDays(today, c.checked)]);
   }
@@ -74,6 +78,8 @@ export async function writeExams(q: Queryable, now: Date) {
     await q.query("insert into travel_options(code, kind, name, centre_id, detail, cost_bdt, reviewed_on, valid_until) select $1,$2,$3,id,$5,$6,$7,$8 from centres where code = $4",
       [t.code, t.kind, t.name, t.centre, t.detail, t.cost, t.reviewed ? addDays(today, -6) : null, t.reviewed ? addDays(today, 60) : null]);
   }
+
+  await q.query("update exams set result_on = $1, recheck_until = $2 where code = 'X0'", [addDays(today, -3), addDays(today, 7)]);
 
   // One candidate mid-way through an application, with last term's entry to reuse.
   const entry = async (code: string, state: string, steps: string[], docs: object, format: string, ago: number, who = "candidate1", language = "bn") => (await q.query<{ id: string }>(
@@ -112,6 +118,50 @@ export async function writeExams(q: Queryable, now: Date) {
   await q.query(
     `insert into agreements(id, booking_id, paper_revision, open_fields, expires_at, opened_by, opened_at)
      select gen_random_uuid(), $1, 1, $2, $3, id, $4 from profiles where username = 'officer1'`, [pair!.id, FIELD_KEYS, at(5, "20:00"), at(-1, "12:05")]);
+
+  // Today at the north centre: one candidate whose scribe is still on the way, and one who needs no scribe.
+  const person = async (n: string) => (await q.query<{ id: string }>(
+    `insert into profiles(username, password_hash, alias, role, active) values ($1,'none','আগের নমুনা','candidate',false) on conflict (username) do update set active = false returning username as id`, [n]))[0]!.id;
+  const pairUp = async (id: string, paper: string, scribe: string, day: number) => (await q.query<{ id: string }>(
+    `insert into bookings(id, entry_paper_id, scribe_id, role, state, paper_revision, rule, invited_at, answered_at, decided_by, decided_at)
+     select gen_random_uuid(), ep.id, s.id, 'primary', 'approved', 1, $4, $5, $6, o.id, $7 from entry_papers ep join papers p on p.id = ep.paper_id, scribes s, profiles o
+     where ep.entry_id = $1 and p.code = $2 and s.code = $3 and o.username = 'officer1' returning id`, [id, paper, scribe, RULE, at(day - 9, "11:00"), at(day - 9, "17:00"), at(day - 8, "12:00")]))[0]!.id;
+  const joins = (id: string, paper: string) => q.query("insert into entry_papers(entry_id, paper_id, seen_revision) select $1, id, 1 from papers where code = $2", [id, paper]);
+  const wants = (id: string, day: number) => q.query("insert into nominations(entry_id, office_help, at) values ($1, true, $2)", [id, at(day, "11:00")]);
+
+  const nadia = await entry("X6", "accepted", ["notice", "card"], have, "large", 12, "candidate3");
+  await joins(nadia, "P7"); await wants(nadia, -10);
+  await adjust(nadia, "extra_time", 30, true);
+  await adjust(nadia, "ground_floor", null, true);
+  const duty = await pairUp(nadia, "P7", "শ্রু-০৫", 0);
+  const said = { date: today, start: "10:00", centre: CENTRES[0]!.name, room: "৭", meeting: "মূল গেট" };
+  const [check] = await q.query<{ id: string }>(
+    `insert into agreements(id, booking_id, paper_revision, state, open_fields, expires_at, opened_by, opened_at, done_at)
+     select gen_random_uuid(), $1, 1, 'done', '{}', $2, id, $3, $4 from profiles where username = 'officer1' returning id`, [duty, at(-1, "20:00"), at(-5, "12:00"), at(-4, "18:00")]);
+  for (const who of ["candidate3", "scribe3"]) {
+    await q.query("insert into agreement_answers(agreement_id, profile_id, round, answers, at) select $1, id, 1, $3::jsonb, $4 from profiles where username = $2", [check!.id, who, JSON.stringify(said), at(-4, "17:00")]);
+    await q.query("insert into agreement_confirmations(agreement_id, profile_id, at) select $1, id, $3 from profiles where username = $2", [check!.id, who, at(-4, "18:00")]);
+  }
+  await q.query(
+    `insert into centre_notes(entry_paper_id, paper_revision, content, sent_by, sent_at) select ep.id, 1, $2::jsonb, o.id, $3 from entry_papers ep, profiles o where ep.entry_id = $1 and o.username = 'officer1'`,
+    [nadia, JSON.stringify([`${ADJUSTMENTS.extra_time.label}, ৩০ মিনিট`, ADJUSTMENTS.ground_floor.label, "প্রধান শ্রুতিলেখক শ্রু-০৫"]), at(-7, "12:00")]);
+  await q.query("insert into updates(profile_id, body, href, at) select id, 'বিজ্ঞান পরীক্ষার তথ্যে দুজনেই একমত ও নিশ্চিত।', '/agreements/' || $1, $2 from profiles where username = 'candidate3'", [check!.id, at(-4, "18:00")]);
+  const walkIn = await entry("X6", "accepted", ["notice", "card"], have, "print", 12, await person("roster"));
+  await joins(walkIn, "P7");
+  await adjust(walkIn, "light", null, true);
+
+  // Last term, so shortages can be counted without showing any one person. Seven asked, four were covered, three came.
+  await wants(old, -120);
+  const before: [string, string, boolean][] = [[old, "শ্রু-০২", true]];
+  for (const [i, scribe] of ["শ্রু-০১", "শ্রু-০৩", "শ্রু-০৫", "", "", ""].entries()) {
+    const id = await entry("X0", "accepted", ["notice", "card"], have, "print", 110, await person(`past${i + 1}`));
+    await joins(id, "P0"); await wants(id, -120);
+    if (scribe) before.push([id, scribe, scribe !== "শ্রু-০১"]);
+  }
+  for (const [id, scribe, came] of before) {
+    const b = await pairUp(id, "P0", scribe, -90);
+    if (came) await q.query("insert into checkins(id, entry_paper_id, booking_id, by_id, at) select gen_random_uuid(), b.entry_paper_id, b.id, c.id, $2 from bookings b, profiles c where b.id = $1 and c.username = 'centre-n'", [b, at(-90, "09:20")]);
+  }
 
   for (const s of HELPERS) {
     await q.query(

@@ -6,7 +6,10 @@ import { cookies } from "next/headers";
 import { NavLink } from "@/components/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WingMark } from "@/components/wings";
+import { toBangla } from "@/domain/format";
 import { currentActor } from "@/server/auth";
+import { getDb } from "@/server/db";
+import { countUnread } from "@/server/updates";
 import { signOut } from "@/server/actions/account";
 import { PUBLIC_NAV, ROLE_NAV } from "./nav";
 import "./globals.css";
@@ -22,7 +25,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const jar = await cookies();
   const dark = jar.get("sd_theme")?.value === "dark";
   const items = actor ? ROLE_NAV[actor.role] : PUBLIC_NAV;
-  const links = items.map(([href, label]) => <NavLink key={href} href={href}>{label}</NavLink>);
+  const unread = actor && items.some(([href]) => href === "/updates") ? await countUnread(await getDb(), actor) : 0;
+  const links = items.map(([href, label]) => <NavLink key={href} href={href}>{href === "/updates" && unread ? `${label} (${toBangla(unread)})` : label}</NavLink>);
+  // Families report to a safety officer. Candidates have their own help page.
+  const problem = !actor || actor.role === "family" ? "/report" : actor.role === "candidate" ? "/help" : null;
   const account = actor ? (
     <form action={signOut} className="flex flex-wrap items-center gap-2">
       <span className="text-[.93rem] text-soft lg:max-2xl:sr-only">{actor.alias}</span>
@@ -50,7 +56,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <footer className="no-print mt-14 border-t border-line bg-card">
           <div className="wrap flex flex-wrap justify-between gap-x-10 gap-y-3 py-7 text-[.95rem] text-soft">
             <p className="max-w-xl">সমান ডানা একটি হ্যাকাথন প্রোটোটাইপ। এখানকার প্রতিষ্ঠান, মানুষ ও খরচ সবই কাল্পনিক। এটি চিকিৎসা বা আইনি পরামর্শ দেয় না।</p>
-            <p><Link href="/settings" className="link">দেখার সুবিধা</Link> · <Link href="/report" className="link">সমস্যা জানান</Link><br />জাতিসংঘের টেকসই উন্নয়ন লক্ষ্য ১০.২: সবার অন্তর্ভুক্তি</p>
+            <p><Link href="/settings" className="link">দেখার সুবিধা</Link>{problem && <> · <Link href={problem} className="link">সমস্যা জানান</Link></>}<br />জাতিসংঘের টেকসই উন্নয়ন লক্ষ্য ১০.২: সবার অন্তর্ভুক্তি</p>
           </div>
         </footer>
       </body>
