@@ -110,6 +110,11 @@ A request sent here is not approval by the exam authority. The app says so clear
 | `/guide` | Questions answered from checked records by fixed rules, not AI |
 | `/resources` | Easy-read, picture, braille and listening materials |
 | `/settings` | Text size, contrast, colours and language |
+| `/exams`, `/exams/[id]` | Exam notices, shortlist, superseded deadlines and an eligibility check |
+| `/journey` | Travel time and cost between two exams, without an account |
+| `/exam-home`, `/entries/[id]` | A candidate's next task, application, supports and centre access |
+| `/calendar`, `/calendar/print` | Exam timetable, clashes, changed notices and a printed copy |
+| `/office/review` | Exam office: applications, supports, questions and corrected notices |
 | `/docs` | Guide for judges, demo logins, tests and limits |
 
 The site is in Bangla first and designed for phones, keyboards and screen readers. The drawings were made for this project in code.

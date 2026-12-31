@@ -1,6 +1,7 @@
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/domain/demo";
 import { DAY, addDays, dhakaDay } from "@/domain/format";
 import type { Db, Queryable } from "./db";
+import { writeExams } from "./seed-exams";
 import { hashPassword } from "./passwords";
 
 const ORGS = [
@@ -169,12 +170,13 @@ async function writeSamples(q: Queryable, now: Date) {
 
 const LOCK = "select pg_advisory_xact_lock(20261231)";
 /** Raise this when the sample data changes, so older local databases pick it up. */
-const SAMPLE_VERSION = 2;
+const SAMPLE_VERSION = 3;
 
 async function writeAll(q: Queryable, now: Date) {
   await writeCatalogue(q, now);
   await writeAccounts(q);
   await writeSamples(q, now);
+  await writeExams(q, now);
   await q.query("insert into demo_state(version) values ($1) on conflict (id) do update set version = excluded.version", [SAMPLE_VERSION]);
 }
 

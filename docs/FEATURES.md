@@ -10,7 +10,7 @@
 | Exam and shared | 2 | 49 | 9 | 60 |
 | All | 22 | 57 | 11 | 90 |
 
-- Owner A 36, B 29, C 25. Now: 33 working, 1 simulated, 0 in progress, 56 planned, 0 blocked.
+- Owner A 36, B 29, C 25. Now: 53 working, 1 simulated, 0 in progress, 36 planned, 0 blocked.
 - P0 is the five-hour target. P1 and P2 are staged extensions. E56 and E59 are shared foundations. The full admin reset panel E58 is later, while manually prepared sample logins and controlled test setup belong in P0.
 - Update a row only after observing evidence. Use `in progress` with gaps for partial work, `working` with a reproducible passing test, `simulated` for a substitute outside action and `blocked` with cause and owner. Working internal behavior on fixtures is possible. Never describe a simulated outside event as real.
 - Record evidence as a test ID, result and release or local build reference without credentials. Keep totals synchronized after edits. A hyphen in Needs means no feature prerequisite.
@@ -64,16 +64,16 @@
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | Exam discovery | Guest | `/exams` | P1 | A | S01 | Filtering by date, region and cost yields a shortlist the visitor can revisit. | planned | Pending |
-| E02 | Notice provenance | Guest | `/exams/:id` | P1 | C | E01 | A revised deadline shows its source and the superseded deadline is identified. | planned | Pending |
-| E03 | Eligibility review | Candidate | `/exams/:id` | P1 | B | E02 | A missing published criterion triggers office review, never a silent pass. | planned | Pending |
-| E04 | First action | Candidate | `/exam-home` | P1 | A | E10 | The earliest unresolved exam task displays its owner, due time and help route. | planned | Pending |
-| E05 | First exam steps | Candidate | `/entries/:id` | P1 | A | E02 | An accessible checklist retains completed steps with links to the relevant notice. | planned | Pending |
-| E06 | Reusable draft | Candidate | `/entries/:id` | P1 | B | E05 | Reuse carries chosen preferences but never a previous term’s approval. | planned | Pending |
-| E07 | Document checklist | Candidate | `/entries/:id` | P1 | A | E05 | A missing document has a corrective step without storing an actual ID image. | planned | Pending |
-| E08 | Fees and submission | Candidate | `/entries/:id` | P1 | A | E05 | Self-reported payment cannot change the submission state. | planned | Pending |
-| E09 | Admit-card review | Candidate | `/entries/:id` | P1 | B | E10 | A different room is flagged without overwriting the saved schedule. | planned | Pending |
-| E10 | Exam timetable | Candidate | `/calendar` | P1 | B | E02 | Add, edit and remove a paper while preserving other entries and extra minutes. | planned | Pending |
+| E01 | Exam discovery | Guest | `/exams` | P1 | A | S01 | Filtering by date, region and cost yields a shortlist the visitor can revisit. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E02 | Notice provenance | Guest | `/exams/:id` | P1 | C | E01 | A revised deadline shows its source and the superseded deadline is identified. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E03 | Eligibility review | Candidate | `/exams/:id` | P1 | B | E02 | A missing published criterion triggers office review, never a silent pass. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E04 | First action | Candidate | `/exam-home` | P1 | A | E10 | The earliest unresolved exam task displays its owner, due time and help route. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E05 | First exam steps | Candidate | `/entries/:id` | P1 | A | E02 | An accessible checklist retains completed steps with links to the relevant notice. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E06 | Reusable draft | Candidate | `/entries/:id` | P1 | B | E05 | Reuse carries chosen preferences but never a previous term’s approval. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E07 | Document checklist | Candidate | `/entries/:id` | P1 | A | E05 | A missing document has a corrective step without storing an actual ID image. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E08 | Fees and submission | Candidate | `/entries/:id` | P1 | A | E05 | Self-reported payment cannot change the submission state. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E09 | Admit-card review | Candidate | `/entries/:id` | P1 | B | E10 | A different room is flagged without overwriting the saved schedule. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E10 | Exam timetable | Candidate | `/calendar` | P1 | B | E02 | Add, edit and remove a paper while preserving other entries and extra minutes. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 
 ### 5. Scribes and approval
 
@@ -111,8 +111,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E31 | Readiness | Candidate | `/entries/:id/day` | P1 | B | E19,E27 | A missing approval explains the risk and readiness does not imply arrival. | planned | Pending |
 | E32 | Seven-day queue | Officer | `/office/review` | P1 | C | E31 | This week's unresolved approvals, backups and centre dispatches are visible. | planned | Pending |
-| E33 | Accommodations | Candidate | `/entries/:id/support` | P1 | A | E10 | Approval for seating does not imply approval for written instructions. | planned | Pending |
-| E34 | Centre access | Candidate | `/entries/:id/day` | P1 | C | E10 | An unverified path is labelled unknown next to verified gate directions. | planned | Pending |
+| E33 | Accommodations | Candidate | `/entries/:id/support` | P1 | A | E10 | Approval for seating does not imply approval for written instructions. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E34 | Centre access | Candidate | `/entries/:id/day` | P1 | C | E10 | An unverified path is labelled unknown next to verified gate directions. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E35 | Rehearsal | Candidate | `/entries/:id/day` | P2 | A | E34 | The learner can rehearse a changed room with accessible directions. | planned | Pending |
 | E36 | Single withdrawal | Scribe | `/scribe/invites` | P1 | C | E14 | Withdrawal frees only one shift and alerts the relevant office. | planned | Pending |
 | E37 | Standby handover | Officer | `/office/review` | P1 | B | E36,E19,E28 | An unapproved backup cannot become active after withdrawal. | planned | Pending |
@@ -124,16 +124,16 @@
 
 | ID | Behavior | Actor | Route | Priority | Owner | Needs | Acceptance check | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E41 | Timetable clash | Candidate | `/calendar` | P1 | B | E10 | Extra time is included once when comparing adjacent papers. | planned | Pending |
-| E42 | Public travel calculator | Guest | `/journey` | P1 | B | S01 | A signed-out visitor sees five minutes remaining in the 90-minute example. | planned | Pending |
-| E43 | Budget gap | Candidate | `/journey` | P1 | B | E42 | BDT 620 cost and BDT 500 available show a BDT 120 shortfall. | planned | Pending |
-| E44 | Travel choices | Candidate | `/journey` | P1 | A | E43 | A second route can be compared without removing an exam. | planned | Pending |
-| E45 | Notice diff | Officer | `/office/review` | P1 | C | E02 | Changed fields show old and new values with the original source. | planned | Pending |
-| E46 | Recalculation | Candidate | `/calendar` | P1 | B | E41,E45 | A revised paper rechecks adjacent journeys without invalidating unrelated exams. | planned | Pending |
+| E41 | Timetable clash | Candidate | `/calendar` | P1 | B | E10 | Extra time is included once when comparing adjacent papers. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E42 | Public travel calculator | Guest | `/journey` | P1 | B | S01 | A signed-out visitor sees five minutes remaining in the 90-minute example. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E43 | Budget gap | Candidate | `/journey` | P1 | B | E42 | BDT 620 cost and BDT 500 available show a BDT 120 shortfall. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E44 | Travel choices | Candidate | `/journey` | P1 | A | E43 | A second route can be compared without removing an exam. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E45 | Notice diff | Officer | `/office/review` | P1 | C | E02 | Changed fields show old and new values with the original source. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E46 | Recalculation | Candidate | `/calendar` | P1 | B | E41,E45 | A revised paper rechecks adjacent journeys without invalidating unrelated exams. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 | E47 | In-app updates | Candidate | `/updates` | P1 | A | E14 | An invitation and a withdrawal have distinct read states. | planned | Pending |
 | E48 | Arrival notice | Candidate | `/updates` | P2 | C | E40 | A simulated notice needs consent and omits location and support details. | planned | Pending |
-| E49 | Printable plan | Candidate | `/calendar/print` | P1 | A | E10 | The date, office and meeting point appear with a freshness warning. | planned | Pending |
-| E50 | Vetted travel | Candidate | `/journey` | P2 | C | E42 | Unreviewed lodging is excluded and no private route is published. | planned | Pending |
+| E49 | Printable plan | Candidate | `/calendar/print` | P1 | A | E10 | The date, office and meeting point appear with a freshness warning. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
+| E50 | Vetted travel | Candidate | `/journey` | P2 | C | E42 | Unreviewed lodging is excluded and no private route is published. | working | `tests/exams.test.ts`, `e2e/phase3.spec.ts` |
 
 ### 9. After the exam and shared services
 

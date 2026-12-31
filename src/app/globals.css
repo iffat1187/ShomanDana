@@ -58,6 +58,8 @@ html[data-contrast="high"][data-theme="dark"] { --color-paper: #000; --color-car
   button:disabled { cursor: not-allowed; opacity: .6; }
   summary { list-style: none; }
   summary::-webkit-details-marker { display: none; }
+  summary:not(.btn, :has(.link))::after { content: "▾"; margin-inline-start: .5rem; color: var(--color-teal); }
+  details[open] > summary:not(.btn, :has(.link))::after { content: "▴"; }
   @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 }
 

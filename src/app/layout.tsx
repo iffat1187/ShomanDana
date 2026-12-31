@@ -21,7 +21,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const actor = await currentActor();
   const jar = await cookies();
   const dark = jar.get("sd_theme")?.value === "dark";
-  const items = [...(actor ? ROLE_NAV[actor.role] : []), ...PUBLIC_NAV];
+  const items = actor ? ROLE_NAV[actor.role] : PUBLIC_NAV;
   const links = items.map(([href, label]) => <NavLink key={href} href={href}>{label}</NavLink>);
   const account = actor ? (
     <form action={signOut} className="flex flex-wrap items-center gap-2">
