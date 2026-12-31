@@ -1,6 +1,6 @@
 # Shoman Dana | Project instructions
 
-**Current phase: documentation only.** The user has not asked for implementation in this step. Wait for an explicit request to build. A later explicit build instruction is sufficient to proceed. Keep these documents and update them in place.
+**Current phase: implementation.** The project owner authorized the build on 31 Dec 2026, 11:23 Asia/Dhaka. New features stop at 4 PM and development ends at 5 PM. Keep these documents and update them in place. Work on a branch and open pull requests. Merging to main and going live are the owner's decisions.
 
 ## What the product does
 
